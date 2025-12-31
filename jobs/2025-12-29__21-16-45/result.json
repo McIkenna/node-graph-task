@@ -1,0 +1,27 @@
+{
+    "id": "5d6d54f7-0ab2-4687-8716-1222baefcd70",
+    "started_at": "2025-12-29T21:16:45.039285",
+    "finished_at": "2025-12-29T21:16:58.999783",
+    "n_total_trials": 1,
+    "stats": {
+        "n_trials": 1,
+        "n_errors": 1,
+        "evals": {
+            "oracle__adhoc": {
+                "n_trials": 0,
+                "n_errors": 1,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "reward_stats": {},
+                "exception_stats": {
+                    "RewardFileNotFoundError": [
+                        "node-graph-task__jVFg5Dh"
+                    ]
+                }
+            }
+        }
+    }
+}

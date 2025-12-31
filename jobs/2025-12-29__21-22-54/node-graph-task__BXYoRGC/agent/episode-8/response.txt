@@ -1,0 +1,31 @@
+{
+  "analysis": "Jest failed because src/resolvers.js doesn't have a default export. We need to inspect the source files to see how they export their modules (named vs default) and what context shape resolvers expect. Then update the test to import using the correct named exports or adjust the code if necessary. We also need to ensure the test uses the same context structure as server.js/resolvers expect.",
+  "plan": "- Print src/resolvers.js and src/typeDefs.js to see their exports.\n- Print src/server.js and src/controller.js to understand how context is built and what functions resolvers call.\n- Update the test file to import the proper exports (named or default) based on the findings.\n- Rerun npm test.",
+  "commands": [
+    {
+      "keystrokes": "sed -n '1,240p' src/resolvers.js\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "sed -n '1,240p' src/typeDefs.js\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "sed -n '1,240p' src/server.js\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "sed -n '1,320p' src/controller.js\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "applypatch << 'PATCH'\n*** Begin Patch\n*** Update File: tests/server.test.js\n@@\n-import typeDefs from '../src/typeDefs.js';\n-import resolvers from '../src/resolvers.js';\n+import * as typeDefsModule from '../src/typeDefs.js';\n+import * as resolversModule from '../src/resolvers.js';\n@@\n-    server = new ApolloServer({ typeDefs, resolvers });\n+    const typeDefs = typeDefsModule.default || typeDefsModule.typeDefs || typeDefsModule.schema || typeDefsModule;\n+    const resolvers = resolversModule.default || resolversModule.resolvers || resolversModule;\n+    server = new ApolloServer({ typeDefs, resolvers });\n*** End Patch\nPATCH\n",
+      "duration": 0.5
+    },
+    {
+      "keystrokes": "npm test --silent\n",
+      "duration": 10.0
+    }
+  ],
+  "task_complete": false
+}

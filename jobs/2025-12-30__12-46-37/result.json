@@ -1,0 +1,29 @@
+{
+    "id": "3068d3d9-e649-4b24-bcf3-0c4b3fb34640",
+    "started_at": "2025-12-30T12:46:37.620176",
+    "finished_at": "2025-12-30T12:46:58.470640",
+    "n_total_trials": 1,
+    "stats": {
+        "n_trials": 1,
+        "n_errors": 0,
+        "evals": {
+            "oracle__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "node-graph-task__HaTDwnM"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        }
+    }
+}

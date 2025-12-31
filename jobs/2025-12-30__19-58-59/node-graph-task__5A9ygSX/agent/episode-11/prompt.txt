@@ -1,0 +1,8 @@
+New Terminal Output:
+
+root@f112a9981fea:/app# which pip
+root@f112a9981fea:/app# python3 -m pip --version
+/usr/bin/python3: No module named pip
+root@f112a9981fea:/app# python3 -m pip install pytest requests 2>&1 | tail -10
+/usr/bin/python3: No module named pip
+root@f112a9981fea:/app#

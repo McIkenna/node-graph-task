@@ -1,0 +1,5 @@
+Harbor script started
+Running Node.js solution
+/solution/solve.sh: line 56: jq: command not found
+
+Task completed

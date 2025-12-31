@@ -1,0 +1,31 @@
+{
+  "analysis": "The project has a Node.js Apollo Server setup under src with server.js, typeDefs.js, resolvers.js, controller.js, errorhandler.js, and a mock REST app at src/mock_app.js. There is no tests directory yet. We need to inspect the source files to verify schema, resolvers, DataLoader, and error handling, then add tests in /app/tests/server.test.js. The terminal displayed the tail of mock_app.js; we still need to view all relevant files.",
+  "plan": "- Open server.js, typeDefs.js, resolvers.js, controller.js, errorhandler.js, and mock_app.js to understand current implementation.\n- Based on the code, adjust if necessary to export a server factory for tests.\n- Then create tests directory and implement tests.\n- Run Jest tests.",
+  "commands": [
+    {
+      "keystrokes": "sed -n '1,240p' src/server.js\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "sed -n '1,240p' src/typeDefs.js\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "sed -n '1,280p' src/resolvers.js\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "sed -n '1,320p' src/controller.js\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "sed -n '1,320p' src/errorhandler.js\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "sed -n '1,360p' src/mock_app.js\n",
+      "duration": 0.1
+    }
+  ],
+  "task_complete": false
+}

@@ -1,0 +1,43 @@
+Current Terminal Screen:
+bash: cannot set terminal process group (-1): Inappropriate ioctl for device
+bash: no job control in this shell
+fy({query})});console.log(await r.text())};(async()=>{await q('query { user(id: \"2\") { id name email } }');})();"
+[4]+  Exit 1                  GRAPH_PORT=4001 USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions node src/server.
+js > /tmp/graph.log 2>&1
+node:events:502
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: listen EADDRINUSE: address already in use :::4001
+    at Server.setupListenHandle [as _listen2] (node:net:1908:16)
+    at listenInCluster (node:net:1965:12)
+    at Server.listen (node:net:2067:7)
+    at start (file:///app/src/server.js:261:14)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1944:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:82:21) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '::',
+  port: 4001
+}
+
+Node.js v20.19.6
+root@dff60fd89470:/app# node -e "const q=async(query)=>{const r=await fetch('http://127.0.0.1:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log(await r.text())};(async()=>{await q('query { user(id: \"2\") { id name email } }');})();"
+{"data":{"user":{"id":"2","name":"Kelvin Hart","email":"kelvinhart@gmail.com"}}}
+
+root@dff60fd89470:/app# node -e "const q=async(query)=>{const r=await fetch('http://127.0.0.1:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log(await r.text())};(async()=>{await q('query { user(id: \"2\") { name transactions(limit: 3, offset: 0) { items
+{ id amount type description } hasMore total } } }');})();"
+{"data":{"user":{"name":"Kelvin Hart","transactions":{"items":[{"id":"4","amount":2000,"type":"income","description":"Freelance"},{"id":"9","amount":500,"type":
+"income","description":"Freelance"}],"hasMore":true,"total":2}}}}
+
+root@dff60fd89470:/app# node -e "const q=async(query)=>{const r=await fetch('http://127.0.0.1:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log(await r.text())};(async()=>{await q('query { user(id: \"99999\") { name } }');})();"
+{"errors":[{"message":"User with id 99999 not found","locations":[{"line":1,"column":9}],"path":["user"],"extensions":{"code":"INTERNAL_SERVER_ERROR","stacktrac
+e":["Error: User with id 99999 not found","    at file:///app/src/server.js:65:18","    at process.processTicksAndRejections (node:internal/process/task_queues:
+95:5)","    at async Promise.all (index 0)"]}}],"data":{"user":null}}
+
+root@dff60fd89470:/app#

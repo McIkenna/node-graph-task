@@ -1,0 +1,282 @@
+New Terminal Output:
+
+root@dff60fd89470:/app# sed -n '1,200p' /tmp/graph.log || true
+node:internal/modules/esm/resolve:873
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@apollo/server-plugin-disabled' imported from /app/src/server.js
+    at packageResolve (node:internal/modules/esm/resolve:873:9)
+    at moduleResolve (node:internal/modules/esm/resolve:946:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1188:11)
+    at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:708:12)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:657:25)
+    at ModuleLoader.resolve (node:internal/modules/esm/loader:640:38)
+    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:264:38)
+    at ModuleJob._link (node:internal/modules/esm/module_job:168:49) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v20.19.6
+root@dff60fd89470:/app# sed -n '1,240p' src/server.js
+import http from 'http';
+import express from 'express';
+import cors from 'cors';
+import bodyParser from 'body-parser';
+import axios from 'axios';
+import DataLoader from 'dataloader';
+import { ApolloServer } from '@apollo/server';
+import { expressMiddleware } from '@apollo/server/express4';
+import { ApolloServerPluginLandingPageDisabled } from '@apollo/server-plugin-disabled';
+import { GraphQLError, gql } from 'graphql';
+import { not_found, bad_request, internal_server_error, logError } from './errorhandler.js';
+
+const GRAPH_PORT = process.env.GRAPH_PORT || 4001;
+const USERS_API = process.env.USERS_API || 'http://localhost:3001/api/users';
+const TRANSACTIONS_API = process.env.TRANSACTIONS_API || 'http://localhost:3001/api/transactions';
+
+const apiClient = axios.create({ timeout: 5000 });
+
+const typeDefs = `#graphql
+  type User {
+    id: ID!
+    name: String!
+    email: String!
+    transactions(limit: Int, offset: Int): TransactionConnection!
+    summary: Summary!
+  }
+  type Transaction {
+    id: ID!
+    userId: ID!
+    amount: Float!
+    type: String!
+    description: String
+    date: String!
+    user: User
+  }
+  type TransactionConnection {
+    items: [Transaction!]!
+    total: Int!
+    hasMore: Boolean!
+  }
+  type Summary {
+    userId: ID!
+    totalIncome: Float!
+    totalExpense: Float!
+    balance: Float!
+    transactionCount: Int!
+  }
+  type Query {
+    user(id: ID!): User
+    users(limit: Int, offset: Int): [User!]!
+    transaction(id: ID!): Transaction
+    transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!
+    summary(userId: ID!): Summary
+  }
+`;
+
+function createUserLoader() {
+  return new DataLoader(async (ids) => {
+    // Batch load users by ids
+    const promises = ids.map(async (id) => {
+      try {
+        const res = await apiClient.get(`${USERS_API}/${id}`);
+        return res.data;
+      } catch (err) {
+        if (err?.response?.status === 404) {
+          return new Error(`User with id ${id} not found`);
+        }
+        return new Error(`Failed fetching user ${id}`);
+      }
+    });
+    return Promise.all(promises);
+  }, { cache: true });
+}
+
+function createTransactionLoader() {
+  return new DataLoader(async (ids) => {
+    const promises = ids.map(async (id) => {
+      try {
+        const res = await apiClient.get(`${TRANSACTIONS_API}/${id}`);
+        return res.data;
+      } catch (err) {
+        if (err?.response?.status === 404) {
+          return new Error(`Transaction with id ${id} not found`);
+        }
+        return new Error(`Failed fetching transaction ${id}`);
+      }
+    });
+    return Promise.all(promises);
+  }, { cache: true });
+}
+
+const resolvers = {
+  Query: {
+    user: async (_, { id }, ctx) => {
+      try {
+        if (id === null || id === undefined || String(id).trim() === '') {
+          throw bad_request('id is required');
+        }
+        const result = await ctx.loaders.userLoader.load(String(id));
+        if (result instanceof Error) throw not_found(result.message);
+        return result;
+      } catch (err) {
+        logError(ctx, err, { op: 'Query.user', id });
+        throw err;
+      }
+    },
+    users: async (_, args, ctx) => {
+      try {
+        let { limit, offset } = args || {};
+        if (limit !== undefined && limit < 0) throw bad_request('limit must be non-negative');
+        if (offset !== undefined && offset < 0) throw bad_request('offset must be non-negative');
+        const params = {};
+        if (limit !== undefined) params.limit = limit;
+        if (offset !== undefined) params.offset = offset;
+        const res = await apiClient.get(USERS_API, { params });
+        return res.data;
+      } catch (err) {
+        logError(ctx, err, { op: 'Query.users' });
+        if (err instanceof GraphQLError) throw err;
+        throw internal_server_error('Failed to fetch users');
+      }
+    },
+    transaction: async (_, { id }, ctx) => {
+      try {
+        if (id === null || id === undefined || String(id).trim() === '') {
+          throw bad_request('id is re
+[... output limited to 10000 bytes; 71 interior bytes omitted ...]
+ce(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:14900:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async q ([eval]:1:32)
+    at async [eval]:1:206 {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:4001
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1611:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 4001
+  }
+}
+
+Node.js v20.19.6
+root@dff60fd89470:/app# node -e "const q=async(query)=>{const r=await fetch('http://localhost:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log(await r.text())};(async()=>{await q('query { user(id: \"2\") { name transactions(limit: 3, offset: 0) { items
+{ id amount type description } hasMore total } } }');})();"
+node:internal/deps/undici/undici:14900
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:14900:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async q ([eval]:1:32)
+    at async [eval]:1:206 {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:4001
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1611:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 4001
+  }
+}
+
+Node.js v20.19.6
+root@dff60fd89470:/app# node -e "const q=async(query)=>{const r=await fetch('http://localhost:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log(await r.text())};(async()=>{await q('query { summary(userId: \"1\") { totalIncome totalExpense balance } }');}
+)();"
+node:internal/deps/undici/undici:14900
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:14900:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async q ([eval]:1:32)
+    at async [eval]:1:206 {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:4001
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1611:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 4001
+  }
+}
+
+Node.js v20.19.6
+root@dff60fd89470:/app# node -e "const q=async(query)=>{const r=await fetch('http://localhost:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log(await r.text())};(async()=>{await q('query { transactions(userId: 1, limit: 2, offset: 0) { items { id } hasMo
+re } }');})();"
+node:internal/deps/undici/undici:14900
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:14900:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async q ([eval]:1:32)
+    at async [eval]:1:206 {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:4001
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1611:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 4001
+  }
+}
+
+Node.js v20.19.6
+root@dff60fd89470:/app# node -e "const q=async(query)=>{const r=await fetch('http://localhost:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log(await r.text())};(async()=>{await q('query { user(id: \"99999\") { name } }');})();"
+node:internal/deps/undici/undici:14900
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:14900:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async q ([eval]:1:32)
+    at async [eval]:1:206 {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:4001
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1611:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 4001
+  }
+}
+
+Node.js v20.19.6
+root@dff60fd89470:/app# node -e "const q=async(query)=>{const r=await fetch('http://localhost:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log(await r.text())};(async()=>{await q('query { transactions(limit: 2, offset: 0) { items { id } hasMore } }');})
+();"
+node:internal/deps/undici/undici:14900
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:14900:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async q ([eval]:1:32)
+    at async [eval]:1:206 {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:4001
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1611:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 4001
+  }
+}
+
+Node.js v20.19.6
+root@dff60fd89470:/app#

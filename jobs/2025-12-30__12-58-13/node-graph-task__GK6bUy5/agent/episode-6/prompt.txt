@@ -1,0 +1,122 @@
+New Terminal Output:
+
+root@deb5bf14c7d1:/app# cat > tests/wait.js << 'EOF'
+> import axios from 'axios';
+> const url = process.argv[2];
+> if (!url) {
+>   console.error('Usage: node tests/wait.js <url>');
+>   process.exit(2);
+> }
+> axios.get(url).then(() => process.exit(0)).catch(() => process.exit(1));
+> EOF
+root@deb5bf14c7d1:/app# cat > tests/run_query.js << 'EOF'
+> import axios from 'axios';
+> import fs from 'fs';
+> const url = process.argv[2] || 'http://localhost:4001/';
+> const queryFile = process.argv[3];
+> const vars = process.argv[4] ? JSON.parse(process.argv[4]) : {};
+> if (!queryFile || !fs.existsSync(queryFile)) {
+>   console.error('Usage: node tests/run_query.js <url> <queryFile> [variablesJson]');
+>   process.exit(2);
+> }
+> const query = fs.readFileSync(queryFile, 'utf8');
+> try {
+>   const resp = await axios.post(url, { query, variables: vars }, { headers: { 'content-type': 'application/json' } });
+>   console.log(JSON.stringify(resp.data));
+> } catch (e) {
+>   if (e.response) {
+>     console.error(JSON.stringify(e.response.data));
+>   } else {
+>     console.error(String(e));
+>   }
+>   process.exit(1);
+> }
+> EOF
+root@deb5bf14c7d1:/app# cat > tests/query.graphql << 'EOF'
+> query GetUserWithItems($id: ID!, $limit: Int, $offset: Int){
+>   user(id: $id){
+>     id
+>     name
+>     transactions(limit: $limit, offset: $offset){
+>       items{ id userId amount type description date }
+>     }
+>   }
+> }
+> EOF
+root@deb5bf14c7d1:/app# applypatch << 'PATCH'
+> *** Begin Patch
+> *** Update File: tests/test.sh
+> @@
+> -# Wait for mock REST to be ready
+> -for i in {1..50}; do
+> -  if curl -sSf http://localhost:3001/api/users >/dev/null 2>&1; then
+> -    break
+> -  fi
+> -  sleep 0.2
+> -  if [ "$i" -eq 50 ]; then
+> -    echo "Mock REST API failed to start" >&2
+> -    exit 1
+> -  fi
+> -done
+> +# Wait for mock REST to be ready (without curl)
+> +for i in {1..50}; do
+> +  if node tests/wait.js http://localhost:3001/api/users >/dev/null 2>&1; then
+> +    break
+> +  fi
+> +  sleep 0.2
+> +  if [ "$i" -eq 50 ]; then
+> +    echo "Mock REST API failed to start" >&2
+> +    exit 1
+> +  fi
+> +done
+> @@
+> -# Wait for GraphQL server to be ready
+> -for i in {1..50}; do
+> -  if curl -sSf -X POST http://localhost:4001/ -H 'content-type: application/json' --data '{"query":"query{__typename}"}' >/dev/null 2>&1; then
+> -    break
+> -  fi
+> -  sleep 0.2
+> -  if [ "$i" -eq 50 ]; then
+> -    echo "GraphQL server failed to start" >&2
+> -    exit 1
+> -  fi
+> -done
+> +# Wait for GraphQL server to be ready
+> +for i in {1..50}; do
+> +  if node tests/run_query.js http://localhost:4001/ <(echo 'query{__typename}') >/dev/null 2>&1; then
+> +    break
+> +  fi
+> +  sleep 0.2
+> +  if [ "$i" -eq 50 ]; then
+> +    echo "GraphQL server failed to start" >&2
+> +    exit 1
+> +  fi
+> +done
+> @@
+> -BODY=$(jq -nc --arg q "$QUERY" --arg id "1" --argjson limit 5 --argjson offset 0 '{query:$q, variables:{id:$id, limit:$limit, offset:$offset}}' 2>/dev/null |
+| true)
+> -if [ -z "$BODY" ]; then
+> -  # Fallback if jq is unavailable
+> -  BODY='{"query":'"$(printf %s "$QUERY" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))' 2>/dev/null || node -e 'let d="";process.stdin.on
+("data",c=>d+=c);process.stdin.on("end",()=>console.log(JSON.stringify(d)))')"',"variables":{"id":"1","limit":5,"offset":0}}'
+> -fi
+> -
+> -RESP=$(curl -sS -X POST http://localhost:4001/ \
+> -  -H 'content-type: application/json' \
+> -  --data "$BODY")
+> -
+> -# Transform to required output structure
+> -if command -v jq >/dev/null 2>&1; then
+> -  echo "$RESP" | jq -r '{id: (.data.user.id|tostring), name: .data.user.name, items: .data.user.transactions.items}'
+> -else
+> -  echo "$RESP" | node tests/transform.js
+> -fi
+> +# Run the query using node (no curl/jq required)
+> +echo "$QUERY" > /tmp/query.gql
+> +RESP=$(node tests/run_query.js http://localhost:4001/ /tmp/query.gql '{"id":"1","limit":5,"offset":0}')
+> +echo "$RESP" | node tests/transform.js
+> *** End Patch
+> PATCH
+bash: applypatch: command not found
+root@deb5bf14c7d1:/app# bash tests/test.sh
+

@@ -1,0 +1,297 @@
+New Terminal Output:
+
+root@0dba24f6a0e2:/app# mkdir -p src environment
+root@0dba24f6a0e2:/app# cat > package.json << 'EOF'
+> {
+>   "name": "apollo-graphql-rest-integration",
+>   "version": "1.0.0",
+>   "description": "Apollo GraphQL server integrating REST APIs with DataLoader, pagination, and error handling",
+>   "type": "module",
+>   "main": "src/server.js",
+>   "scripts": {
+>     "start": "node src/server.js",
+>     "start:mock": "node src/mock_app.js"
+>   },
+>   "dependencies": {
+>     "@apollo/server": "^4.11.1",
+>     "axios": "^1.7.7",
+>     "cors": "^2.8.5",
+>     "dataloader": "^2.2.2",
+>     "express": "^4.21.1",
+>     "graphql": "^16.9.0",
+>     "body-parser": "^1.20.2"
+>   }
+> }
+> EOF
+root@0dba24f6a0e2:/app# cat > src/errorhandler.js << 'EOF'
+> import { GraphQLError } from 'graphql';
+>
+> export const not_found = (message) => new GraphQLError(message, {
+>   extensions: { code: 'NOT_FOUND' }
+> });
+>
+> export const bad_request = (message) => new GraphQLError(message, {
+>   extensions: { code: 'BAD_REQUEST' }
+> });
+>
+> export const internal_server_error = (message) => new GraphQLError(message, {
+>   extensions: { code: 'INTERNAL_SERVER_ERROR' }
+> });
+>
+> export const formatGraphQLError = (formattedError, error) => {
+>   // If an error already has a code, pass through
+>   const code = formattedError?.extensions?.code;
+>   if (code) return formattedError;
+>   return new GraphQLError(formattedError.message || 'Internal Server Error', {
+>     extensions: { code: 'INTERNAL_SERVER_ERROR' }
+>   });
+> };
+> EOF
+root@0dba24f6a0e2:/app# cat > src/mock_app.js << 'EOF'
+> import express from 'express';
+> import cors from 'cors';
+> import bodyParser from 'body-parser';
+>
+> const app = express();
+> app.use(cors());
+> app.use(bodyParser.json());
+>
+> // In-memory mock data
+> const users = [
+>   { id: '1', name: 'Alice Johnson', email: 'alice@example.com' },
+>   { id: '2', name: 'Bob Smith', email: 'bob@example.com' },
+>   { id: '3', name: 'Charlie Brown', email: 'charlie@example.com' }
+> ];
+>
+> // Generate some transactions for demo
+> const transactions = [];
+> let tid = 1;
+> function addTx(userId, amount, type, description, date) {
+>   transactions.push({
+>     id: String(tid++),
+>     userId: String(userId),
+>     amount: Number(amount),
+>     type,
+>     description,
+>     date
+>   });
+> }
+>
+> const now = new Date();
+> addTx(1, 1500, 'income', 'Salary', new Date(now.getTime() - 86400000 * 10).toISOString());
+> addTx(1, -50, 'expense', 'Groceries', new Date(now.getTime() - 86400000 * 9).toISOString());
+> addTx(1, -20, 'expense', 'Transport', new Date(now.getTime() - 86400000 * 8).toISOString());
+> addTx(1, 200, 'income', 'Freelance', new Date(now.getTime() - 86400000 * 7).toISOString());
+> addTx(2, -100, 'expense', 'Utilities', new Date(now.getTime() - 86400000 * 5).toISOString());
+> addTx(2, 1200, 'income', 'Salary', new Date(now.getTime() - 86400000 * 4).toISOString());
+> addTx(3, -30, 'expense', 'Snacks', new Date(now.getTime() - 86400000 * 3).toISOString());
+> addTx(3, 500, 'income', 'Gift', new Date(now.getTime() - 86400000 * 2).toISOString());
+> addTx(1, -15, 'expense', 'Coffee', new Date(now.getTime() - 86400000 * 1).toISOString());
+> addTx(1, -40, 'expense', 'Books', new Date(now.getTime() - 86400000 * 0.5).toISOString());
+>
+> // Health endpoint
+> app.get('/health', (req, res) => {
+>   res.json({ status: 'ok', service: 'mock-api' });
+> });
+>
+> // GET /api/users?limit&offset
+> app.get('/api/users', (req, res) => {
+>   const limit = Math.max(0, parseInt(req.query.limit ?? '100', 10));
+>   const offset = Math.max(0, parseInt(req.query.offset ?? '0', 10));
+>   const slice = users.slice(offset, offset + limit);
+>   res.json(slice);
+> });
+>
+> // GET /api/users/:id
+> app.get('/api/users/:id', (req, res) => {
+>   const user = users.find(u => u.id === String(req.params.id));
+>   if (!user) return res.status(404).json({ error: 'User not found' });
+>   res.json(user);
+> });
+>
+> // GET /api/transactions?userId&limit&offset
+> app.get('/api/transactions', (req, res) => {
+>   let list = transactions;
+>   const { userId } = req.query;
+>   if (userId) list = list.filter(t => t.userId === String(userId));
+>   const limit = Math.max(0, parseInt(req.query.limit ?? '100', 10));
+>   const offset = Math.max(0, parseInt(req.query.offset ?? '0', 10));
+>   const slice = list.slice(offset, offset + limit);
+>   res.json(slice);
+> });
+>
+> // GET /api/transactions/:id
+> app.get('/api/transactions/:id', (req, res) => {
+>   const tx = transactions.find(t => t.id === String(req.params.id));
+>   if (!tx) return res.status(404).json({ error: 'Transaction not found' });
+>   res.json(tx);
+> });
+>
+> const PORT = process.env.MOCK_PORT || 3001;
+> app.listen(PORT, () => {
+>   console.log(`Mock REST API listening on :${PORT}`);
+> });
+> EOF
+root@0dba24f6a0e2:/app# cat > src/server.js << 'EOF'
+> import express from 'express';
+> import cors from 'cors';
+> import bodyParser from 'body-parser';
+> import axios from 'axios';
+> import DataLoader from 'data
+[... output limited to 10000 bytes; 70 interior bytes omitted ...]
+       console.error('Transaction.user error:', err);
+>         return null;
+>       }
+>     }
+>   }
+> };
+>
+> async function start() {
+>   const app = express();
+>   app.use(cors());
+>   app.use(bodyParser.json());
+>
+>   app.get('/health', (req, res) => {
+>     res.json({ status: 'ok', service: 'graphql-server' });
+>   });
+>
+>   const server = new ApolloServer({
+>     typeDefs,
+>     resolvers,
+>     formatError: formatGraphQLError
+>   });
+>
+>   await server.start();
+>
+>   app.use('/graphql', expressMiddleware(server, {
+>     context: async () => {
+>       return {
+>         loaders: {
+>           userLoader: createUserLoader(),
+>           transactionLoader: createTransactionLoader()
+>         }
+>       };
+>     }
+>   }));
+>
+>   // Simple landing on /
+>   app.get('/', (req, res) => {
+>     res.send('Apollo GraphQL Server is running. Visit /graphql for IDE.');
+>   });
+>
+>   const PORT = process.env.PORT || 4001;
+>   app.listen(PORT, () => {
+>     console.log(`GraphQL server listening on :${PORT}`);
+>     console.log(`USERS_API=${USERS_API}`);
+>     console.log(`TRANSACTIONS_API=${TRANSACTIONS_API}`);
+>   });
+> }
+>
+> start().catch(err => {
+>   console.error('Failed to start server:', err);
+>   process.exit(1);
+> });
+> EOF
+root@0dba24f6a0e2:/app# cat > environment/Dockerfile << 'EOF'
+> FROM node:20-alpine
+>
+> RUN apk add --no-cache tmux asciinema wget
+>
+> WORKDIR /app
+> COPY package*.json ./
+> RUN npm ci --omit=dev
+> COPY . .
+>
+> EXPOSE 4001 3001
+> # Default to GraphQL server; can be overridden in docker-compose for mock service
+> CMD ["node", "src/server.js"]
+> EOF
+root@0dba24f6a0e2:/app# cat > environment/docker-compose.yml << 'EOF'
+> version: '3.8'
+> services:
+>   graph-mock-api:
+>     build:
+>       context: ..
+>       dockerfile: environment/Dockerfile
+>     image: graph-mock-api:latest
+>     container_name: graph-mock-api
+>     command: ["node", "src/mock_app.js"]
+>     environment:
+>       - NODE_ENV=dev
+>       - MOCK_PORT=3001
+>     ports:
+>       - "3001:3001"
+>     healthcheck:
+>       test: ["CMD-SHELL", "wget -qO- http://localhost:3001/health >/dev/null 2>&1 || exit 1"]
+>       interval: 5s
+>       timeout: 3s
+>       retries: 20
+>     deploy:
+>       resources:
+>         limits:
+>           cpus: '2.0'
+>           memory: 2g
+>     mem_limit: 2g
+>
+>   graphql-server:
+>     build:
+>       context: ..
+>       dockerfile: environment/Dockerfile
+>     image: graphql-server:latest
+>     container_name: graphql-server
+>     command: ["node", "src/server.js"]
+>     environment:
+>       - NODE_ENV=dev
+>       - USERS_API=http://graph-mock-api:3001/api/users
+>       - TRANSACTIONS_API=http://graph-mock-api:3001/api/transactions
+>       - PORT=4001
+>     ports:
+>       - "4001:4001"
+>     depends_on:
+>       graph-mock-api:
+>         condition: service_healthy
+>     healthcheck:
+>       test: ["CMD-SHELL", "wget -qO- http://localhost:4001/health >/dev/null 2>&1 || exit 1"]
+>       interval: 5s
+>       timeout: 3s
+>       retries: 20
+>     deploy:
+>       resources:
+>         limits:
+>           cpus: '2.0'
+>           memory: 2g
+>     mem_limit: 2g
+> EOF
+root@0dba24f6a0e2:/app# node -v
+v20.19.6
+root@0dba24f6a0e2:/app# npm ci --omit=dev
+⠦node src/mock_app.js &
+⠋sleep 0.5 && curl -s http://localhost:3001/health
+npm warn deprecated @apollo/server-gateway-interface@1.1.1: @apollo/server-gateway-interface v1 is part of Apollo Server v4, which is deprecated and will transi
+tion to end-of-life on January 26, 2026. As long as you are already using a non-EOL version of Node.js, upgrading to v2 should take only a few minutes. See http
+s://www.apollographql.com/docs/apollo-server/previous-versions for details.
+⠋NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/server.js &
+npm warn deprecated @apollo/server@4.12.2: Apollo Server v4 is deprecated and will transition to end-of-life on January 26, 2026. As long as you are already usi
+ng a non-EOL version of Node.js, upgrading to v5 should take only a few minutes. See https://www.apollographql.com/docs/apollo-server/previous-versions for deta
+ils.
+
+added 157 packages, and audited 158 packages in 8s
+
+28 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+root@0dba24f6a0e2:/app# node src/mock_app.js &
+[1] 3232
+root@0dba24f6a0e2:/app# sleep 0.5 && curl -s http://localhost:3001/health
+Mock REST API listening on :3001
+bash: curl: command not found
+root@0dba24f6a0e2:/app# NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/server
+.js &
+[2] 3245
+root@0dba24f6a0e2:/app# sleep 0.8 && curl -s -X POST http://localhost:4001/graphql -H 'Content-Type: application/json' -d '{"query":"{ users { id name } }"}'
+GraphQL server listening on :4001
+USERS_API=http://localhost:3001/api/users
+TRANSACTIONS_API=http://localhost:3001/api/transactions
+bash: curl: command not found
+root@0dba24f6a0e2:/app#

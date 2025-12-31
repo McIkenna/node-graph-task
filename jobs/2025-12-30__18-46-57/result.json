@@ -1,0 +1,29 @@
+{
+    "id": "43712661-8761-413a-bc68-334d2d3602d4",
+    "started_at": "2025-12-30T18:46:57.678436",
+    "finished_at": "2025-12-30T19:00:36.970953",
+    "n_total_trials": 1,
+    "stats": {
+        "n_trials": 1,
+        "n_errors": 0,
+        "evals": {
+            "terminus-2__@openai-tbench-gpt-5__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "node-graph-task__pR5CUJN"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        }
+    }
+}

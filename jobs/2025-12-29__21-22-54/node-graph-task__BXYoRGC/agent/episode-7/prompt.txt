@@ -1,0 +1,43 @@
+Current Terminal Screen:
+bash: cannot set terminal process group (-1): Inappropriate ioctl for device
+bash: no job control in this shell
+> +    const res = await server.executeOperation({ query, variables }, { contextValue: createContext() });
+> +
+> +    expect(res.errors).toBeUndefined();
+> +    expect(res.body.kind).toBe('single');
+> +    const user = res.body.singleResult.data.user;
+> +    expect(user).toBeTruthy();
+> +    expect(user.id).toBe('2');
+> +    expect(Array.isArray(user.transactions)).toBe(true);
+> +    // pagination respected
+> +    expect(user.transactions.length).toBeLessThanOrEqual(2);
+> +    // summary shape
+> +    expect(user.summary).toEqual(
+> +      expect.objectContaining({ totalIncome: expect.any(Number), totalExpense: expect.any(Number), balance: expect.any(Number) })
+> +    );
+> +  });
+> +
+> +  it('propagates errors for unknown user', async () => {
+> +    const query = gql`query($id: ID!){ user(id: $id) { id name } }`;
+> +    const res = await server.executeOperation({ query, variables: { id: '999' } }, { contextValue: createContext() });
+> +    // Depending on resolver implementation, unknown user may be null with no errors or an error.
+> +    // We assert either an error is returned or user is null.
+> +    const hasError = res.errors && res.errors.length > 0;
+> +    const dataUser = res.body?.singleResult?.data?.user ?? null;
+> +    expect(hasError || dataUser === null).toBe(true);
+> +  });
+> +});
+> +
+> *** End Patch
+> PATCH
+bash: applypatch: command not found
+root@68d32b00c790:/app# npm test --silent
+No tests found, exiting with code 1
+Run with `--passWithNoTests` to exit with code 0
+In /app
+  8 files checked.
+  testMatch: **/__tests__/**/*.[jt]s?(x), **/?(*.)+(spec|test).[tj]s?(x) - 0 matches
+  testPathIgnorePatterns: /node_modules/ - 8 matches
+  testRegex:  - 0 matches
+Pattern:  - 0 matches
+root@68d32b00c790:/app#

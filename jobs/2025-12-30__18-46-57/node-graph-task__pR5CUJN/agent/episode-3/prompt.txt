@@ -1,0 +1,296 @@
+New Terminal Output:
+
+root@feefb8d97c91:/app# sed -n '1,200p' src/typeDefs.js
+import gql from 'graphql-tag';
+export const typeDefs = gql`
+  type User {
+    id: ID!
+    name: String!
+    email: String!
+    transactions(limit: Int, offset: Int): TransactionConnection!
+    summary: Summary!
+  }
+
+  type Transaction {
+    id: ID!
+    userId: ID!
+    amount: Float!
+    type: String!
+    description: String
+    date: String!
+    user: User
+  }
+
+  type TransactionConnection {
+    items: [Transaction!]!
+    total: Int!
+    hasMore: Boolean!
+  }
+
+  type Summary {
+    userId: ID!
+    totalIncome: Float!
+    totalExpense: Float!
+    balance: Float!
+    transactionCount: Int!
+  }
+
+  type Query {
+    user(id: ID!): User
+    users(limit: Int, offset: Int): [User!]!
+    transaction(id: ID!): Transaction
+    transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!
+    summary(userId: ID!): Summary
+  }
+`;root@feefb8d97c91:/app# sed -n '1,200p' src/resolvers.js
+import {calculateSummary,fetchUsers, fetchTransactions } from './controller.js';
+import { not_found, internal_server_error, bad_request } from './errorhandler.js';
+export const resolvers = {
+  Query: {
+    user: async (_, { id }, { dataSources }) => {
+      try {
+        const user = await dataSources.userLoader.load(id);
+        if (user) {
+          return user;
+        }
+        else{
+          throw not_found('User not found');
+        }
+      } catch (error) {
+       throw not_found('User not found');
+      }
+    },
+
+    users: async (_, { limit=10, offset=0}) => {
+      try {
+        return await fetchUsers(limit, offset);
+      } catch (error) {
+          throw not_found(`Users not found`);
+      }
+    },
+
+    transaction: async (_, { id }, { dataSources }) => {
+      try {
+        const transaction= await dataSources.transactionLoader.load(id);
+        if (!transaction || transaction instanceof Error || transaction === null) {
+          throw not_found(`Transaction with id ${id} not found`);
+        }
+        return transaction;
+      } catch (error) {
+        throw not_found(`Transaction not found`);
+      }
+    },
+
+    transactions: async (_, { userId, limit=10, offset=0 }) => {
+      try {
+        if (!userId || !userId.trim()) {
+          throw bad_request('userId cannot be empty');
+        }
+
+        const allTransactions = await fetchTransactions(userId, limit + 1, offset);
+        const hasMore = allTransactions.length > limit;
+        const items = hasMore ? allTransactions.slice(0, limit) : allTransactions;
+
+        return {
+          items,
+          total: items.length,
+          hasMore
+        };
+      } catch (error) {
+        throw internal_server_error('Failed to fetch transactions');
+      }
+    },
+
+    summary: async (_, { userId }) => {
+      try {
+        if (!userId || !userId.trim()) {
+          throw bad_request('userId is required');
+        }
+        const transactions = await fetchTransactions(userId);
+        const summary = calculateSummary(transactions);
+
+        return {
+          userId,
+          totalIncome: summary.totalIncome,
+          totalExpense: summary.totalExpense,
+          balance: summary.totalIncome - summary.totalExpense,
+          transactionCount: summary.transactionCount
+        };
+      } catch (error) {
+        throw internal_server_error(`Failed to calculate summary for user ${userId}`);
+      }
+    }
+  },
+
+  User: {
+    transactions: async (parent, { limit=10, offset=0}) => {
+      try {
+        if (!parent.id || !parent.id.trim()) {
+          throw bad_request('parent.id cannot be empty');
+        }
+
+        const allTransactions = await fetchTransactions(parent.id, limit+1, offset);
+        const hasMore = allTransactions && allTransactions.length > limit ? true : false;
+        const items = hasMore ? allTransactions.slice(0, limit) : allTransactions;
+        const counts = items.length;
+
+        return {
+          items,
+          total: counts,
+          hasMore
+        };
+      } catch (error) {
+         throw internal_server_error(`Error fetching from users transactions for user ${error}`);
+      }
+    },
+
+    summary: async (parent) => {
+      try {
+        if (!parent.id || !parent.id.trim()) {
+          throw bad_request('parent.id cannot be empty');
+        }
+        const transactions = await fetchTransactions(parent.id);
+        const summary = calculateSummary(transactions);
+
+        return {
+          userId: parent.id,
+          totalIncome: summary.totalIncome,
+          totalExpense: summary.totalExpense,
+          balance: summary.totalIncome - summary.totalExpense,
+          transactionCount: summary.transactionCount
+        };
+      } catch (error) {
+        throw internal_server_error(`Error calculating from user summary for user ${parent.id}:`);
+        // return {
+        //   userId: parent.id,
+        //   totalIncome: 0,
+        //   totalExpense: 0,
+        //   balance: 0,
+        //   transactionCount: 0
+        // };
+      }
+    }
+  },
+
+  Transaction: {
+    use
+[... output limited to 10000 bytes; 70 interior bytes omitted ...]
+=> {
+> -  const { userId, limit = 10, offset = 0 } = req.query;
+> -  let result = userId
+> -    ? transactions.filter(t => t.userId === userId)
+> -    : transactions;
+> -
+> -  result = result.slice(Number(offset), Number(offset) + Number(limit));
+> -  res.json(result);
+> -});
+> -
+> -app.get('/api/transactions/:id', (req, res) => {
+> -  const transaction = transactions.find(t => t.id === req.params.id);
+> -  res.json(transaction);
+> -});
+> -
+> -app.listen(3001, () => {
+> -  console.log('Mock REST API running on http://localhost:3001');
+> -});
+> +import express from 'express';
+> +
+> +const app = express();
+> +app.use(express.json());
+> +
+> +const API_PORT = process.env.API_PORT ? parseInt(process.env.API_PORT) : 3001;
+> +
+> +// Mock user
+> +const users = [
+> +  { id: '1', name: 'Alice', email: 'alice@example.com' },
+> +  { id: '2', name: 'Bob', email: 'bob@example.com' },
+> +  { id: '3', name: 'Charlie', email: 'charlie@example.com' },
+> +  { id: '4', name: 'Dana', email: 'dana@example.com' }
+> +];
+> +
+> +// Mock transactions
+> +const transactions = [
+> +  { id: 't1', userId: '1', amount: 100.0, type: 'income', description: 'Salary', date: '2024-01-01' },
+> +  { id: 't2', userId: '1', amount: -25.5, type: 'expense', description: 'Groceries', date: '2024-01-03' },
+> +  { id: 't3', userId: '2', amount: 200.0, type: 'income', description: 'Freelance', date: '2024-02-10' },
+> +  { id: 't4', userId: '2', amount: -15.0, type: 'expense', description: 'Snacks', date: '2024-02-12' },
+> +  { id: 't5', userId: '1', amount: -60.0, type: 'expense', description: 'Utilities', date: '2024-02-20' },
+> +  { id: 't6', userId: '3', amount: 300.0, type: 'income', description: 'Bonus', date: '2024-03-01' }
+> +];
+> +
+> +function paginate(arr, limit, offset) {
+> +  const lim = Number.isFinite(limit) && limit > 0 ? limit : arr.length;
+> +  const off = Number.isFinite(offset) && offset >= 0 ? offset : 0;
+> +  const slice = arr.slice(off, off + lim);
+> +  return { items: slice, total: arr.length, limit: lim, offset: off };
+> +}
+> +
+> +app.get('/health', (_req, res) => res.status(200).json({ status: 'ok' }));
+> +
+> +// Users endpoints
+> +app.get('/api/users', (req, res) => {
+> +  const { limit, offset } = req.query;
+> +  const lim = limit !== undefined ? parseInt(limit) : undefined;
+> +  const off = offset !== undefined ? parseInt(offset) : undefined;
+> +  const pg = paginate(users, lim, off);
+> +  res.json({ items: pg.items, total: pg.total });
+> +});
+> +
+> +app.get('/api/users/:id', (req, res) => {
+> +  const user = users.find(u => u.id === req.params.id);
+> +  if (!user) return res.status(404).json({ error: 'User not found' });
+> +  res.json(user);
+> +});
+> +
+> +// Transactions endpoints
+> +app.get('/api/transactions', (req, res) => {
+> +  const { userId, limit, offset } = req.query;
+> +  let list = transactions;
+> +  if (userId) { list = list.filter(t => t.userId === String(userId)); }
+> +  const lim = limit !== undefined ? parseInt(limit) : undefined;
+> +  const off = offset !== undefined ? parseInt(offset) : undefined;
+> +  const pg = paginate(list, lim, off);
+> +  res.json({ items: pg.items, total: pg.total });
+> +});
+> +
+> +app.get('/api/transactions/:id', (req, res) => {
+> +  const tx = transactions.find(t => t.id === req.params.id);
+> +  if (!tx) return res.status(404).json({ error: 'Transaction not found' });
+> +  res.json(tx);
+> +});
+> +
+> +app.listen(API_PORT, () => {
+> +  console.log(`Mock API running on port ${API_PORT}`);
+> +});
+> *** End Patch
+> PATCH
+bash: applypatch: command not found
+root@feefb8d97c91:/app# apt-get update && apt-get install -y curl python3-pip >/dev/null
+Hit:1 http://deb.debian.org/debian bookworm InRelease
+Hit:2 http://deb.debian.org/debian bookworm-updates InRelease
+Hit:3 http://deb.debian.org/debian-security bookworm-security InRelease
+Reading package lists... Done
+debconf: delaying package configuration, since apt-utils is not installed
+root@feefb8d97c91:/app# bash tests/test.sh
+error: externally-managed-environment
+
+× This environment is externally managed
+╰─> To install Python packages system-wide, try apt install
+    python3-xyz, where xyz is the package you are trying to
+    install.
+
+    If you wish to install a non-Debian-packaged Python package,
+    create a virtual environment using python3 -m venv path/to/venv.
+    Then use path/to/venv/bin/python and path/to/venv/bin/pip. Make
+    sure you have python3-full installed.
+
+    If you wish to install a non-Debian packaged Python application,
+    it may be easiest to use pipx install xyz, which will manage a
+    virtual environment for you. Make sure you have pipx installed.
+
+    See /usr/share/doc/python3.11/README.venv for more information.
+
+note: If you believe this is a mistake, please contact your Python installation or OS distribution provider. You can override this, at the risk of breaking your
+ Python installation or OS, by passing --break-system-packages.
+hint: See PEP 668 for the detailed specification.
+root@feefb8d97c91:/app#

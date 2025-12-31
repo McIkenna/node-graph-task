@@ -1,0 +1,205 @@
+New Terminal Output:
+
+root@dff60fd89470:/app# cat > src/server.js << 'EOF'
+> import http from 'http';
+> import express from 'express';
+> import cors from 'cors';
+> import bodyParser from 'body-parser';
+> import axios from 'axios';
+> import DataLoader from 'dataloader';
+> import { ApolloServer } from '@apollo/server';
+> import { expressMiddleware } from '@apollo/server/express4';
+> import { ApolloServerPluginLandingPageDisabled } from '@apollo/server/plugin/disabled';
+> import { GraphQLError } from 'graphql';
+> import { not_found, bad_request, internal_server_error, logError } from './errorhandler.js';
+>
+> const GRAPH_PORT = process.env.GRAPH_PORT || 4001;
+> const USERS_API = process.env.USERS_API || 'http://localhost:3001/api/users';
+> const TRANSACTIONS_API = process.env.TRANSACTIONS_API || 'http://localhost:3001/api/transactions';
+>
+> const apiClient = axios.create({ timeout: 5000 });
+>
+> const typeDefs = `#graphql
+>   type User {
+>     id: ID!
+>     name: String!
+>     email: String!
+>     transactions(limit: Int, offset: Int): TransactionConnection!
+});
+    return Promise.all(promises);
+  }, { cache: true });
+}
+
+function createTransactionLoader() {
+  return new DataLoader(async (ids) => {
+    const promises = ids.map(async (id) => {
+      try {
+        const res = await apiClient.get(`${TRANSACTIONS_API}/${id}`);
+        return res.data;
+      } catch (err) {
+        if (err?.response?.status === 404) {
+          return new Error(`Transaction with id ${id} not found`);
+        }
+        return new Error(`Failed fetching transaction ${id}`);
+      }
+    });
+    return Promise.all(promises);
+  }, { cache: true });
+}
+
+const resolvers = {
+  Query: {
+    user: async (_, { id }, ctx) => {
+      try {
+        if (id === null || id === undefined || String(id).trim() === '') {
+          throw bad_request('id is required');
+        }
+        const result = await ctx.loaders.userLoader.load(String(id));
+        if (result instanceof Error) throw not_found(result.message);
+        return result;
+      } catch (err) {
+        logError(ctx, err, { op: 'Query.user', id });
+        throw err;
+      }
+    },
+    users: async (_, args, ctx) => {
+      try {
+        let { limit, offset } = args || {};
+        if (limit !== undefined && limit < 0) throw bad_request('limit must be non-negative');
+        if (offset !== undefined && offset < 0) throw bad_request('offset must be non-negative');
+        const params = {};
+        if (limit !== undefined) params.limit = limit;
+        if (offset !== undefined) params.offset = offset;
+        const res = await apiClient.get(USERS_API, { params });
+        return res.data;
+      } catch (err) {
+        logError(ctx, err, { op: 'Query.users' });
+        if (err instanceof GraphQLError) throw err;
+        throw internal_server_error('Failed to fetch users');
+      }
+    },
+    transaction: async (_, { id }, ctx) => {
+      try {
+        if (id === null || id === undefined || String(id).trim() === '') {
+          throw bad_request('id is required');
+        }
+        const result = await ctx.loaders.transactionLoader.load(String(id));
+  >     summary: Summary!
+>   }
+>   type Transaction {
+>     id: ID!
+>     userId: ID!
+>     amount: Float!
+>     type: String!
+>     description: String
+>     date: String!
+>     user: User
+>   }
+>   type TransactionConnection {
+>     items: [Transaction!]!
+>     total: Int!
+>     hasMore: Boolean!
+>   }
+>   type Summary {
+>     userId: ID!
+>     totalIncome: Float!
+>     totalExpense: Float!
+>     balance: Float!
+>     transactionCount: Int!
+>   }
+>   type Query {
+>     user(id: ID!): User
+>     users(limit: Int, offset: Int): [User!]!
+>     transaction(id: ID!): Transaction
+>     transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!
+>     summary(userId: ID!): Summary
+>   }
+ [];> `;
+>
+> function createUserLoader() {
+>   return new DataLoader(async (ids) => {
+>     const promises = ids.map(async (id) => {
+>       try {
+>         const res = await apiClient.get(`${USERS_API}/${id}`);
+>         return res.data;
+>       } catch (err) {
+>         if (err?.response?.status === 404) {
+>           return new Error(`User with id ${id} not found`);
+>         }
+>         return new Error(`Failed fetching user ${id}`);
+>       }
+lance, transaction>     });
+>     return Promise.all(promises);
+>   }, { cache: true });
+> }
+>
+> function createTransactionLoader() {
+>   return new DataLoader(async (ids) => {
+>     const promises = ids.map(async (id) => {
+>       try {
+>         const res = await apiClient.get(`${TRANSACTIONS_API}/${id}`);
+>         return res.data;
+>       } catch (err) {
+>         if (err?.response?.status === 404) {
+>           return new Error(`Transaction with id ${id} not found`);
+>         }
+>         return new Error(`Failed fetching transaction ${id}`);
+>       }
+>     });
+>     return Promise.all(promises);
+>   }, { cache: true });
+> }
+t >
+> const resolvers = {
+>   Query: {
+>     user: async (_, { id }, ctx) => {
+>       
+[... output limited to 10000 bytes; 70 interior bytes omitted ...]
+uery)=>{const r=await fetch('http://127.0.0.1:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log(await r.text())};(async()=>{await q('query { user(id: \"2\") { id name email } }');})();"
+{"data":{"user":{"id":"2","name":"Kelvin Hart","email":"kelvinhart@gmail.com"}}}
+
+root@dff60fd89470:/app# node -e "const q=async(query)=>{const r=await fetch('http://127.0.0.1:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log(await r.text())};(async()=>{await q('query { users(limit: 3, offset: 0){ id name email } }');})();"
+{"data":{"users":[{"id":"1","name":"John Ham","email":"jonham@gmail.com"},{"id":"2","name":"Kelvin Hart","email":"kelvinhart@gmail.com"},{"id":"3","name":"Colin
+ Ferrel","email":"cf@gmail.com"}]}}
+
+root@dff60fd89470:/app# node -e "const q=async(query)=>{const r=await fetch('http://127.0.0.1:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log(await r.text())};(async()=>{await q('query { users { id name email } }');})();"
+{"data":{"users":[{"id":"1","name":"John Ham","email":"jonham@gmail.com"},{"id":"2","name":"Kelvin Hart","email":"kelvinhart@gmail.com"},{"id":"3","name":"Colin
+ Ferrel","email":"cf@gmail.com"},{"id":"4","name":"Felix Dummel","email":"felixgray@gmail.com"},{"id":"5","name":"Nick cage","email":"cagekn@gmail.com"}]}}
+
+root@dff60fd89470:/app# node -e "const q=async(query)=>{const r=await fetch('http://127.0.0.1:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log(await r.text())};(async()=>{await q('query { user(id: \"2\") { name transactions(limit: 3, offset: 0) { items
+{ id amount type description } hasMore total } } }');})();"
+{"data":{"user":{"name":"Kelvin Hart","transactions":{"items":[{"id":"4","amount":2000,"type":"income","description":"Freelance"},{"id":"9","amount":500,"type":
+"income","description":"Freelance"}],"hasMore":true,"total":2}}}}
+
+root@dff60fd89470:/app# node -e "const q=async(query)=>{const r=await fetch('http://127.0.0.1:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log(await r.text())};(async()=>{await q('query { summary(userId: \"1\") { totalIncome totalExpense balance } }');}
+)();"
+{"data":{"summary":{"totalIncome":6000,"totalExpense":999,"balance":5001}}}
+
+root@dff60fd89470:/app# node -e "const q=async(query)=>{const r=await fetch('http://127.0.0.1:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log(await r.text())};(async()=>{await q('query { transactions(userId: 1, limit: 2, offset: 0) { items { id } hasMo
+re } }');})();"
+{"data":{"transactions":{"items":[{"id":"1"},{"id":"3"}],"hasMore":true}}}
+
+root@dff60fd89470:/app# node -e "const q=async(query)=>{const r=await fetch('http://127.0.0.1:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log(await r.text())};(async()=>{await q('query { user(id: \"99999\") { name } }');})();"
+{"errors":[{"message":"User with id 99999 not found","locations":[{"line":1,"column":9}],"path":["user"],"extensions":{"code":"INTERNAL_SERVER_ERROR","stacktrac
+e":["Error: User with id 99999 not found","    at file:///app/src/server.js:65:18","    at process.processTicksAndRejections (node:internal/process/task_queues:
+95:5)","    at async Promise.all (index 0)"]}}],"data":{"user":null}}
+
+root@dff60fd89470:/app# node -e "const q=async(query)=>{const r=await fetch('http://127.0.0.1:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log(await r.text())};(async()=>{await q('query { transactions(limit: 2, offset: 0) { items { id } hasMore } }');})
+();"
+{"errors":[{"message":"userId is required","locations":[{"line":1,"column":9}],"path":["transactions"],"extensions":{"code":"INTERNAL_SERVER_ERROR","stacktrace"
+:["GraphQLError: userId is required","    at internal_server_error (file:///app/src/errorhandler.js:11:51)","    at Object.transactions (file:///app/src/server.
+js:139:17)","    at field.resolve (file:///app/node_modules/@apollo/server/dist/esm/utils/schemaInstrumentation.js:36:28)","    at executeField (/app/node_modul
+es/graphql/execution/execute.js:500:20)","    at executeFields (/app/node_modules/graphql/execution/execute.js:422:22)","    at executeOperation (/app/node_modu
+les/graphql/execution/execute.js:352:14)","    at execute (/app/node_modules/graphql/execution/execute.js:136:20)","    at executeIncrementally (file:///app/nod
+e_modules/@apollo/server/dist/esm/incrementalDeliveryPolyfill.js:21:12)","    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)","
+  at async execute (file:///app/node_modules/@apollo/server/dist/esm/requestPipeline.js:231:37)"]}}],"data":null}
+
+root@dff60fd89470:/app#

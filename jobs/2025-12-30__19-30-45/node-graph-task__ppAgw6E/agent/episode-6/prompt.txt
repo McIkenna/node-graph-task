@@ -1,0 +1,43 @@
+Current Terminal Screen:
+bash: cannot set terminal process group (-1): Inappropriate ioctl for device
+bash: no job control in this shell
+// Middleware
+app.use(express.json());
+
+// Users endpoints
+app.get('/api/users', (req, res) => {
+  const { limit = 10, offset = 0 } = req.query;
+  const result = users.slice(Number(offset), Number(offset) + Number(limit));
+  res.json(result);
+});
+
+app.get('/api/users/:id', (req, res) => {
+  const user = users.find(u => u.id === req.params.id);
+  res.json(user);
+});
+
+// Transactions endpoints
+app.get('/api/transactions', (req, res) => {
+  const { userId, limit = 10, offset = 0 } = req.query;
+  let result = userId
+    ? transactions.filter(t => t.userId === userId)
+    : transactions;
+
+  result = result.slice(Number(offset), Number(offset) + Number(limit));
+  res.json(result);
+});
+
+app.get('/api/transactions/:id', (req, res) => {
+  const transaction = transactions.find(t => t.id === req.params.id);
+  res.json(transaction);
+});
+
+app.listen(3001, () => {
+  console.log('Mock REST API running on http://localhost:3001');
+});root@165f0857cbf1:/app# chmod +x solutions/solve.sh tests/test.sh
+root@165f0857cbf1:/app# bash -lc 'if [ -f /tmp/graph_server.pid ]; then kill -9 $(cat /tmp/graph_server.pid) 2>/dev/null || true; fi; if [ -f /tmp/mock_api.pid
+]; then kill -9 $(cat /tmp/mock_api.pid) 2>/dev/null || true; fi'
+root@165f0857cbf1:/app# bash -lc 'bash solutions/solve.sh | sed -n "1,80p"'
+Starting mock API on http://localhost:3001 ...
+Starting GraphQL server on http://localhost:4001 ...
+

@@ -1,0 +1,259 @@
+New Terminal Output:
+
+root@f112a9981fea:/app# cat > src/controller.js << 'EOF'
+> import DataLoader from 'dataloader';
+> import axios from 'axios';
+> import { internal_server_error, not_found } from './errorhandler.js';
+> import dotenv from "dotenv";
+> dotenv.config();
+>
+>
+> const apiClient = axios.create({
+>   baseURL: process.env.API_URL || "http://localhost:3001"
+> });
+>
+> // DataLoader factory functions
+> export const createUserLoader = () => {
+>   return new DataLoader(async (userIds) => {
+>     try {
+>       const responses = await Promise.all(
+>         userIds.map(id =>
+>           apiClient.get(`/api/users/${id}`)
+>             .then(res => ({ data: res.data, status: res.status, id }))
+>             .catch(err => ({ error: err, status: err.response?.status || 500, id }))
+>         )
+>       );
+>
+>       return responses.map((res, idx) => {
+>         if (res.error || !res.data || res.data === null || res.data === undefined) {
+>           return new Error(`User with id ${userIds[idx]} not found`);
+>         }
+>         return res.data;
+>       });
+>     } catch (error) {
+>       throw internal_server_error('Error creating user loader');
+>     }
+>   });
+> };
+>
+> export const createTransactionLoader = () => {
+>   return new DataLoader(async (transactionIds) => {
+>     try {
+>       const responses = await Promise.all(
+>         transactionIds.map(id =>
+>           apiClient.get(`/api/transactions/${id}`)
+>             .then(res => ({ data: res.data, status: res.status, id }))
+>             .catch(err => ({ error: err, status: err.response?.status || 500, id }))
+>         )
+>       );
+>
+>       return responses.map((res, idx) => {
+>         if (res.error || !res.data || res.data === null || res.data === undefined) {
+>           return new Error(`Transaction with id ${transactionIds[idx]} not found`);
+>         }
+>         return res.data;
+>       });
+>     } catch (error) {
+>       throw internal_server_error('Error creating transaction loader');
+>     }
+>   });
+> };
+>
+> // Function to fetch users
+> export const fetchUsers = async (limit=10, offset=0) => {
+>   try {
+>     const params = { limit, offset };
+>     const response = await apiClient.get('/api/users/', {
+>       params
+>     });
+>     return response.data;
+>   } catch (error) {
+>     throw not_found('Unable to fetch users')
+>
+>   }
+> };
+>
+> export const fetchTransactions = async (userId = null, limit=10, offset=0) => {
+>   try {
+>     const params = { limit, offset };
+>     if (userId) params.userId = userId;
+>
+>     const response = await apiClient.get('/api/transactions/', { params });
+>     return response.data;
+>   } catch (error) {
+>     throw not_found('Unable to fetch transactions')
+>   }
+> };
+>
+> export const calculateSummary = (transactions) => {
+>
+>   return transactions.reduce((acc, txn) => {
+>     if (txn.type === 'income') {
+>       acc.totalIncome += txn.amount;
+>     } else if (txn.type === 'expense') {
+>       acc.totalExpense += txn.amount;
+>     }
+>     acc.transactionCount++;
+>     return acc;
+>   }, { totalIncome: 0, totalExpense: 0, transactionCount: 0 });
+> };
+> EOF
+root@f112a9981fea:/app# cat > src/resolvers.js << 'EOF'
+> import {calculateSummary,fetchUsers, fetchTransactions } from './controller.js';
+> import { not_found, internal_server_error, bad_request } from './errorhandler.js';
+> export const resolvers = {
+>   Query: {
+>     user: async (_, { id }, { dataSources }) => {
+>       try {
+>         if (!id || !id.trim()) {
+>           throw bad_request('User ID cannot be empty');
+>         }
+>         const user = await dataSources.userLoader.load(id);
+>         if (user instanceof Error) {
+>           return null;
+>         }
+>         return user;
+>       } catch (error) {
+>         if (error.extensions?.code === 'BAD_REQUEST') {
+>           throw error;
+>         }
+>         return null;
+>       }
+>     },
+>
+>     users: async (_, { limit=10, offset=0}) => {
+>       try {
+>         return await fetchUsers(limit, offset);
+>       } catch (error) {
+>           throw not_found(`Users not found`);
+>       }
+>     },
+>
+>     transaction: async (_, { id }, { dataSources }) => {
+>       try {
+>         if (!id || !id.trim()) {
+>           throw bad_request('Transaction ID cannot be empty');
+>         }
+>         const transaction = await dataSources.transactionLoader.load(id);
+>         if (transaction instanceof Error) {
+>           return null;
+>         }
+>         return transaction;
+>       } catch (error) {
+>         if (error.extensions?.code === 'BAD_REQUEST') {
+>           throw error;
+>         }
+>         return null;
+>       }
+>     },
+>
+>     transactions: async (_, { userId, limit=10, offset=0 }) => {
+>       try {
+>         if (userId && !userId.trim()) {
+>           throw bad_request('userId cannot be empty');
+>         }
+>
+>         const allTransactions = await fetchTransactions(userId, limit + 1, offset);
+>         const hasMore = allTransactions.length > limit;
+>         const items = hasMore ? allTransactions.slice(0, limit) : allTransactions;
+>
+>         return {
+>           items,
+>           total: items.length,
+>           hasMore
+>         };
+>       } catch (error) {
+>         throw internal_server_error('Failed to fetch transactions');
+>       }
+>     },
+>
+>     summary: async (_, { userId }) => {
+>       try {
+>         if (!userId || !userId.trim()) {
+>           throw bad_request('userId is required');
+>         }
+>         const transactions = await fetchTransactions(userId);
+>         const summary = calculateSummary(transactions);
+>
+>         return {
+>           userId,
+>           totalIncome: summary.totalIncome,
+>           totalExpense: summary.totalExpense,
+>           balance: summary.totalIncome - summary.totalExpense,
+>           transactionCount: summary.transactionCount
+>         };
+>       } catch (error) {
+>         throw internal_server_error(`Failed to calculate summary for user ${userId}`);
+>       }
+>     }
+>   },
+>
+>   User: {
+>     transactions: async (parent, { limit=10, offset=0}) => {
+>       try {
+>         if (!parent.id || !parent.id.trim()) {
+>           throw bad_request('parent.id cannot be empty');
+>         }
+>
+>         const allTransactions = await fetchTransactions(parent.id, limit+1, offset);
+>         const hasMore = allTransactions && allTransactions.length > limit ? true : false;
+>         const items = hasMore ? allTransactions.slice(0, limit) : allTransactions;
+>         const counts = items.length;
+>
+>         return {
+>           items,
+>           total: counts,
+>           hasMore
+>         };
+>       } catch (error) {
+>          return {
+>           items: [],
+>           total: 0,
+>           hasMore: false
+>         };
+>       }
+>     },
+>
+>     summary: async (parent) => {
+>       try {
+>         if (!parent.id || !parent.id.trim()) {
+>           throw bad_request('parent.id cannot be empty');
+>         }
+>         const transactions = await fetchTransactions(parent.id);
+>         const summary = calculateSummary(transactions);
+>
+>         return {
+>           userId: parent.id,
+>           totalIncome: summary.totalIncome,
+>           totalExpense: summary.totalExpense,
+>           balance: summary.totalIncome - summary.totalExpense,
+>           transactionCount: summary.transactionCount
+>         };
+>       } catch (error) {
+>         return {
+>           userId: parent.id,
+>           totalIncome: 0,
+>           totalExpense: 0,
+>           balance: 0,
+>           transactionCount: 0
+>         };
+>       }
+>     }
+>   },
+>
+>   Transaction: {
+>     user: async (parent, _, { dataSources }) => {
+>       try {
+>         const user = await dataSources.userLoader.load(parent.userId);
+>         if (user instanceof Error) {
+>           return null;
+>         }
+>         return user;
+>       } catch (error) {
+>         return null;
+>       }
+>     }
+>   }
+> }
+> EOF
+root@f112a9981fea:/app#

@@ -1,0 +1,10 @@
++ echo 'Harbor script started'
+Harbor script started
++ set -euo pipefail
++ echo 'Running Node.js solution'
+Running Node.js solution
++ ERROR_INTERNAL=500
++ '[' /solution/solve.sh = /solution/solve.sh ']'
++ main
++ init_cache
+/solution/solve.sh: line 342: init_cache: command not found

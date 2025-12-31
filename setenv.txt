@@ -1,0 +1,8 @@
+export NODE_ENV=dev
+export GRAPH_PORT=4001
+export API_PORT=3001
+export API_URL=http://graph-mock-api:3001
+export MAIN_IMAGE_NAME=nodegraph
+export MAIN_IMAGE_NAME_API=nodegraph_api
+export OPENAI_API_KEY=k4skBd8LkI1JaGvEl4sM4iQrV+K1
+export OPENAI_BASE_URL=https://api.portkey.ai/v1

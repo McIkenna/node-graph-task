@@ -1,0 +1,150 @@
+New Terminal Output:
+
+root@f112a9981fea:/app# cat > /app/solutions/solve.sh << 'SCRIPT'
+> #!/bin/bash
+"
+        ec>
+> # Solution script for demonstrating GraphQL API functionality
+> set -e
+>
+> # Configuration
+> GRAPHQL_URL="${GRAPHQL_URL:-http://localhost:4001}"
+> DEBUG="${DEBUG:-false}"
+>
+> # Helper function to execute GraphQL queries
+> query_graphql() {
+>     local query="$1"
+>     local variables="$2"
+>
+>     if [ "$DEBUG" = "true" ]; then
+>         echo "Query: $query" >&2
+>         echo "Variables: $variables" >&2
+>     fi
+>
+>     if [ -z "$variables" ]; then
+>         curl -s -X POST "$GRAPHQL_URL" \
+>             -H "Content-Type: application/json" \
+>             -d "$(jq -n --arg q "$query" '{query: $q}')"
+>     else
+>         curl -s -X POST "$GRAPHQL_URL" \
+>             -H "Content-Type: application/json" \
+>             -d "$(jq -n --arg q "$query" --argjson v "$variables" '{query: $q, variables: $v}')"
+>     fi
+> }
+>
+> # Function 1: Load single user by ID
+> load_user() {
+>     local user_id="$1"
+>     local query='query GetUser($id: ID!) { user(id: $id) { id name email } }'
+>     local variables='{"id":"'"$user_id"'"}'
+>     query_graphql "$query" "$variables"
+> }
+>
+> # Function 2: Load all users (without pagination)
+> load_users() {
+>     local query='query GetUsers { users { id name email } }'
+>     query_graphql "$query"
+> }
+>
+> # Function 3: Load users with pagination
+> load_users_pag() {
+>     local limit="$1"
+>     local offset="$2"
+>     local query='query GetUsers($limit: Int, $offset: Int) { users(limit: $limit, offset: $offset) { id name email } }'
+>     local variables='{"limit":'"$limit"',"offset":'"$offset"'}'
+>     query_graphql "$query" "$variables"
+> }
+>
+> # Function 4: Load single transaction by ID
+> load_transaction() {
+>     local transaction_id="$1"
+>     local query='query GetTransaction($id: ID!) { transaction(id: $id) { id userId amount type description date } }'
+>     local variables='{"id":"'"$transaction_id"'"}'
+>     query_graphql "$query" "$variables"
+> }
+>
+> # Function 5: Load transactions without pagination
+> load_transactions() {
+>     local user_id="$1"
+>     local query='query GetTransactions($userId: ID) { transactions(userId: $userId) { items { id userId amount type description date } total hasMore } }'
+>     local variables='{"userId":"'"$user_id"'"}'
+>     query_graphql "$query" "$variables"
+> }
+>
+> # Function 6: Load transactions with pagination
+> load_transactions_pag() {
+>     local user_id="$1"
+>     local limit="$2"
+>     local offset="$3"
+>     local query='query GetTransactions($userId: ID, $limit: Int, $offset: Int) { transactions(userId: $userId, limit: $limit, offset: $offset) { items { id us
+erId amount type } total hasMore } }'
+>     local variables='{"userId":"'"$user_id"'","limit":'"$limit"',"offset":'"$offset"'}'
+>     query_graphql "$query" "$variables"
+> }
+>
+> # Function 7: Load user summary
+> load_summary() {
+>     local user_id="$1"
+>     local query='query GetSummary($userId: ID!) { summary(userId: $userId) { userId totalIncome totalExpense balance transactionCount } }'
+>     local variables='{"userId":"'"$user_id"'"}'
+>     query_graphql "$query" "$variables"
+> }
+>
+> # Function 8: Load user with nested transactions
+> load_user_with_transactions() {
+>     local user_id="$1"
+>     local limit="${2:-5}"
+>     local query='query GetUserWithTransactions($id: ID!, $limit: Int) { user(id: $id) { id name email transactions(limit: $limit) { items { id amount type des
+cription date } total hasMore } summary { totalIncome totalExpense balance transactionCount } } }'
+>     local variables='{"id":"'"$user_id"'","limit":'"$limit"'}'
+>     query_graphql "$query" "$variables"
+> }
+>
+> # Main command dispatcher
+> case "${1:-}" in
+>     load-user)
+>         load_user "${2:-1}"
+>         ;;
+>     load-users)
+>         load_users
+>         ;;
+>     load-users-pag)
+>         load_users_pag "${2:-10}" "${3:-0}"
+>         ;;
+>     load-transaction)
+>         load_transaction "${2:-1}"
+>         ;;
+>     load-transactions)
+>         load_transactions "${2:-1}"
+>         ;;
+>     load-transactions-pag)
+>         load_transactions_pag "${2:-1}" "${3:-10}" "${4:-0}"
+>         ;;
+>     load-summary)
+>         load_summary "${2:-1}"
+>         ;;
+>     load-user-with-transactions)
+>         load_user_with_transactions "${2:-1}" "${3:-5}"
+>         ;;
+>     *)
+>         echo "Usage: $0 {command} [args]"
+>         echo ""
+>         echo "Commands:"
+>         echo "  load-user <id>                              - Fetch user by ID"
+>         echo "  load-users                                  - Fetch all users"
+>         echo "  load-users-pag <limit> <offset>            - Fetch users with pagination"
+>         echo "  load-transaction <id>                       - Fetch transaction by ID"
+>         echo "  load-transactions <userId>                  - Fetch transactions for user"
+>         echo "  load-transactions-pag <userId> <limit> <offset> - Fetch transactions with pagination"
+>         echo "  load-summary <userId>                       - Fetch user summary"
+>         echo "  load-user-with-transactions <id> [limit]   - Fetch user with nested transactions"
+>         echo ""
+>         echo "Environment variables:"
+>         echo "  GRAPHQL_URL - GraphQL endpoint (default: http://localhost:4001)"
+>         echo "  DEBUG       - Set to 'true' for verbose output"
+>         exit 1
+>         ;;
+> esac
+> SCRIPT
+root@f112a9981fea:/app# chmod +x /app/solutions/solve.sh
+root@f112a9981fea:/app#

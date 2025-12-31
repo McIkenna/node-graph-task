@@ -1,0 +1,43 @@
+Current Terminal Screen:
+bash: cannot set terminal process group (-1): Inappropriate ioctl for device
+bash: no job control in this shell
+  ],
+  "data": {
+    "user": null
+  }
+}
+[6]+  Exit 1                  NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/
+server.js
+root@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'qu
+ery{ user(id:\"1\"){ id name email } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e); process.exit(1);});"
+[DataLoader] userLoader batch: [ '1' ]
+{
+  "data": {
+    "user": {
+      "id": "1",
+      "name": "Alice Johnson",
+      "email": "alice@example.com"
+    }
+  }
+}
+root@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'qu
+ery{ a:user(id:\"1\"){ id name } b:transaction(id:\"1\"){ id user{ id name } } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(
+e=>{console.error(e); process.exit(1);});"
+[DataLoader] userLoader batch: [ '1' ]
+[DataLoader] transactionLoader batch: [ '1' ]
+{
+  "data": {
+    "a": {
+      "id": "1",
+      "name": "Alice Johnson"
+    },
+    "b": {
+      "id": "1",
+      "user": {
+        "id": "1",
+        "name": "Alice Johnson"
+      }
+    }
+  }
+}
+root@0dba24f6a0e2:/app#

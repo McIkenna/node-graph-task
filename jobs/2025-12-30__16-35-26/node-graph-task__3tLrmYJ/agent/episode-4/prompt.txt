@@ -1,0 +1,43 @@
+Current Terminal Screen:
+bash: cannot set terminal process group (-1): Inappropriate ioctl for device
+bash: no job control in this shell
+
+root@dff60fd89470:/app# node -e "const q=async(query)=>{const r=await fetch('http://127.0.0.1:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log('\n'+await r.text())};(async()=>{await q('query GetUserWithTransactions { user(id: \"2\") { name transactions(
+limit: 3, offset: 0) { items { id amount type description } hasMore total } } }');})();"
+
+{"data":{"user":{"name":"Kelvin Hart","transactions":{"items":[{"id":"4","amount":2000,"type":"income","description":"Freelance"},{"id":"9","amount":500,"type":
+"income","description":"Freelance"}],"hasMore":true,"total":2}}}}
+
+root@dff60fd89470:/app# node -e "const q=async(query)=>{const r=await fetch('http://127.0.0.1:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log('\n'+await r.text())};(async()=>{await q('query GetSummary { summary(userId: \"1\") { totalIncome totalExpense
+ balance } }');})();"
+
+{"data":{"summary":{"totalIncome":6000,"totalExpense":999,"balance":5001}}}
+
+root@dff60fd89470:/app# node -e "const q=async(query)=>{const r=await fetch('http://127.0.0.1:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log('\n'+await r.text())};(async()=>{await q('query GetTransactionWithPagination { transactions(userId: 1, limit:
+2, offset: 0) { items { id } hasMore } }');})();"
+
+{"data":{"transactions":{"items":[{"id":"1"},{"id":"3"}],"hasMore":true}}}
+
+root@dff60fd89470:/app# node -e "const q=async(query)=>{const r=await fetch('http://127.0.0.1:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log('\n'+await r.text())};(async()=>{await q('query GetInvalidUser { user(id: \"99999\") { name } }');})();"
+
+{"errors":[{"message":"User with id 99999 not found","locations":[{"line":1,"column":24}],"path":["user"],"extensions":{"code":"INTERNAL_SERVER_ERROR","stacktra
+ce":["Error: User with id 99999 not found","    at file:///app/src/server.js:65:18","    at process.processTicksAndRejections (node:internal/process/task_queues
+:95:5)","    at async Promise.all (index 0)"]}}],"data":{"user":null}}
+
+root@dff60fd89470:/app# node -e "const q=async(query)=>{const r=await fetch('http://127.0.0.1:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log('\n'+await r.text())};(async()=>{await q('query GetInvalidUserTransaction { transactions(limit: 2, offset: 0)
+{ items { id } hasMore } }');})();"
+
+{"errors":[{"message":"userId is required","locations":[{"line":1,"column":35}],"path":["transactions"],"extensions":{"code":"INTERNAL_SERVER_ERROR","stacktrace
+":["GraphQLError: userId is required","    at internal_server_error (file:///app/src/errorhandler.js:11:51)","    at Object.transactions (file:///app/src/server
+.js:139:17)","    at field.resolve (file:///app/node_modules/@apollo/server/dist/esm/utils/schemaInstrumentation.js:36:28)","    at executeField (/app/node_modu
+les/graphql/execution/execute.js:500:20)","    at executeFields (/app/node_modules/graphql/execution/execute.js:422:22)","    at executeOperation (/app/node_mod
+ules/graphql/execution/execute.js:352:14)","    at execute (/app/node_modules/graphql/execution/execute.js:136:20)","    at executeIncrementally (file:///app/no
+de_modules/@apollo/server/dist/esm/incrementalDeliveryPolyfill.js:21:12)","    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)","
+   at async execute (file:///app/node_modules/@apollo/server/dist/esm/requestPipeline.js:231:37)"]}}],"data":null}
+
+root@dff60fd89470:/app#

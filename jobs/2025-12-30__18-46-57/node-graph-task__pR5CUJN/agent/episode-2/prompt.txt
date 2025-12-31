@@ -1,0 +1,264 @@
+New Terminal Output:
+
+root@feefb8d97c91:/app# ls -la src
+total 44
+drwxr-xr-x 1 root root 4096 Dec 29 07:46 .
+drwxr-xr-x 1 root root 4096 Dec 31 00:49 ..
+-rw-r--r-- 1 root root 2530 Dec 29 07:45 controller.js
+-rw-r--r-- 1 root root  387 Dec 31 00:49 errorhandler.js
+-rw-r--r-- 1 root root 3193 Dec 29 07:01 mock_app.js
+-rw-r--r-- 1 root root 4337 Dec 29 07:10 resolvers.js
+-rw-r--r-- 1 root root  858 Dec 29 06:33 server.js
+-rw-r--r-- 1 root root  839 Dec 25 04:01 typeDefs.js
+root@feefb8d97c91:/app# sed -n '1,200p' src/server.js 2>/dev/null || true
+import { ApolloServer }  from '@apollo/server';
+import { startStandaloneServer } from '@apollo/server/standalone';
+import {typeDefs} from './typeDefs.js'
+import {resolvers} from './resolvers.js'
+import {createUserLoader,createTransactionLoader } from './controller.js';
+import { internal_server_error } from './errorhandler.js';
+
+const server = new ApolloServer({
+  typeDefs,
+  resolvers
+});
+
+// console.log('server -->', server)
+// Start server
+startStandaloneServer(server, {
+  context: async () => ({
+    dataSources: {
+      userLoader: createUserLoader(),
+      transactionLoader: createTransactionLoader(),
+    },
+  }),
+  listen: { port: process.env.PORT || '4001' },
+}).then(({ url }) => {
+  console.log(`Server ready at ${url}`);
+}).catch(err => {
+  // console.log('Server error: ', err)
+  throw internal_server_error(`Unable to start the server`)
+})root@feefb8d97c91:/app# sed -n '1,200p' src/mock_app.js 2>/dev/null || true
+import express from 'express';
+
+import { not_found } from './errorhandler.js';
+
+const app = express();
+// Mock user
+
+const users = [
+  { id: '1', name: 'John Ham', email: 'jonham@gmail.com' },
+  { id: '2', name: 'Kelvin Hart', email: 'kelvinhart@gmail.com' },
+  { id: '3', name: 'Colin Ferrel', email: 'cf@gmail.com' },
+  { id: '4', name: 'Felix Dummel', email: 'felixgray@gmail.com' },
+  { id: '5', name: 'Nick cage', email: 'cagekn@gmail.com' }
+];
+
+// Mock transactions
+const transactions = [
+  { id: '1', userId: '1', amount: 6000, type: 'income', description: 'Salary from work', date: '2025-01-15' },
+  { id: '2', userId: '5', amount: 340, type: 'expense', description: 'Groceries', date: '2025-01-16' },
+  { id: '3', userId: '1', amount: 400, type: 'expense', description: 'Utilities', date: '2024-01-17' },
+  { id: '4', userId: '2', amount: 2000, type: 'income', description: 'Freelance', date: '2024-01-10' },
+  { id: '5', userId: '4', amount: 100, type: 'expense', description: 'Dinner', date: '2023-12-15' },
+  { id: '6', userId: '3', amount: 1500, type: 'income', description: 'Salary', date: '2024-10-15' },
+  { id: '7', userId: '5', amount: 200, type: 'expense', description: 'Groceries', date: '2025-01-16' },
+  { id: '8', userId: '1', amount: 400, type: 'expense', description: 'Utilities', date: '2022-01-17' },
+  { id: '9', userId: '2', amount: 500, type: 'income', description: 'Freelance', date: '2024-01-10' },
+  { id: '10', userId: '4', amount: 10, type: 'expense', description: 'Dinner', date: '2023-12-15' },
+  { id: '11', userId: '3', amount: 300, type: 'income', description: 'Salary', date: '2024-02-15' },
+  { id: '12', userId: '2', amount: 2000, type: 'income', description: 'Freelance', date: '2024-04-10' },
+  { id: '13', userId: '4', amount: 211, type: 'expense', description: 'Dinner', date: '2023-12-15' },
+  { id: '14', userId: '3', amount: 1500, type: 'income', description: 'Salary', date: '2023-10-15' },
+  { id: '15', userId: '5', amount: 120, type: 'expense', description: 'Groceries', date: '2025-11-16' },
+  { id: '16', userId: '1', amount: 199, type: 'expense', description: 'Utilities', date: '2024-01-17' },
+  { id: '17', userId: '2', amount: 500, type: 'income', description: 'Freelance', date: '2024-09-10' }
+];
+
+// Middleware
+app.use(express.json());
+
+// Users endpoints
+app.get('/api/users', (req, res) => {
+  const { limit = 10, offset = 0 } = req.query;
+  const result = users.slice(Number(offset), Number(offset) + Number(limit));
+  res.json(result);
+});
+
+app.get('/api/users/:id', (req, res) => {
+  const user = users.find(u => u.id === req.params.id);
+  res.json(user);
+});
+
+// Transactions endpoints
+app.get('/api/transactions', (req, res) => {
+  const { userId, limit = 10, offset = 0 } = req.query;
+  let result = userId
+    ? transactions.filter(t => t.userId === userId)
+    : transactions;
+
+  result = result.slice(Number(offset), Number(offset) + Number(limit));
+  res.json(result);
+});
+
+app.get('/api/transactions/:id', (req, res) => {
+  const transaction = transactions.find(t => t.id === req.params.id);
+  res.json(transaction);
+});
+
+app.listen(3001, () => {
+  console.log('Mock REST API running on http://localhost:3001');
+});root@feefb8d97c91:/app# cat > src/server.js << 'EOF'
+otalIncome: Float!
+    totalExpense: Float!
+    balance: Float!
+    transactionCount: Int!
+  }
+
+  type Query {
+    user(id: ID!): User
+    users(limit: Int, offset: Int): [User!]!
+    transaction(id: ID!): Transaction
+    transactions(userId: ID, limit: Int, offset: Int): 
+[... output limited to 10000 bytes; 71 interior bytes omitted ...]
+vices()
+>     try:
+>         q = '{ users { id name } }'
+>         data = gql(q)
+>         assert 'errors' not in data
+>         assert len(data['data']['users']) >= 3
+>     finally:
+>         stop_services(mock, graph)
+>
+>
+> def test_fetch_transactions_with_pagination():
+>     mock, graph = start_services()
+>     try:
+>         q = '{ transactions(userId:"1", limit:2, offset:0) { items { id userId } total hasMore } }'
+>         data = gql(q)
+>         assert 'errors' not in data
+>         assert len(data['data']['transactions']['items']) == 2
+>         assert data['data']['transactions']['total'] >= 2
+>         assert isinstance(data['data']['transactions']['hasMore'], bool)
+>     finally:
+>         stop_services(mock, graph)
+>
+>
+> def test_nested_user_transactions_and_summary():
+>     mock, graph = start_services()
+>     try:
+>         q = '{ user(id:"1") { id transactions(limit: 2, offset: 0) { items { id userId } total hasMore } summary { userId balance transactionCount } } }'
+>         data = gql(q)
+>         assert 'errors' not in data
+>         assert data['data']['user']['id'] == '1'
+>         assert 'items' in data['data']['user']['transactions']
+>         assert 'balance' in data['data']['user']['summary']
+>     finally:
+>         stop_services(mock, graph)
+> EOF
+root@feefb8d97c91:/app# cat > tests/test.sh << 'EOF'
+> #!/usr/bin/env bash
+> set -euo pipefail
+> cd /app
+>
+> if ! command -v pytest >/dev/null 2>&1; then
+>   pip3 install -q pytest
+> fi
+>
+> pytest -q tests/test_outputs.py
+> EOF
+root@feefb8d97c91:/app# cat > solutions/solve.sh << 'EOF'
+set: '"$offset"') { id name } }"}'
+    stop_all
+    ;;
+  load-transactions-pag)
+    ensure_install; start_all
+    userId=${2:-1}; limit=${3:-2}; offset=${4:-0}
+    curl -s -X POST http://localhost:4001/ -H 'content-type: application/json' \
+      -d '{"query":"{ transactions(userId: \"'"$userId"'\", limit: '"$limit"', offset: '"$offset"') { items { id userId } total hasMore } }"}'
+    stop_all
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|load-user <id>|load-users-pag <limit> <offset>|load-transactions-pag <userId> <limit> <offset>}" >&2
+    ;;
+esac
+EOF
+> #!/usr/bin/env bash
+> set -euo pipefail
+> cd /app
+>
+> cmd=${1:-}
+>
+> ensure_install() {
+>   if [ ! -d node_modules ]; then
+>     npm ci
+>   fi
+> }
+>
+> start_all() {
+>   ensure_install
+>   NODE_ENV=dev API_PORT=3001 GRAPH_PORT=4001 \
+>   bash -lc 'node src/mock_app.js & echo $! > /tmp/mock.pid; sleep 0.5; node src/server.js & echo $! > /tmp/graph.pid; sleep 1'
+> }
+>
+> stop_all() {
+>   kill $(cat /tmp/graph.pid 2>/dev/null) 2>/dev/null || true
+>   kill $(cat /tmp/mock.pid 2>/dev/null) 2>/dev/null || true
+> }
+>
+> case "$cmd" in
+>   start)
+>     start_all
+>     ;;
+>   stop)
+>     stop_all
+>     ;;
+>   load-user)
+>     ensure_install
+>     start_all
+>     id=${2:-1}
+>     curl -s -X POST http://localhost:4001/ -H 'content-type: application/json' \
+>       -d '{"query":"{ user(id: \"'"$id"'\") { id name email } }"}'
+>     stop_all
+>     ;;
+>   load-users-pag)
+>     ensure_install; start_all
+>     limit=${2:-3}; offset=${3:-0}
+>     curl -s -X POST http://localhost:4001/ -H 'content-type: application/json' \
+>       -d '{"query":"{ users(limit: '"$limit"', offset: '"$offset"') { id name } }"}'
+>     stop_all
+>     ;;
+>   load-transactions-pag)
+>     ensure_install; start_all
+>     userId=${2:-1}; limit=${3:-2}; offset=${4:-0}
+>     curl -s -X POST http://localhost:4001/ -H 'content-type: application/json' \
+>       -d '{"query":"{ transactions(userId: \"'"$userId"'\", limit: '"$limit"', offset: '"$offset"') { items { id userId } total hasMore } }"}'
+>     stop_all
+>     ;;
+>   *)
+>     echo "Usage: $0 {start|stop|load-user <id>|load-users-pag <limit> <offset>|load-transactions-pag <userId> <limit> <offset>}" >&2
+>     ;;
+> esac
+> EOF
+root@feefb8d97c91:/app# chmod +x solutions/solve.sh tests/test.sh
+root@feefb8d97c91:/app# node -e "console.log('node ok')"
+node ok
+root@feefb8d97c91:/app# bash solutions/solve.sh load-user 1
+Mock API running on port 3001
+file:///app/src/errorhandler.js:1
+import { GraphQLError } from 'graphql';\n\nexport const not_found = (message) => new GraphQLError(message, { extensions: { code: 'NOT_FOUND' } });\nexport const
+ bad_request = (message) => new GraphQLError(message, { extensions: { code: 'BAD_REQUEST' } });\nexport const internal_server_error = (message) => new GraphQLEr
+ror(message, { extensions: { code: 'INTERNAL_SERVER_ERROR' } });\n
+                                       ^
+
+SyntaxError: Invalid or unexpected token
+    at compileSourceTextModule (node:internal/modules/esm/utils:346:16)
+    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:146:18)
+    at #translate (node:internal/modules/esm/loader:497:12)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:544:27)
+
+Node.js v20.19.6
+solutions/solve.sh: line 35: curl: command not found
+root@feefb8d97c91:/app# bash tests/test.sh
+tests/test.sh: line 6: pip3: command not found
+root@feefb8d97c91:/app#

@@ -1,0 +1,63 @@
+New Terminal Output:
+
+root@f112a9981fea:/app# bash /app/solutions/solve.sh load-user 1
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error</title>
+</head>
+<body>
+<pre>SyntaxError: Bad escaped character in JSON at position 25<br> &nbsp; &nbsp;at JSON.parse (&lt;anonymous&gt;)<br> &nbsp; &nbsp;at parse (/app/node_modules/b
+ody-parser/lib/types/json.js:92:19)<br> &nbsp; &nbsp;at /app/node_modules/body-parser/lib/read.js:128:18<br> &nbsp; &nbsp;at AsyncResource.runInAsyncScope (node
+:async_hooks:206:9)<br> &nbsp; &nbsp;at invokeCallback (/app/node_modules/raw-body/index.js:238:16)<br> &nbsp; &nbsp;at done (/app/node_modules/raw-body/index.j
+s:227:7)<br> &nbsp; &nbsp;at IncomingMessage.onEnd (/app/node_modules/raw-body/index.js:287:7)<br> &nbsp; &nbsp;at IncomingMessage.emit (node:events:524:28)<br>
+ &nbsp; &nbsp;at endReadableNT (node:internal/streams/readable:1698:12)<br> &nbsp; &nbsp;at process.processTicksAndRejections (node:internal/process/task_queues
+:82:21)</pre>
+</body>
+</html>
+root@f112a9981fea:/app# echo '---'
+---
+root@f112a9981fea:/app# bash /app/solutions/solve.sh load-summary 1
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Error</title>
+</head>
+<body>
+<pre>SyntaxError: Bad escaped character in JSON at position 28<br> &nbsp; &nbsp;at JSON.parse (&lt;anonymous&gt;)<br> &nbsp; &nbsp;at parse (/app/node_modules/b
+ody-parser/lib/types/json.js:92:19)<br> &nbsp; &nbsp;at /app/node_modules/body-parser/lib/read.js:128:18<br> &nbsp; &nbsp;at AsyncResource.runInAsyncScope (node
+:async_hooks:206:9)<br> &nbsp; &nbsp;at invokeCallback (/app/node_modules/raw-body/index.js:238:16)<br> &nbsp; &nbsp;at done (/app/node_modules/raw-body/index.j
+s:227:7)<br> &nbsp; &nbsp;at IncomingMessage.onEnd (/app/node_modules/raw-body/index.js:287:7)<br> &nbsp; &nbsp;at IncomingMessage.emit (node:events:524:28)<br>
+ &nbsp; &nbsp;at endReadableNT (node:internal/streams/readable:1698:12)<br> &nbsp; &nbsp;at process.processTicksAndRejections (node:internal/process/task_queues
+:82:21)</pre>
+</body>
+</html>
+root@f112a9981fea:/app# echo '\n--- Running test suite ---'
+\n--- Running test suite ---
+root@f112a9981fea:/app# bash /app/tests/test.sh
+Running tests against GraphQL endpoint: http://localhost:4001
+===================================================================== test session starts ======================================================================
+platform linux -- Python 3.11.2, pytest-9.0.2, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /app
+collected 13 items
+
+tests/test_outputs.py::test_fetch_single_user_by_id PASSED                                                                                               [  7%]
+tests/test_outputs.py::test_return_all_users_without_limit_and_offset PASSED                                                                             [ 15%]
+tests/test_outputs.py::test_fetch_all_users_with_pagination PASSED                                                                                       [ 23%]
+tests/test_outputs.py::test_fetch_single_transaction_by_id PASSED                                                                                        [ 30%]
+tests/test_outputs.py::test_fetch_transactions_without_pagination PASSED                                                                                 [ 38%]
+tests/test_outputs.py::test_fetch_transactions_with_pagination PASSED                                                                                    [ 46%]
+tests/test_outputs.py::test_calculate_summary_correctly PASSED                                                                                           [ 53%]
+tests/test_outputs.py::test_handle_user_with_no_transactions PASSED                                                                                      [ 61%]
+tests/test_outputs.py::test_aggregate_multiple_transactions_correctly PASSED                                                                             [ 69%]
+tests/test_outputs.py::test_resolve_user_with_nested_transactions PASSED                                                                                 [ 76%]
+tests/test_outputs.py::test_handle_invalid_user_id PASSED                                                                                                [ 84%]
+tests/test_outputs.py::test_handle_invalid_transaction_id PASSED                                                                                         [ 92%]
+tests/test_outputs.py::test_dataloader_batching_with_nested_user PASSED                                                                                  [100%]
+
+====================================================================== 13 passed in 0.16s ======================================================================
+All tests passed!
+root@f112a9981fea:/app#

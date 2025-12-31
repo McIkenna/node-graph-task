@@ -1,0 +1,2984 @@
+[?2004hroot@feefb8d97c91:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@feefb8d97c91:/app# clear
+[?2004l[H[J[3J[?2004hroot@feefb8d97c91:/app# ls -la
+[?2004ltotal 248
+drwxr-xr-x   1 root root   4096 Dec 30 23:34 .
+drwxr-xr-x   1 root root   4096 Dec 31 00:47 ..
+drwxr-xr-x 308 root root  12288 Dec 30 23:34 node_modules
+-rw-r--r--   1 root root 224473 Dec 29 07:24 package-lock.json
+-rw-r--r--   1 root root    989 Dec 29 07:24 package.json
+drwxr-xr-x   2 root root   4096 Dec 29 07:46 src
+[?2004hroot@feefb8d97c91:/app# ls -la tests || true
+[?2004lls: cannot access 'tests': No such file or directory
+[?2004hroot@feefb8d97c91:/app# ls -la solutions || true
+[?2004lls: cannot access 'solutions': No such file or directory
+[?2004hroot@feefb8d97c91:/app# printf '--- tests/test_outputs.py ---\n' && sed -n '1,200p' tests/test_outputs.py 2>/dev/null || true
+[?2004lbash: printf: --: invalid option
+printf: usage: printf [-v var] format [arguments]
+[?2004hroot@feefb8d97c91:/app# printf '--- tests/test.sh ---\n' && sed -n '1,200p' tests/test.sh 2>/dev/null || true
+[?2004lbash: printf: --: invalid option
+printf: usage: printf [-v var] format [arguments]
+[?2004hroot@feefb8d97c91:/app# printf '--- solutions/solve.sh ---\n' && sed -n '1,200p' solutions/solve.sh 2>/dev/null || true
+[?2004lbash: printf: --: invalid option
+printf: usage: printf [-v var] format [arguments]
+[?2004hroot@feefb8d97c91:/app# mkdir -p src environment
+[?2004l[?2004hroot@feefb8d97c91:/app# test -f package.json && cat package.json || echo '{"name":"nodegraph","version":"1.0.0","main":"src/server.js","type":"module","scripts":{"start":"node src/server.js","start:mock":"node src/mock_app.js","dev":"NODE_ENV=dev node src/server.js","test":"echo no tests"},"dependencies":{}}' > package.json
+[?2004l{
+  "name": "apollo-graphql-task",
+  "version": "1.0.0",
+  "description": "Apollo GraphQL server",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js",
+    "mock": "node src/mock_app.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test:coverage": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage",
+    "test_output": "bash ./tests/test.sh",
+    "test:unit": "bash ./tests/test.sh unit",
+    "test:coverage_sh": "./tests/test.sh coverage"
+  },
+  "dependencies": {
+    "@apollo/server": "^4.9.5",
+    "axios": "^1.6.2",
+    "dataloader": "^2.2.2",
+    "dotenv": "^17.2.3",
+    "graphql": "^16.8.1",
+    "graphql-tag": "^2.12.6"
+  },
+  "devDependencies": {
+    "@jest/globals": "^30.2.0",
+    "jest": "^29.7.0",
+    "jest-ctrf-json-reporter": "^0.0.10"
+  },
+  "directories": {
+    "test": "tests"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
+[?2004hroot@feefb8d97c91:/app# node -v >/dev/null 2>&1 || true
+[?2004l[?2004hroot@feefb8d97c91:/app# jq '.dependencies += {"@apollo/server":"^4.10.0","graphql":"^16.9.0","express":"^4.18.2","cors":"^2.8.5","body-parser":"^1.20.2","dataloader":"^2.2.2","axios":"^1.6.8","http-status-codes":"^2.3.0"} | .devDependencies += {"nodemon":"^3.0.2"} | .scripts += {"serve:all":"node src/mock_app.js & sleep 0.5 && node src/server.js"}' package.json > package.tmp.json 2>/dev/null || cp package.json package.tmp.json
+[?2004l[?2004hroot@feefb8d97c91:/app# if command -v jq >/dev/null 2>&1; then mv package.tmp.json package.json; else cat package.tmp.json > package.json; fi
+[?2004l[?2004hroot@feefb8d97c91:/app# printf '%s
+[?2004l[?2004h> ' "import { GraphQLError } from 'graphql';\n\nexport const not_found = (message) => new GraphQLError(message, { extensions: { code: 'NOT_FOUND' } });\nexport const bad_request = (message) => new GraphQLError(message, { extensions: { code: 'BAD_REQUEST' } });\nexport const internal_server_error = (message) => new GraphQLError(message, { extensions: { code: 'INTERNAL_SERVER_ERROR' } });\n" > src/errorhandler.js
+[?2004l[?2004hroot@feefb8d97c91:/app# printf '%s
+[?2004l[?2004h> ' "import express from 'express';\nimport cors from 'cors';\nimport bodyParser from 'body-parser';\n\nconst app = express();\napp.use(cors());\napp.use(bodyParser.json());\n\nconst API_PORT = process.env.API_PORT ? parseInt(process.env.API_PORT) : 3001;\n\n// Mock Data\nconst users = [\n  { id: '1', name: 'Alice', email: 'alice@example.com' },\n  { id: '2', name: 'Bob', email: 'bob@example.com' },\n  { id: '3', name: 'Charlie', email: 'charlie@example.com' },\n  { id: '4', name: 'Dana', email: 'dana@example.com' }\n];\n\nconst transactions = [\n  { id: 't1', userId: '1', amount: 100.0, type: 'income', description: 'Salary', date: '2024-01-01' },\n  { id: 't2', userId: '1', amount: -25.5, type: 'expense', description: 'Groceries', date: '2024-01-03' },\n  { id: 't3', userId: '2', amount: 200.0, type: 'income', description: 'Freelance', date: '2024-02-10' },\n  { id: 't4', userId: '2', amount: -15.0, type: 'expense', description: 'Snacks', date: '2024-02-12' },\n  { id: 't5', userId: '1', amount: -60.0, type: 'expense', description: 'Utilities', date: '2024-02-20' },\n  { id: 't6', userId: '3', amount: 300.0, type: 'income', description: 'Bonus', date: '2024-03-01' }\n];\n\nfunction paginate(arr, limit, offset) {\n  const lim = Number.isFinite(limit) && limit > 0 ? limit : arr.length;\n  const off = Number.isFinite(offset) && offset >= 0 ? offset : 0;\n  const slice = arr.slice(off, off + lim);\n  return { items: slice, total: arr.length, limit: lim, offset: off };\n}\n\napp.get('/health', (req, res) => res.status(200).json({ status: 'ok' }));\n\n// Users endpoints\napp.get('/api/users', (req, res) => {\n  const { limit, offset } = req.query;\n  const lim = limit !== undefined ? parseInt(limit) : undefined;\n  const off = offset !== undefined ? parseInt(offset) : undefined;\n  const pg = paginate(users, lim, off);\n  res.json({ items: pg.items, total: pg.total });\n});\n\napp.get('/api/users/:id', (req, res) => {\n  const user = users.find(u => u.id === req.params.id);\n  if (!user) return res.status(404).json({ error: 'User not found' });\n  res.json(user);\n});\n\n// Transactions endpoints\napp.get('/api/transactions', (req, res) => {\n  const { userId, limit, offset } = req.query;\n  let list = transactions;\n  if (userId) { list = list.filter(t => t.userId === String(userId)); }\n  const lim = limit !== undefined ? parseInt(limit) : undefined;\n  const off = offset !== undefined ? parseInt(offset) : undefined;\n  const pg = paginate(list, lim, off);\n  res.json({ items: pg.items, total: pg.total });\n});\n\napp.get('/api/transactions/:id', (req, res) => {\n  const tx = transactions.find(t => t.id === req.params.id);\n  if (!tx) return res.status(404).json({ error: 'Transaction not found' });\n  res.json(tx);\n});\n\napp.listen(API_PORT, () => {\n  console.log(`Mock API running on port ${API_PORT}`);\n});\n" > src/mock_app.js M[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[Ks
+[?2004lbash: !user: event not found
+[?2004h> printf '%s
+[?2004l) {\n        if (e.extensions) throw e;\n        console.error('user resolver error', e);\n        throw internal_server_error('Failed to fetch user');\n      }\n    },\n    async users(_, { limit, offset }, ctx) {\n      try {\n        const params = {};\n
+        if (Number.isFinite(limit)) params.limit = limit;printf \n        if (Number.isFinite(offset)) params.offset = offset;\n        const resp = await axios.get(USERS_API, { params });\n        return resp.data.items;\n      } catch (e) {\n        console.error('users resolver error', e.message);\n        throw internal_server_error('Failed to fetch users');\n      }\n    },\n    async transaction(_, { id }, ctx) {\n      try {\n        if (!id || String(id).trim() === '') throw bad_request('id is required');\n        const t = await ctx.loaders.transactionLoader.load(String(id));\n        if (t instanceof Error) throw not_found(t.message);\n        return t;\n      } catch (e) {\n        if (e.extensions) throw e;\n        console.error('transaction resolver [?2004hroot@feefb8d97c91:/app# ' "import { ApolloServer } from '@apollo/server';\nimport { startStandaloneServer } from '@apollo/server/standalone';\nimport axios from 'axios';\nimport DataLoader from 'dataloader';\nimport { not_found, bad_request, internal_server_error } from './errorhandler.js';\n\nconst USERS_API = process.env.USERS_API || 'http://localhost:3001/api/users';\nconst TRANSACTIONS_API = process.env.TRANSACTIONS_API || 'http://localhost:3001/api/transactions';\nconst GRAPH_PORT = process.env.GRAPH_PORT ? parseInt(process.env.GRAPH_PORT) : 4001;\n\nconst typeDefs = `#graphql\n  type User {\n    id: ID!\n    name: String!\n    email: String!\n    transactions(limit: Int, offset: Int): TransactionConnection!\n    summary: Summary!\n  }\n\n  type Transaction {\n    id: ID!\n    userId: ID!\n    amount: Float!\n    type: String!\n    description: String\n    date: String!\n    user: User\n  }\n\n  type TransactionConnection {\n    items: [Transaction!]!\n    total: Int!\n    hasMore: Boolean!\n  }\n\n  type Summary {\n    userId: ID!\n    totalIncome: Float!\n    totalExpense: Float!\n    balance: Float!\n    transactionCount: Int!\n  }\n\n  type Query {\n    user(id: ID!): User\n    users(limit: Int, offset: Int): [User!]!\n    transaction(id: ID!): Transaction\n    transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!\n    summary(userId: ID!): Summary\n  }\n`;\n\nfunction createLoaders() {\n  const api = axios.create();\n\n  const userLoader = new DataLoader(async (ids) => {\n    const promises = ids.map(async (id) => {\n      try {\n        if (!id || String(id).trim() === '') {\n          return new Error('User id is required');\n        }\n        const resp = await api.get(`${USERS_API}/${id}`);\n        return resp.data;\n      } catch (err) {\n        if (err.response && err.response.status === 404) {\n          return new Error(`User with id ${id} not found`);\n        }\n        return new Error(`Failed to fetch user ${id}`);\n      }\n    });\n    return Promise.all(promises);\n  }, { cache: true });\n\n  const transactionLoader = new DataLoader(async (ids) => {\n    const promises = ids.map(async (id) => {\n      try {\n        if (!id || String(id).trim() === '') {\n          return new Error('Transaction id is required');\n        }\n        const resp = await api.get(`${TRANSACTIONS_API}/${id}`);\n        return resp.data;\n      } catch (err) {\n        if (err.response && err.response.status === 404) {\n          return new Error(`Transaction with id ${id} not found`);\n        }\n        return new Error(`Failed to fetch transaction ${id}`);\n      }\n    });\n    return Promise.all(promises);\n  }, { cache: true });\n\n  return { userLoader, transactionLoader };\n}\n\nconst resolvers = {\n  Query: {\n    async user(_, { id }, ctx) {\n      try {\n        if (!id || String(id).trim() === '') throw bad_request('id is required');\n        const u = await ctx.loaders.userLoader.load(String(id));\n        if (u instanceof Error) throw not_found(u.message);\n        return u;\n      } catch (e) {\n        if (e.extensions) throw e;\n        console.error('user resolver error', e);\n        throw internal_server_error('Failed to fetch user');\n      }\n    },\n    async users(_, { limit, offset }, ctx) {\n      try {\n        const params = {};\n        if (Number.isFinite(limit)) params.limit = limit;\n        if (Number.isFinite(offset)) params.offset = offset;\n        const resp = await axios.get(USERS_API, { params });\n        return resp.data.items;\n      } catch (e) {\n        console.error('users resolver error', e.message);\n        throw internal_server_error('Failed to fetch users');\n      }\n    },\n    async transaction(_, { id }, ctx) {\n      try {\n        if (!id || String(id).trim() === '') throw bad_request('id is required');\n        const t = await ctx.loaders.transactionLoader.load(String(id));\n        if (t instanceof Error) throw not_found(t.message);\n        return t;\n      } catch (e) {\n        if (e.extensions) throw e;\n        console.error('transaction resolver error', e);\n        throw internal_server_error('Failed to fetch transaction');\n      }\n    },\n    async transactions(_, { userId, limit, offset }, ctx) {\n      try {\n        const lim = Number.isFinite(limit) && limit > 0 ? limit : 10;\n        const off = Number.isFinite(offset) && offset >= 0 ? offset : 0;\n        const params = { limit: lim + 1, offset: off };\n        if (userId) params.userId = String(userId);\n        const resp = await axios.get(TRANSACTIONS_API, { params });\n        const items = resp.data.items || [];\n        const total = resp.data.total || items.length;\n        const hasMore = items.length > lim;\n        return { items: items.slice(0, lim), total, hasMore };\n      } catch (e) {\n        console.error('transactions resolver error', e.message);\n        throw internal_server_error('Failed to fetch transactions');\n      }\n    },\n    async summary(_, { userId }, ctx) {\n      try {\n        if (!userId || String(userId).trim() === '') throw bad_request('userId is required');\n        const u = await ctx.loaders.userLoader.load(String(userId));\n        if (u instanceof Error) throw not_found(u.message);\n        const resp = await axios.get(TRANSACTIONS_API, { params: { userId: String(userId) } });\n        const items = resp.data.items || [];\n        const totalIncome = items.filter(t => t.amount > 0).reduce((a, b) => a + b.amount, 0);\n        const totalExpense = items.filter(t => t.amount < 0).reduce((a, b) => a + Math.abs(b.amount), 0);\n        const balance = totalIncome - totalExpense;\n        return { userId: String(userId), totalIncome, totalExpense, balance, transactionCount: items.length };\n      } catch (e) {\n        if (e.extensions) throw e;\n        console.error('summary resolver error', e.message);\n        throw internal_server_error('Failed to fetch summary');\n      }\n    }\n  },\n  User: {\n    async transactions(parent, { limit, offset }, ctx) {\n      try {\n        const lim = Number.isFinite(limit) && limit > 0 ? limit : 10;\n        const off = Number.isFinite(offset) && offset >= 0 ? offset : 0;\n        const resp = await axios.get(TRANSACTIONS_API, { params: { userId: parent.id, limit: lim + 1, offset: off } });\n        const items = resp.data.items || [];\n        const total = resp.data.total || items.length;\n        const hasMore = items.length > lim;\n        return { items: items.slice(0, lim), total, hasMore };\n      } catch (e) {\n        console.error('User.transactions resolver error', e.message);\n        return { items: [], total: 0, hasMore: false };\n      }\n    },\n    async summary(parent, _args, _ctx) {\n      try {\n        const resp = await axios.get(TRANSACTIONS_API, { params: { userId: parent.id } });\n        const items = resp.data.items || [];\n        const totalIncome = items.filter(t => t.amount > 0).reduce((a, b) => a + b.amount, 0);\n        const totalExpense = items.filter(t => t.amount < 0).reduce((a, b) => a + Math.abs(b.amount), 0);\n        const balance = totalIncome - totalExpense;\n        return { userId: parent.id, totalIncome, totalExpense, balance, transactionCount: items.length };\n      } catch (e) {\n        console.error('User.summary resolver error', e.message);\n        return null;\n      }\n    }\n  },\n  Transaction: {\n    async user(parent, _args, ctx) {\n      try {\n        const u = await ctx.loaders.userLoader.load(String(parent.userId));\n        if (u instanceof Error) return null;\n        return u;\n      } catch (e) {\n        console.error('Transaction.user resolver error', e.message);\n        return null;\n      }\n    }\n  }\n};\n\nasync function start() {\n  const server = new ApolloServer({ typeDefs, resolvers });\n  const { url } = await startStandaloneServer(server, {\n    listen: { port: GRAPH_PORT },\n    context: async () => ({ loaders: createLoaders() })\n  });\n  console.log(`GraphQL running at ${url}`);\n}\n\nstart().catch((e) => {\n  console.error('Failed to start server', e);\n  process.exit(1);\n});\n" > src/server.js
+[?2004l[?2004h> printf '%s
+[?2004lbash:  "import { ApolloServer } from @apollo/server;\nimport { startStandaloneServer } from @apollo/server/standalone;\nimport axios from axios;\nimport DataLoader from dataloader;\nimport { not_found, bad_request, internal_server_error } from ./errorhandler.js;\n\nconst USERS_API = process.env.USERS_API || http://localhost:3001/api/users;\nconst TRANSACTIONS_API = process.env.TRANSACTIONS_API || http://localhost:3001/api/transactions;\nconst GRAPH_PORT = process.env.GRAPH_PORT ? parseInt(process.env.GRAPH_PORT) : 4001;\n\nconst typeDefs = `#graphql\n  type User {\n    id: ID!\n    name: String!\n    email: String!\n    transactions(limit: Int, offset: Int): TransactionConnection!\n    summary: Summary!\n  }\n\n  type Transaction {\n    id: ID!\n    userId: ID!\n    amount: Float!\n    type: String!\n    description: String\n    date: String!\n    user: User\n  }\n\n  type TransactionConnection {\n    items: [Transaction!]!\n    total: Int!\n    hasMore: Boolean!\n  }\n\n  type Summary {\n    userId: ID!\n    totalIncome: Float!\n    totalExpense: Float!\n    balance: Float!\n    transactionCount: Int!\n  }\n\n  type Query {\n    user(id: ID!): User\n    users(limit: Int, offset: Int): [User!]!\n    transaction(id: ID!): Transaction\n    transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!\n    summary(userId: ID!): Summary\n  }\n`;\n\nfunction createLoaders() {\n  const api = axios.create();\n\n  const userLoader = new DataLoader(async (ids) => {\n    const promises = ids.map(async (id) => {\n      try {\n        if (!id || String(id).trim() === ) {\n          return new Error(User: No such file or directory
+[?2004hroot@feefb8d97c91:/app# ' "FROM node:20-slim\nWORKDIR /app\nRUN apt-get update && apt-get install -y --no-install-recommends tmux asciinema curl && rm -rf /var/lib/apt/lists/*\nCOPY package*.json ./\nRUN npm ci --only=production\nCOPY src/ /app/src/\nENV NODE_ENV=dev GRAPH_PORT=4001 API_PORT=3001\nEXPOSE 4001 3001\nHEALTHCHECK --interval=10s --timeout=3s --retries=5 CMD curl -f http://localhost:4001/ || exit 1\nCMD ["sh", "-c", "node src/mock_app.js & node src/server.js"]\n" > environment/Dockerfile
+[?2004l[?2004h> printf '%s
+[?2004lbash:  "FROM node:20-slim\nWORKDIR /app\nRUN apt-get update && apt-get install -y --no-install-recommends tmux asciinema curl && rm -rf /var/lib/apt/lists/*\nCOPY package*.json ./\nRUN npm ci --only=production\nCOPY src/ /app/src/\nENV NODE_ENV=dev GRAPH_PORT=4001 API_PORT=3001\nEXPOSE 4001 3001\nHEALTHCHECK --interval=10s --timeout=3s --retries=5 CMD curl -f http://localhost:4001/ || exit 1\nCMD ["sh", "-c", "node src/mock_app.js & node src/server.js"]\n" > environment/Dockerfile
+printf %s: No such file or directory
+[?2004hroot@feefb8d97c91:/app# ' "version: '3.8'\nservices:\n  graph-mock-api:\n    image: nodegraph_api\n    build:\n      context: ..\n      dockerfile: environment/Dockerfile\n    environment:\n      - NODE_ENV=dev\n      - GRAPH_PORT=4001\n      - API_PORT=3001\n    command: sh -c 'node src/mock_app.js'\n    ports:\n      - '3001:3001'\n    healthcheck:\n      test: ['CMD', 'curl', '-f', 'http://localhost:3001/health']\n      interval: 10s\n      timeout: 3s\n      retries: 5\n    deploy:\n      resources:\n        limits:\n          cpus: '2.0'\n          memory: 2g\n  graphql:\n    image: nodegraph\n    build:\n      context: ..\n      dockerfile: environment/Dockerfile\n    environment:\n      - NODE_ENV=dev\n      - USERS_API=http://graph-mock-api:3001/api/users\n      - TRANSACTIONS_API=http://graph-mock-api:3001/api/transactions\n      - GRAPH_PORT=4001\n      - API_PORT=3001\n      - API_URL=http://graph-mock-api:3001\n      - MAIN_IMAGE_NAME=nodegraph\n      - MAIN_IMAGE_NAME_API=nodegraph_api\n      - OPENAI_API_KEY=k4skBd8LkI1JaGvEl4sM4iQrV+K1\n      - OPENAI_BASE_URL=https://api.portkey.ai/v1\n    depends_on:\n      graph-mock-api:\n        condition: service_healthy\n    command: sh -c 'node src/server.js'\n    ports:\n      - '4001:4001'\n    healthcheck:\n      test: ['CMD', 'curl', '-f', 'http://localhost:4001/']\n      interval: 10s\n      timeout: 3s\n      retries: 5\n    deploy:\n      resources:\n        limits:\n          cpus: '2.0'\n          memory: 2g\nnetworks:\n  default:\n    name: nodegraph_net\n" > environment/docker-compose.yml
+[?2004l[?2004h> applypatch << 'PATCH'
+[?2004l[?2004h> *** Begin Patch
+[?2004l[?2004h> *** Add File: tests/test_outputs.py
+[?2004l[?2004h> +import json
+[?2004l[?2004h> +import os
+[?2004l[?2004h> +import subprocess
+[?2004l[?2004h> +import sys
+[?2004l[?2004h> +import time
+[?2004l[?2004h> +
+[?2004l[?2004h> +
+[?2004l[?2004h> +def run(cmd):
+[?2004l[?2004h> +    return subprocess.check_output(cmd, shell=True, text=True)
+[?2004l[?2004h> +
+[?2004l[?2004h> +
+[?2004l[?2004h> +def start_services():
+[?2004l[?2004h> +    env = os.environ.copy()
+[?2004l[?2004h> +    env.setdefault('GRAPH_PORT', '4001')
+[?2004l[?2004h> +    env.setdefault('API_PORT', '3001')
+[?2004l[?2004h> +    # start mock api
+[?2004l[?2004h> +    p1 = subprocess.Popen([sys.executable, '-c', "import subprocess, time; subprocess.Popen(['node','src/mock_app.js']); time.sleep(0.5)"], cwd='/app', env=env)
+[?2004l[?2004h> +    time.sleep(0.5)
+[?2004l[?2004h> +    # start graphql
+[?2004l[?2004h> +    p2 = subprocess.Popen([sys.executable, '-c', "import subprocess, time; subprocess.Popen(['node','src/server.js']); time.sleep(0.5)"], cwd='/app', env=env)
+[?2004l[?2004h> +    time.sleep(1.0)
+[?2004l[?2004h> +    return p1, p2
+[?2004l[?2004h> +
+[?2004l[?2004h> +
+[?2004l[?2004h> +def test_fetch_single_user_by_id():
+[?2004l[?2004h> +    p1, p2 = start_services()
+[?2004l[?2004h> +    try:
+[?2004l[?2004h> +        q = '{ user(id: "1") { id name email } }'
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@feefb8d97c91:/app# +        out = run(f"node -e \"(async()=>{{const f=await fetch('http://localhost:4001/',{{method:'POST',headers:{{'content-type':'application/json'}},body:JSON.stringify({{query:`{q}`}})}});const r=await f.json();console.log(JSON.stringify(r));}})()\"")
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@feefb8d97c91:/app# +        data = json.loads(out)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@feefb8d97c91:/app# +        assert 'errors' not in data
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +        assert data['data']['user']['id'] == '1'
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +    finally:
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +        p1.terminate(); p2.terminate()
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@feefb8d97c91:/app# +
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +def test_return_all_users_without_limit_and_offset():
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@feefb8d97c91:/app# +    p1, p2 = start_services()
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@feefb8d97c91:/app# +    try:
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +        q = '{ users { id name } }'
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +        out = run(f"node -e \"(async()=>{{const f=await fetch('http://localhost:4001/',{{method:'POST',headers:{{'content-type':'application/json'}},body:JSON.stringify({{query:`{q}`}})}});const r=await f.json();console.log(JSON.stringify(r));}})()\"")
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@feefb8d97c91:/app# +        data = json.loads(out)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@feefb8d97c91:/app# +        assert 'errors' not in data
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +        assert len(data['data']['users']) >= 3
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@feefb8d97c91:/app# +    finally:
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +        p1.terminate(); p2.terminate()
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@feefb8d97c91:/app# +
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +def test_fetch_transactions_with_pagination():
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@feefb8d97c91:/app# +    p1, p2 = start_services()
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@feefb8d97c91:/app# +    try:
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +        q = '{ transactions(userId:"1", limit:2, offset:0) { items { id userId } total hasMore } }'
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +        out = run(f"node -e \"(async()=>{{const f=await fetch('http://localhost:4001/',{{method:'POST',headers:{{'content-type':'application/json'}},body:JSON.stringify({{query:`{q}`}})}});const r=await f.json();console.log(JSON.stringify(r));}})()\"")
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@feefb8d97c91:/app# +        data = json.loads(out)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@feefb8d97c91:/app# +        assert 'errors' not in data
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +        assert len(data['data']['transactions']['items']) == 2
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@feefb8d97c91:/app# +        assert data['data']['transactions']['hasMore'] in [True, False]
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +        assert data['data']['transactions']['total'] >= 2
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +    finally:
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +        p1.terminate(); p2.terminate()
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@feefb8d97c91:/app# +
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +def test_nested_user_transactions_and_summary():
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@feefb8d97c91:/app# +    p1, p2 = start_services()
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@feefb8d97c91:/app# +    try:
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +        q = '{ user(id:"1") { id transactions(limit: 2, offset: 0) { items { id userId } total hasMore } summary { userId balance transactionCount } } }'
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +        out = run(f"node -e \"(async()=>{{const f=await fetch('http://localhost:4001/',{{method:'POST',headers:{{'content-type':'application/json'}},body:JSON.stringify({{query:`{q}`}})}});const r=await f.json();console.log(JSON.stringify(r));}})()\"")
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@feefb8d97c91:/app# +        data = json.loads(out)
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@feefb8d97c91:/app# +        assert 'errors' not in data
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +        assert data['data']['user']['id'] == '1'
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +        assert 'items' in data['data']['user']['transactions']
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +        assert 'balance' in data['data']['user']['summary']
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +    finally:
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# +        p1.terminate(); p2.terminate()
+[?2004lbash: syntax error near unexpected token `('
+[?2004hroot@feefb8d97c91:/app# +
+[?2004lbash: +: command not found
+[?2004hroot@feefb8d97c91:/app# *** End Patch
+[?2004lbash: =: command not found
+[?2004hroot@feefb8d97c91:/app# PATCH
+[?2004lbash: PATCH: command not found
+[?2004hroot@feefb8d97c91:/app# applypatch << 'PATCH'
+[?2004l[?2004h> *** Begin Patch
+[?2004l[?2004h> *** Add File: solutions/solve.sh
+[?2004l[?2004h> +#!/usr/bin/env bash
+[?2004l[?2004h> +set -euo pipefail
+[?2004l[?2004h> +cd /app
+[?2004l[?2004h> +
+[?2004l[?2004h> +cmd=${1:-}
+[?2004l[?2004h> +
+[?2004l[?2004h> +ensure_install() {
+[?2004l[?2004h> +  if [ ! -d node_modules ]; then
+[?2004l[?2004h> +    npm ci
+[?2004l[?2004h> +  fi
+[?2004l[?2004h> +}
+[?2004l[?2004h> +
+[?2004l[?2004h> +start_all() {
+[?2004l[?2004h> +  ensure_install
+[?2004l[?2004h> +  NODE_ENV=dev API_PORT=3001 GRAPH_PORT=4001 \
+[?2004l[?2004h> +  bash -lc 'node src/mock_app.js & echo $! > /tmp/mock.pid; sleep 0.5; node src/server.js & echo $! > /tmp/graph.pid; sleep 1'
+[?2004l[?2004h> +}
+[?2004l[?2004h> +
+[?2004l[?2004h> +stop_all() {
+[?2004l[?2004h> +  kill $(cat /tmp/graph.pid 2>/dev/null) 2>/dev/null || true
+[?2004l[?2004h> +  kill $(cat /tmp/mock.pid 2>/dev/null) 2>/dev/null || true
+[?2004l[?2004h> +}
+[?2004l[?2004h> +
+[?2004l[?2004h> +case "$cmd" in
+[?2004l[?2004h> +  start)
+[?2004l[?2004h> +    start_all
+[?2004l[?2004h> +    ;;
+[?2004l[?2004h> +  stop)
+[?2004l[?2004h> +    stop_all
+[?2004l[?2004h> +    ;;
+[?2004l[?2004h> +  load-user)
+[?2004l[?2004h> +    ensure_install
+[?2004l[?2004h> +    start_all
+[?2004l[?2004h> +    id=${2:-1}
+[?2004l[?2004h> +    curl -s -X POST http://localhost:4001/ -H 'content-type: application/json' \
+[?2004l[?2004h> +      -d '{"query":"{ user(id: \"'"$id"'\") { id name email } }"}'
+[?2004l[?2004h> +    stop_all
+[?2004l[?2004h> +    ;;
+[?2004l[?2004h> +  load-users-pag)
+[?2004l[?2004h> +    ensure_install; start_all
+[?2004l[?2004h> +    limit=${2:-3}; offset=${3:-0}
+[?2004l[?2004h> +    curl -s -X POST http://localhost:4001/ -H 'content-type: application/json' \
+[?2004l[?2004h> +      -d '{"query":"{ users(limit: '"$limit"', offset: '"$offset"') { id name } }"}'
+[?2004l[?2004h> +    stop_all
+[?2004l[?2004h> +    ;;
+[?2004l[?2004h> +  load-transactions-pag)
+[?2004l[?2004h> +    ensure_install; start_all
+[?2004l[?2004h> +    userId=${2:-1}; limit=${3:-2}; offset=${4:-0}
+[?2004l[?2004h> +    curl -s -X POST http://localhost:4001/ -H 'content-type: application/json' \
+[?2004l[?2004h> +      -d '{"query":"{ transactions(userId: \"'"$userId"'\", limit: '"$limit"', offset: '"$offset"') { items { id userId } total hasMore } }"}'
+[?2004l[?2004h> +    stop_all
+[?2004l[?2004h> +    ;;
+[?2004l[?2004h> +  *)
+[?2004l[?2004h> +    echo "Usage: $0 {start|stop|load-user <id>|load-users-pag <limit> <offset>|load-transactions-pag <userId> <limit> <offset>}" >&2
+[?2004l[?2004h> +    ;;
+[?2004l[?2004h> +esac
+[?2004l[?2004h> +
+[?2004l[?2004h> *** End Patch
+[?2004l[?2004h> PATCH
+[?2004lbash: applypatch: command not found
+[?2004hroot@feefb8d97c91:/app# applypatch << 'PATCH'
+[?2004l[?2004h> *** Begin Patch
+[?2004l[?2004h> *** Add File: tests/test.sh
+[?2004l[?2004h> +#!/usr/bin/env bash
+[?2004l[?2004h> +set -euo pipefail
+[?2004l[?2004h> +cd /app
+[?2004l[?2004h> +
+[?2004l[?2004h> +if ! command -v pytest >/dev/null 2>&1; then
+[?2004l[?2004h> +  pip3 install -q pytest
+[?2004l[?2004h> +fi
+[?2004l[?2004h> +
+[?2004l[?2004h> +pytest -q tests/test_outputs.py
+[?2004l[?2004h> +
+[?2004l[?2004h> *** End Patch
+[?2004l[?2004h> PATCH
+[?2004lbash: applypatch: command not found
+[?2004hroot@feefb8d97c91:/app# chmod +x solutions/solve.sh tests/test.sh
+[?2004lchmod: cannot access 'solutions/solve.sh': No such file or directory
+chmod: cannot access 'tests/test.sh': No such file or directory
+[?2004hroot@feefb8d97c91:/app# npm ci
+[?2004l[1G[0K⠙[1G[0K⠹[1G[0K⠸[1G[0K⠼[1G[0K⠴[1G[0K⠦[1G[0K⠧[1G[0K⠇[1G[0K⠏[1G[0K⠋[1G[0K⠙[1G[0K⠹[1G[0K⠸[1G[0K⠼[1G[0K⠴[1G[0K⠦[1G[0K⠧[1G[0K⠇[1G[0K⠏[1G[0K⠋[1G[0K⠙[1G[0K⠹[1G[0K⠸[1G[0K⠼[1G[0K⠴[1G[0K⠦[1G[0K⠧[1G[0K⠇[1G[0K⠏[1G[0K⠋[1G[0K⠙[1G[0K⠹[1G[0K⠸[1G[0K⠼[1G[0K⠴[1G[0K⠦[1G[0K⠧[1G[0K⠇[1G[0K⠏[1G[0K[1mnpm[22m [33mwarn[39m [94mdeprecated[39m inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+[1G[0K⠋[1G[0K⠙[1G[0K⠹[1G[0K⠸[1G[0K[1mnpm[22m [33mwarn[39m [94mdeprecated[39m glob@7.2.3: Glob versions prior to v9 are no longer supported
+[1G[0K⠸[1G[0K⠼[1G[0K⠴[1G[0K⠦[1G[0K[1mnpm[22m [33mwarn[39m [94mdeprecated[39m @apollo/server-gateway-interface@1.1.1: @apollo/server-gateway-interface v1 is part of Apollo Server v4, which is deprecated and will transition to end-of-life on January 26, 2026. As long as you are already using a non-EOL version of Node.js, upgrading to v2 should take only a few minutes. See https://www.apollographql.com/docs/apollo-server/previous-versions for details.
+[1G[0K⠦[1G[0K⠧[1G[0K⠇[1G[0K⠏[1G[0K⠋[1G[0K⠙[1G[0K⠹[1G[0K⠸[1G[0K⠼[1G[0K⠴[1G[0K⠦[1G[0K⠧[1G[0K⠇[1G[0K[1mnpm[22m [33mwarn[39m [94mdeprecated[39m @apollo/server@4.12.2: Apollo Server v4 is deprecated and will transition to end-of-life on January 26, 2026. As long as you are already using a non-EOL version of Node.js, upgrading to v5 should take only a few minutes. See https://www.apollographql.com/docs/apollo-server/previous-versions for details.
+[1G[0K⠇[1G[0K⠏[1G[0K⠋[1G[0K⠙[1G[0K⠹[1G[0K⠸[1G[0K⠼[1G[0K⠴[1G[0K⠦[1G[0K
+added 465 packages, and audited 466 packages in 7s
+[1G[0K⠦[1G[0K
+[1G[0K⠦[1G[0K65 packages are looking for funding
+[1G[0K⠦[1G[0K  run `npm fund` for details
+[1G[0K⠦[1G[0K
+1 [31m[1mhigh[22m[39m severity vulnerability
+
+To address all issues, run:
+  npm audit fix
+
+Run `npm audit` for details.
+[1G[0K⠦[1G[0K[?2004hroot@feefb8d97c91:/app# node -e "console.log('node ok')"
+[?2004lnode ok
+[?2004hroot@feefb8d97c91:/app# bash solutions/solve.sh load-user 1
+[?2004lbash: solutions/solve.sh: No such file or directory
+[?2004hroot@feefb8d97c91:/app# bash tests/test.sh
+[?2004lbash: tests/test.sh: No such file or directory
+[?2004hroot@feefb8d97c91:/app# ls -la src
+[?2004ltotal 44
+drwxr-xr-x 1 root root 4096 Dec 29 07:46 .
+drwxr-xr-x 1 root root 4096 Dec 31 00:49 ..
+-rw-r--r-- 1 root root 2530 Dec 29 07:45 controller.js
+-rw-r--r-- 1 root root  387 Dec 31 00:49 errorhandler.js
+-rw-r--r-- 1 root root 3193 Dec 29 07:01 mock_app.js
+-rw-r--r-- 1 root root 4337 Dec 29 07:10 resolvers.js
+-rw-r--r-- 1 root root  858 Dec 29 06:33 server.js
+-rw-r--r-- 1 root root  839 Dec 25 04:01 typeDefs.js
+[?2004hroot@feefb8d97c91:/app# sed -n '1,200p' src/server.js 2>/dev/null || true
+[?2004limport { ApolloServer }  from '@apollo/server';
+import { startStandaloneServer } from '@apollo/server/standalone';
+import {typeDefs} from './typeDefs.js'
+import {resolvers} from './resolvers.js'
+import {createUserLoader,createTransactionLoader } from './controller.js';
+import { internal_server_error } from './errorhandler.js';
+
+const server = new ApolloServer({
+  typeDefs,
+  resolvers
+});
+
+// console.log('server -->', server)
+// Start server
+startStandaloneServer(server, {
+  context: async () => ({
+    dataSources: {
+      userLoader: createUserLoader(),
+      transactionLoader: createTransactionLoader(),
+    },
+  }),
+  listen: { port: process.env.PORT || '4001' },
+}).then(({ url }) => {
+  console.log(`Server ready at ${url}`);
+}).catch(err => {
+  // console.log('Server error: ', err)
+  throw internal_server_error(`Unable to start the server`)
+})[?2004hroot@feefb8d97c91:/app# sed -n '1,200p' src/mock_app.js 2>/dev/null || true
+[?2004limport express from 'express';
+
+import { not_found } from './errorhandler.js';
+
+const app = express();
+// Mock user
+
+const users = [
+  { id: '1', name: 'John Ham', email: 'jonham@gmail.com' },
+  { id: '2', name: 'Kelvin Hart', email: 'kelvinhart@gmail.com' },
+  { id: '3', name: 'Colin Ferrel', email: 'cf@gmail.com' },
+  { id: '4', name: 'Felix Dummel', email: 'felixgray@gmail.com' },
+  { id: '5', name: 'Nick cage', email: 'cagekn@gmail.com' }
+];
+
+// Mock transactions
+const transactions = [
+  { id: '1', userId: '1', amount: 6000, type: 'income', description: 'Salary from work', date: '2025-01-15' },
+  { id: '2', userId: '5', amount: 340, type: 'expense', description: 'Groceries', date: '2025-01-16' },
+  { id: '3', userId: '1', amount: 400, type: 'expense', description: 'Utilities', date: '2024-01-17' },
+  { id: '4', userId: '2', amount: 2000, type: 'income', description: 'Freelance', date: '2024-01-10' },
+  { id: '5', userId: '4', amount: 100, type: 'expense', description: 'Dinner', date: '2023-12-15' },
+  { id: '6', userId: '3', amount: 1500, type: 'income', description: 'Salary', date: '2024-10-15' },
+  { id: '7', userId: '5', amount: 200, type: 'expense', description: 'Groceries', date: '2025-01-16' },
+  { id: '8', userId: '1', amount: 400, type: 'expense', description: 'Utilities', date: '2022-01-17' },
+  { id: '9', userId: '2', amount: 500, type: 'income', description: 'Freelance', date: '2024-01-10' },
+  { id: '10', userId: '4', amount: 10, type: 'expense', description: 'Dinner', date: '2023-12-15' },
+  { id: '11', userId: '3', amount: 300, type: 'income', description: 'Salary', date: '2024-02-15' },
+  { id: '12', userId: '2', amount: 2000, type: 'income', description: 'Freelance', date: '2024-04-10' },
+  { id: '13', userId: '4', amount: 211, type: 'expense', description: 'Dinner', date: '2023-12-15' },
+  { id: '14', userId: '3', amount: 1500, type: 'income', description: 'Salary', date: '2023-10-15' },
+  { id: '15', userId: '5', amount: 120, type: 'expense', description: 'Groceries', date: '2025-11-16' },
+  { id: '16', userId: '1', amount: 199, type: 'expense', description: 'Utilities', date: '2024-01-17' },
+  { id: '17', userId: '2', amount: 500, type: 'income', description: 'Freelance', date: '2024-09-10' }
+];
+
+// Middleware
+app.use(express.json());
+
+// Users endpoints
+app.get('/api/users', (req, res) => {
+  const { limit = 10, offset = 0 } = req.query;
+  const result = users.slice(Number(offset), Number(offset) + Number(limit));
+  res.json(result);
+});
+
+app.get('/api/users/:id', (req, res) => {
+  const user = users.find(u => u.id === req.params.id);
+  res.json(user);
+});
+
+// Transactions endpoints
+app.get('/api/transactions', (req, res) => {
+  const { userId, limit = 10, offset = 0 } = req.query;
+  let result = userId 
+    ? transactions.filter(t => t.userId === userId)
+    : transactions;
+  
+  result = result.slice(Number(offset), Number(offset) + Number(limit));
+  res.json(result);
+});
+
+app.get('/api/transactions/:id', (req, res) => {
+  const transaction = transactions.find(t => t.id === req.params.id);
+  res.json(transaction);
+});
+
+app.listen(3001, () => {
+  console.log('Mock REST API running on http://localhost:3001');
+});[?2004hroot@feefb8d97c91:/app# cat > src/server.js << 'EOF'
+[?2004lotalIncome: Float!
+    totalExpense: Float!
+    balance: Float!
+    transactionCount: Int!
+  }
+
+  type Query {
+    user(id: ID!): User
+    users(limit: Int, offset: Int): [User!]!
+    transaction(id: ID!): Transaction
+    transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!
+    summary(userId: ID!): Summary
+  }
+`;
+
+function createLoaders() {
+  const api = axios.create();
+
+  const userLoader = new DataLoader(async (ids) => {
+    const promises = ids.map(async (id) => {
+      try {
+        if (!id || String(id).trim() === '') {
+          return new Error('User id is required');
+        }
+        const resp = await api.get(`${USERS_API}/${id}`);
+        return resp.data;
+      } catch (err) {
+        if (err.response && err.response.status === 404) {
+          return new Error(`User with id ${id} not found`);
+        }
+        return new Error(`Failed to fetch user ${id}`);
+      }
+    });
+    return Promise.all(promises);
+  }, { cache: true });
+
+  const transactionLoader = new DataLoader(as[?2004h> import { ApolloServer } from '@apollo/server';
+[?2004l[?2004h> import { startStandaloneServer } from '@apollo/server/standalone';
+[?2004l[?2004h> import axios from 'axios';
+[?2004l[?2004h> import DataLoader from 'dataloader';
+[?2004l[?2004h> import { not_found, bad_request, internal_server_error } from './errorhandler.js';
+[?2004l[?2004h> 
+[?2004l[?2004h> const USERS_API = process.env.USERS_API || 'http://localhost:3001/api/users';
+[?2004l[?2004h> const TRANSACTIONS_API = process.env.TRANSACTIONS_API || 'http://localhost:3001/api/transactions';
+[?2004l[?2004h> const GRAPH_PORT = process.env.GRAPH_PORT ? parseInt(process.env.GRAPH_PORT) : 4001;
+[?2004l[?2004h> 
+[?2004l[?2004h> const typeDefs = `#graphql
+[?2004l[?2004h>   type User {
+[?2004l[?2004h>     id: ID!
+[?2004l[?2004h>     name: String!
+[?2004l[?2004h>     email: String!
+[?2004l[?2004h>     transactions(limit: Int, offset: Int): TransactionConnection!
+[?2004l[?2004h>     summary: Summary!
+[?2004l[?2004h>   }
+[?2004l[?2004h> 
+[?2004l[?2004h>   type Transaction {
+[?2004l[?2004h>     id: ID!
+[?2004l[?2004h>     userId: ID!
+[?2004l[?2004h>     amount: Float!
+[?2004l[?2004h>     type: String!
+[?2004l[?2004h>     description: String
+[?2004l[?2004h>     date: String!
+[?2004l[?2004h>     user: User
+[?2004l[?2004h>   }
+[?2004l[?2004h> 
+[?2004l[?2004h>   type TransactionConnection {
+[?2004l[?2004h>     items: [Transaction!]!
+[?2004l[?2004h>     total: Int!
+[?2004l[?2004h>     hasMore: Boolean!
+[?2004l[?2004h>   }
+[?2004l[?2004h> 
+[?2004l[?2004h>   type Summary {
+[?2004l[?2004h>     userId: ID!
+[?2004l[?2004h>     totalIncome: Float!
+[?2004l[?2004h>     totalExpense: Float!
+[?2004l[?2004h>     balance: Float!
+[?2004l[?2004h>     transactionCount: Int!
+[?2004l[?2004h>   }
+[?2004l[?2004h> 
+[?2004l[?2004h>   type Query {
+[?2004l[?2004h>     user(id: ID!): User
+[?2004l[?2004h>     users(limit: Int, offset: Int): [User!]!
+[?2004l[?2004h>     transaction(id: ID!): Transaction
+[?2004l[?2004h>     transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!
+[?2004l        const totalExpense = items.filt[?2004h>     summary(userId: ID!): Summary
+[?2004l[?2004h>   }
+[?2004l[?2004h> `;
+[?2004l[?2004h> 
+[?2004l[?2004h> function createLoaders() {
+[?2004l[?2004h>   const api = axios.create();
+[?2004l[?2004h> 
+[?2004l[?2004h>   const userLoader = new DataLoader(async (ids) => {
+[?2004l[?2004h>     const promises = ids.map(async (id) => {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         if (!id || String(id).trim() === '') {
+[?2004l  [?2004h>           return new Error('User id is required');
+[?2004l[?2004h>         }
+[?2004l[?2004h>         const resp = await api.get(`${USERS_API}/${id}`);
+[?2004l[?2004h>         return resp.data;
+[?2004l[?2004h>       } catch (err) {
+[?2004l[?2004h>         if (err.response && err.response.status === 404) {
+[?2004l[?2004h>           return new Error(`User with id ${id} not found`);
+[?2004l[?2004h>         }
+[?2004l[?2004h>         return new Error(`Failed to fetch user ${id}`);
+[?2004l[?2004h>       }
+[?2004l[?2004h>     });
+[?2004l[?2004h>     return Promise.all(promises);
+[?2004l[?2004h>   }, { cache: true });
+[?2004l[?2004h> 
+[?2004l[?2004h>   const transactionLoader = new DataLoader(async (ids) => {
+[?2004l[?2004h>     const promises = ids.map(async (id) => {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         if (!id || String(id).trim() === '') {
+[?2004l[?2004h>           return new Error('Transaction id is required');
+[?2004l[?2004h>         }
+[?2004l[?2004h>         const resp = await api.get(`${TRANSACTIONS_API}/${id}`);
+[?2004l[?2004h>         return resp.data;
+[?2004l[?2004h>       } catch (err) {
+[?2004l[?2004h>         if (err.response && err.response.status === 404) {
+[?2004l[?2004h>           return new Error(`Transaction with id ${id} not found`);
+[?2004l[?2004h>         }
+[?2004l[?2004h>         return new Error(`Failed to fetch transaction ${id}`);
+[?2004l[?2004h>       }
+[?2004l[?2004h>     });
+[?2004l[?2004h>     return Promise.all(promises);
+[?2004l[?2004h>   }, { cache: true });
+[?2004l[?2004h> 
+[?2004l[?2004h>   return { userLoader, transactionLoader };
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> const resolvers = {
+[?2004l[?2004h>   Query: {
+[?2004l[?2004h>     async user(_, { id }, ctx) {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         if (!id || String(id).trim() === '') throw bad_request('id is required');
+[?2004l[?2004h>         const u = await ctx.loaders.userLoader.load(String(id));
+[?2004l[?2004h>         if (u instanceof Error) throw not_found(u.message);
+[?2004l[?2004h>         return u;
+[?2004l[?2004h>       } catch (e) {
+[?2004l[?2004h>         if (e.extensions) throw e;
+[?2004l[?2004h>         console.error('user resolver error', e);
+[?2004l[?2004h>         throw internal_server_error('Failed to fetch user');
+[?2004l[?2004h>       }
+[?2004l[?2004h>     },
+[?2004l[?2004h>     async users(_, { limit, offset }, _ctx) {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         const params = {};
+[?2004l[?2004h>         if (Number.isFinite(limit)) params.limit = limit;
+[?2004l[?2004h>         if (Number.isFinite(offset)) params.offset = offset;
+[?2004l[?2004h>         const resp = await axios.get(USERS_API, { params });
+[?2004l[?2004h>         return resp.data.items || [];
+[?2004l[?2004h>       } catch (e) {
+[?2004l[?2004h>         console.error('users resolver error', e?.message || e);
+[?2004l[?2004h>         throw internal_server_error('Failed to fetch users');
+[?2004l[?2004h>       }
+[?2004l[?2004h>     },
+[?2004l[?2004h>     async transaction(_, { id }, ctx) {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         if (!id || String(id).trim() === '') throw bad_request('id is required');
+[?2004laphQL running[?2004h>         const t = await ctx.loaders.transactionLoader.load(String(id));
+[?2004lart[?2004h>         if (t instanceof Error) throw not_found(t.message);
+[?2004l[?2004h>         return t;
+[?2004l[?2004h>       } catch (e) {
+[?2004l[?2004h>         if (e.extensions) throw e;
+[?2004l[?2004h>         console.error('transaction resolver error', e);
+[?2004l[?2004h>         throw internal_server_error('Failed to fetch transaction');
+[?2004l[?2004h>       }
+[?2004l[?2004h>     },
+[?2004l[?2004h>     async transactions(_, { userId, limit, offset }, _ctx) {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         const lim = Number.isFinite(limit) && limit > 0 ? limit : 10;
+[?2004l[?2004h>         const off = Number.isFinite(offset) && offset >= 0 ? offset : 0;
+[?2004l[?2004h>         const params = { limit: lim + 1, offset: off };
+[?2004l[?2004h>         if (userId) params.userId = String(userId);
+[?2004l[?2004h>         const resp = await axios.get(TRANSACTIONS_API, { params });
+[?2004l[?2004h>         const items = resp.data.items || [];
+[?2004l[?2004h>         const total = resp.data.total ?? items.length;
+[?2004l[?2004h>         const hasMore = items.length > lim;
+[?2004l[?2004h>         return { items: items.slice(0, lim), total, hasMore };
+[?2004l[?2004h>       } catch (e) {
+[?2004l[?2004h>         console.error('transactions resolver error', e?.message || e);
+[?2004l[?2004h>         throw internal_server_error('Failed to fetch transactions');
+[?2004l[?2004h>       }
+[?2004l[?2004h>     },
+[?2004l[?2004h>     async summary(_, { userId }, ctx) {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         if (!userId || String(userId).trim() === '') throw bad_request('userId is required');
+[?2004l[?2004h>         const u = await ctx.loaders.userLoader.load(String(userId));
+[?2004l[?2004h>         if (u instanceof Error) throw not_found(u.message);
+[?2004l[?2004h>         const resp = await axios.get(TRANSACTIONS_API, { params: { userId: String(userId) } });
+[?2004l[?2004h>         const items = resp.data.items || [];
+[?2004l[?2004h>         const totalIncome = items.filter(t => t.amount > 0).reduce((a, b) => a + b.amount, 0);
+[?2004l[?2004h>         const totalExpense = items.filter(t => t.amount < 0).reduce((a, b) => a + Math.abs(b.amount), 0);
+[?2004l[?2004h>         const balance = totalIncome - totalExpense;
+[?2004l[?2004h>         return { userId: String(userId), totalIncome, totalExpense, balance, transactionCount: items.length };
+[?2004l[?2004h>       } catch (e) {
+[?2004l[?2004h>         if (e.extensions) throw e;
+[?2004l[?2004h>         console.error('summary resolver error', e?.message || e);
+[?2004l[?2004h>         throw internal_server_error('Failed to fetch summary');
+[?2004l[?2004h>       }
+[?2004l[?2004h>     }
+[?2004l[?2004h>   },
+[?2004l[?2004h>   User: {
+[?2004l[?2004h>     async transactions(parent, { limit, offset }, _ctx) {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         const lim = Number.isFinite(limit) && limit > 0 ? limit : 10;
+[?2004l[?2004h>         const off = Number.isFinite(offset) && offset >= 0 ? offset : 0;
+[?2004l[?2004h>         const resp = await axios.get(TRANSACTIONS_API, { params: { userId: parent.id, limit: lim + 1, offset: off } });
+[?2004l[?2004h>         const items = resp.data.items || [];
+[?2004l[?2004h>         const total = resp.data.total ?? items.length;
+[?2004l[?2004h>         const hasMore = items.length > lim;
+[?2004l[?2004h>         return { items: items.slice(0, lim), total, hasMore };
+[?2004l[?2004h>       } catch (e) {
+[?2004l[?2004h>         console.error('User.transactions resolver error', e?.message || e);
+[?2004l[?2004h>         return { items: [], total: 0, hasMore: false };
+[?2004l[?2004h>       }
+[?2004l[?2004h>     },
+[?2004l[?2004h>     async summary(parent) {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         const resp = await axios.get(TRANSACTIONS_API, { params: { userId: parent.id } });
+[?2004l[?2004h>         const items = resp.data.items || [];
+[?2004l[?2004h>         const totalIncome = items.filter(t => t.amount > 0).reduce((a, b) => a + b.amount, 0);
+[?2004l[?2004h>         const totalExpense = items.filter(t => t.amount < 0).reduce((a, b) => a + Math.abs(b.amount), 0);
+[?2004l[?2004h>         const balance = totalIncome - totalExpense;
+[?2004l[?2004h>         return { userId: parent.id, totalIncome, totalExpense, balance, transactionCount: items.length };
+[?2004l[?2004h>       } catch (e) {
+[?2004l[?2004h>         console.error('User.summary resolver error', e?.message || e);
+[?2004l[?2004h>         return null;
+[?2004l[?2004h>       }
+[?2004l[?2004h>     }
+[?2004l[?2004h>   },
+[?2004l[?2004h>   Transaction: {
+[?2004l[?2004h>     async user(parent, _args, ctx) {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         const u = await ctx.loaders.userLoader.load(String(parent.userId));
+[?2004l[?2004h>         if (u instanceof Error) return null;
+[?2004l[?2004h>         return u;
+[?2004l[?2004h>       } catch (e) {
+[?2004l[?2004h>         console.error('Transaction.user resolver error', e?.message || e);
+[?2004l[?2004h>         return null;
+[?2004l[?2004h>       }
+[?2004l[?2004h>     }
+[?2004l[?2004h>   }
+[?2004l[?2004h> };
+[?2004l[?2004h> 
+[?2004l[?2004h> async function start() {
+[?2004l[?2004h>   const server = new ApolloServer({ typeDefs, resolvers });
+[?2004l[?2004h>   const { url } = await startStandaloneServer(server, {
+[?2004l[?2004h>     listen: { port: GRAPH_PORT },
+[?2004l[?2004h>     context: async () => ({ loaders: createLoaders() })
+[?2004l[?2004h>   });
+[?2004l[?2004h>   console.log(`GraphQL running at ${url}`);
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> start().catch((e) => {
+[?2004l[?2004h>   console.error('Failed to start server', e);
+[?2004l[?2004h>   process.exit(1);
+[?2004l[?2004h> });
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@feefb8d97c91:/app# cat > src/mock_app.js << 'EOF'
+[?2004l[?2004h> import express from 'express';
+[?2004l[?2004h> import cors from 'cors';
+[?2004l[?2004h> import bodyParser from 'body-parser';
+[?2004l[?2004h> 
+[?2004l[?2004h> const app = express();
+[?2004l[?2004h> app.use(cors());
+[?2004l[?2004h> app.use(bodyParser.json());
+[?2004l[?2004h> 
+[?2004l[?2004h> const API_PORT = process.env.API_PORT ? parseInt(process.env.API_PORT) : 3001;
+[?2004l[?2004h> 
+[?2004l[?2004h> // Mock Data
+[?2004l[?2004h> const users = [
+[?2004l[?2004h>   { id: '1', name: 'Alice', email: 'alice@example.com' },
+[?2004l[?2004h>   { id: '2', name: 'Bob', email: 'bob@example.com' },
+[?2004l[?2004h>   { id: '3', name: 'Charlie', email: 'charlie@example.com' },
+[?2004l[?2004h>   { id: '4', name: 'Dana', email: 'dana@example.com' }
+[?2004l[?2004h> ];
+[?2004l[?2004h> 
+[?2004l[?2004h> const transactions = [
+[?2004l[?2004h>   { id: 't1', userId: '1', amount: 100.0, type: 'income', description: 'Salary', date: '2024-01-01' },
+[?2004l[?2004h>   { id: 't2', userId: '1', amount: -25.5, type: 'expense', description: 'Groceries', date: '2024-01-03' },
+[?2004l[?2004h>   { id: 't3', userId: '2', amount: 200.0, type: 'income', description: 'Freelance', date: '2024-02-10' },
+[?2004l[?2004h>   { id: 't4', userId: '2', amount: -15.0, type: 'expense', description: 'Snacks', date: '2024-02-12' },
+[?2004l[?2004h>   { id: 't5', userId: '1', amount: -60.0, type: 'expense', description: 'Utilities', date: '2024-02-20' },
+[?2004l[?2004h>   { id: 't6', userId: '3', amount: 300.0, type: 'income', description: 'Bonus', date: '2024-03-01' }
+[?2004l[?2004h> ];
+[?2004l[?2004h> 
+[?2004l[?2004h> function paginate(arr, limit, offset) {
+[?2004l[?2004h>   const lim = Number.isFinite(limit) && limit > 0 ? limit : arr.length;
+[?2004l[?2004h>   const off = Number.isFinite(offset) && offset >= 0 ? offset : 0;
+[?2004l[?2004h>   const slice = arr.slice(off, off + lim);
+[?2004l[?2004h>   return { items: slice, total: arr.length, limit: lim, offset: off };
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> app.get('/health', (_req, res) => res.status(200).json({ status: 'ok' }));
+[?2004l[?2004h> 
+[?2004l[?2004h> // Users endpoints
+[?2004l[?2004h> app.get('/api/users', (req, res) => {
+[?2004l[?2004h>   const { limit, offset } = req.query;
+[?2004l[?2004h>   const lim = limit !== undefined ? parseInt(limit) : undefined;
+[?2004l[?2004h>   const off = offset !== undefined ? parseInt(offset) : undefined;
+[?2004l[?2004h>   const pg = paginate(users, lim, off);
+[?2004l[?2004h>   res.json({ items: pg.items, total: pg.total });
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> app.get('/api/users/:id', (req, res) => {
+[?2004l[?2004h>   const user = users.find(u => u.id === req.params.id);
+[?2004l[?2004h>   if (!user) return res.status(404).json({ error: 'User not found' });
+[?2004l[?2004h>   res.json(user);
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> // Transactions endpoints
+[?2004l[?2004h> app.get('/api/transactions', (req, res) => {
+[?2004l[?2004h>   const { userId, limit, offset } = req.query;
+[?2004l[?2004h>   let list = transactions;
+[?2004l[?2004h>   if (userId) { list = list.filter(t => t.userId === String(userId)); }
+[?2004l[?2004h>   const lim = limit !== undefined ? parseInt(limit) : undefined;
+[?2004l[?2004h>   const off = offset !== undefined ? parseInt(offset) : undefined;
+[?2004l[?2004h>   const pg = paginate(list, lim, off);
+[?2004l[?2004h>   res.json({ items: pg.items, total: pg.total });
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> app.get('/api/transactions/:id', (req, res) => {
+[?2004l[?2004h>   const tx = transactions.find(t => t.id === req.params.id);
+[?2004l[?2004h>   if (!tx) return res.status(404).json({ error: 'Transaction not found' });
+[?2004l[?2004h>   res.json(tx);
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> app.listen(API_PORT, () => {
+[?2004l[?2004h>   console.log(`Mock API running on port ${API_PORT}`);
+[?2004l[?2004h> });
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@feefb8d97c91:/app# mkdir -p tests solutions
+[?2004l[?2004hroot@feefb8d97c91:/app# cat > tests/test_outputs.py << 'EOF'
+[?2004l[?2004h> import json
+[?2004l[?2004h> import os
+[?2004l[?2004h> import subprocess
+[?2004l[?2004h> import time
+[?2004l[?2004h> from urllib import request
+[?2004l[?2004h> 
+[?2004l[?2004h> GRAPH_URL = 'http://localhost:4001/'
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def start_services():
+[?2004l[?2004h>     env = os.environ.copy()
+[?2004l[?2004h>     env.setdefault('GRAPH_PORT', '4001')
+[?2004l[?2004h>     env.setdefault('API_PORT', '3001')
+[?2004l[?2004h>     mock = subprocess.Popen(['node', 'src/mock_app.js'], cwd='/app', env=env)
+[?2004l[?2004h>     time.sleep(0.5)
+[?2004l[?2004h>     graph = subprocess.Popen(['node', 'src/server.js'], cwd='/app', env=env)
+[?2004l[?2004h>     time.sleep(1.0)
+[?2004l[?2004h>     return mock, graph
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def stop_services(mock, graph):
+[?2004l[?2004h>     for p in (graph, mock):
+[?2004l[?2004h>         try:
+[?2004l[?2004h>             p.terminate()
+[?2004l[?2004h>         except Exception:
+[?2004l[?2004h>             pass
+[?2004l[?2004h>         try:
+[?2004l[?2004h>             p.wait(timeout=2)
+[?2004l[?2004h>         except Exception:
+[?2004l[?2004h>             p.kill()
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def gql(query):
+[?2004l[?2004h>     data = json.dumps({'query': query}).encode('utf-8')
+[?2004l[?2004h>     req = request.Request(GRAPH_URL, data=data, headers={'content-type': 'application/json'})
+[?2004l[?2004h>     with request.urlopen(req, timeout=5) as resp:
+[?2004l[?2004h>         return json.loads(resp.read().decode('utf-8'))
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def test_fetch_single_user_by_id():
+[?2004l[?2004h>     mock, graph = start_services()
+[?2004l[?2004h>     try:
+[?2004l[?2004h>         q = '{ user(id: "1") { id name email } }'
+[?2004l[?2004h>         data = gql(q)
+[?2004l[?2004h>         assert 'errors' not in data
+[?2004l[?2004h>         assert data['data']['user']['id'] == '1'
+[?2004l[?2004h>     finally:
+[?2004l[?2004h>         stop_services(mock, graph)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def test_return_all_users_without_limit_and_offset():
+[?2004l[?2004h>     mock, graph = start_services()
+[?2004l[?2004h>     try:
+[?2004l[?2004h>         q = '{ users { id name } }'
+[?2004l[?2004h>         data = gql(q)
+[?2004l[?2004h>         assert 'errors' not in data
+[?2004l[?2004h>         assert len(data['data']['users']) >= 3
+[?2004l[?2004h>     finally:
+[?2004l[?2004h>         stop_services(mock, graph)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def test_fetch_transactions_with_pagination():
+[?2004l[?2004h>     mock, graph = start_services()
+[?2004l[?2004h>     try:
+[?2004l[?2004h>         q = '{ transactions(userId:"1", limit:2, offset:0) { items { id userId } total hasMore } }'
+[?2004l[?2004h>         data = gql(q)
+[?2004l[?2004h>         assert 'errors' not in data
+[?2004l[?2004h>         assert len(data['data']['transactions']['items']) == 2
+[?2004l[?2004h>         assert data['data']['transactions']['total'] >= 2
+[?2004l[?2004h>         assert isinstance(data['data']['transactions']['hasMore'], bool)
+[?2004l[?2004h>     finally:
+[?2004l[?2004h>         stop_services(mock, graph)
+[?2004l[?2004h> 
+[?2004l[?2004h> 
+[?2004l[?2004h> def test_nested_user_transactions_and_summary():
+[?2004l[?2004h>     mock, graph = start_services()
+[?2004l[?2004h>     try:
+[?2004l[?2004h>         q = '{ user(id:"1") { id transactions(limit: 2, offset: 0) { items { id userId } total hasMore } summary { userId balance transactionCount } } }'
+[?2004l[?2004h>         data = gql(q)
+[?2004l[?2004h>         assert 'errors' not in data
+[?2004l[?2004h>         assert data['data']['user']['id'] == '1'
+[?2004l[?2004h>         assert 'items' in data['data']['user']['transactions']
+[?2004l[?2004h>         assert 'balance' in data['data']['user']['summary']
+[?2004l[?2004h>     finally:
+[?2004l[?2004h>         stop_services(mock, graph)
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@feefb8d97c91:/app# cat > tests/test.sh << 'EOF'
+[?2004l[?2004h> #!/usr/bin/env bash
+[?2004l[?2004h> set -euo pipefail
+[?2004l[?2004h> cd /app
+[?2004l[?2004h> 
+[?2004l[?2004h> if ! command -v pytest >/dev/null 2>&1; then
+[?2004l[?2004h>   pip3 install -q pytest
+[?2004l[?2004h> fi
+[?2004l[?2004h> 
+[?2004l[?2004h> pytest -q tests/test_outputs.py
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@feefb8d97c91:/app# cat > solutions/solve.sh << 'EOF'
+[?2004lset: '"$offset"') { id name } }"}'
+    stop_all
+    ;;
+  load-transactions-pag)
+    ensure_install; start_all
+    userId=${2:-1}; limit=${3:-2}; offset=${4:-0}
+    curl -s -X POST http://localhost:4001/ -H 'content-type: application/json' \
+      -d '{"query":"{ transactions(userId: \"'"$userId"'\", limit: '"$limit"', offset: '"$offset"') { items { id userId } total hasMore } }"}'
+    stop_all
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|load-user <id>|load-users-pag <limit> <offset>|load-transactions-pag <userId> <limit> <offset>}" >&2
+    ;;
+esac
+EOF
+[?2004h> #!/usr/bin/env bash
+[?2004l[?2004h> set -euo pipefail
+[?2004l[?2004h> cd /app
+[?2004l[?2004h> 
+[?2004l[?2004h> cmd=${1:-}
+[?2004l[?2004h> 
+[?2004l[?2004h> ensure_install() {
+[?2004l[?2004h>   if [ ! -d node_modules ]; then
+[?2004l[?2004h>     npm ci
+[?2004l[?2004h>   fi
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> start_all() {
+[?2004l[?2004h>   ensure_install
+[?2004l[?2004h>   NODE_ENV=dev API_PORT=3001 GRAPH_PORT=4001 \
+[?2004l[?2004h>   bash -lc 'node src/mock_app.js & echo $! > /tmp/mock.pid; sleep 0.5; node src/server.js & echo $! > /tmp/graph.pid; sleep 1'
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> stop_all() {
+[?2004l[?2004h>   kill $(cat /tmp/graph.pid 2>/dev/null) 2>/dev/null || true
+[?2004l[?2004h>   kill $(cat /tmp/mock.pid 2>/dev/null) 2>/dev/null || true
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> case "$cmd" in
+[?2004l[?2004h>   start)
+[?2004l[?2004h>     start_all
+[?2004l[?2004h>     ;;
+[?2004l[?2004h>   stop)
+[?2004l[?2004h>     stop_all
+[?2004l[?2004h>     ;;
+[?2004l[?2004h>   load-user)
+[?2004l[?2004h>     ensure_install
+[?2004l[?2004h>     start_all
+[?2004l[?2004h>     id=${2:-1}
+[?2004l[?2004h>     curl -s -X POST http://localhost:4001/ -H 'content-type: application/json' \
+[?2004l[?2004h>       -d '{"query":"{ user(id: \"'"$id"'\") { id name email } }"}'
+[?2004l[?2004h>     stop_all
+[?2004l[?2004h>     ;;
+[?2004l[?2004h>   load-users-pag)
+[?2004l[?2004h>     ensure_install; start_all
+[?2004l[?2004h>     limit=${2:-3}; offset=${3:-0}
+[?2004l[?2004h>     curl -s -X POST http://localhost:4001/ -H 'content-type: application/json' \
+[?2004l[?2004h>       -d '{"query":"{ users(limit: '"$limit"', offset: '"$offset"') { id name } }"}'
+[?2004l[?2004h>     stop_all
+[?2004l[?2004h>     ;;
+[?2004l[?2004h>   load-transactions-pag)
+[?2004l[?2004h>     ensure_install; start_all
+[?2004l[?2004h>     userId=${2:-1}; limit=${3:-2}; offset=${4:-0}
+[?2004l[?2004h>     curl -s -X POST http://localhost:4001/ -H 'content-type: application/json' \
+[?2004l[?2004h>       -d '{"query":"{ transactions(userId: \"'"$userId"'\", limit: '"$limit"', offset: '"$offset"') { items { id userId } total hasMore } }"}'
+[?2004l[?2004h>     stop_all
+[?2004l[?2004h>     ;;
+[?2004l[?2004h>   *)
+[?2004l[?2004h>     echo "Usage: $0 {start|stop|load-user <id>|load-users-pag <limit> <offset>|load-transactions-pag <userId> <limit> <offset>}" >&2
+[?2004l[?2004h>     ;;
+[?2004l[?2004h> esac
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@feefb8d97c91:/app# chmod +x solutions/solve.sh tests/test.sh
+[?2004l[?2004hroot@feefb8d97c91:/app# node -e "console.log('node ok')"
+[?2004lnode ok
+[?2004hroot@feefb8d97c91:/app# bash solutions/solve.sh load-user 1
+[?2004lMock API running on port 3001
+file:///app/src/errorhandler.js:1
+import { GraphQLError } from 'graphql';\n\nexport const not_found = (message) => new GraphQLError(message, { extensions: { code: 'NOT_FOUND' } });\nexport const bad_request = (message) => new GraphQLError(message, { extensions: { code: 'BAD_REQUEST' } });\nexport const internal_server_error = (message) => new GraphQLError(message, { extensions: { code: 'INTERNAL_SERVER_ERROR' } });\n
+                                       ^
+
+SyntaxError: Invalid or unexpected token
+[90m    at compileSourceTextModule (node:internal/modules/esm/utils:346:16)[39m
+[90m    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:146:18)[39m
+[90m    at #translate (node:internal/modules/esm/loader:497:12)[39m
+[90m    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:544:27)[39m
+
+Node.js v20.19.6
+solutions/solve.sh: line 35: curl: command not found
+[?2004hroot@feefb8d97c91:/app# bash tests/test.sh
+[?2004ltests/test.sh: line 6: pip3: command not found
+[?2004hroot@feefb8d97c91:/app# sed -n '1,200p' src/typeDefs.js
+[?2004limport gql from 'graphql-tag';
+export const typeDefs = gql`
+  type User {
+    id: ID!
+    name: String!
+    email: String!
+    transactions(limit: Int, offset: Int): TransactionConnection!
+    summary: Summary!
+  }
+
+  type Transaction {
+    id: ID!
+    userId: ID!
+    amount: Float!
+    type: String!
+    description: String
+    date: String!
+    user: User
+  }
+
+  type TransactionConnection {
+    items: [Transaction!]!
+    total: Int!
+    hasMore: Boolean!
+  }
+
+  type Summary {
+    userId: ID!
+    totalIncome: Float!
+    totalExpense: Float!
+    balance: Float!
+    transactionCount: Int!
+  }
+
+  type Query {
+    user(id: ID!): User
+    users(limit: Int, offset: Int): [User!]!
+    transaction(id: ID!): Transaction
+    transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!
+    summary(userId: ID!): Summary
+  }
+`;[?2004hroot@feefb8d97c91:/app# sed -n '1,200p' src/resolvers.js
+[?2004limport {calculateSummary,fetchUsers, fetchTransactions } from './controller.js';
+import { not_found, internal_server_error, bad_request } from './errorhandler.js';
+export const resolvers = {
+  Query: {
+    user: async (_, { id }, { dataSources }) => {
+      try {
+        const user = await dataSources.userLoader.load(id);
+        if (user) {
+          return user;
+        }
+        else{
+          throw not_found('User not found');
+        }
+      } catch (error) {
+       throw not_found('User not found');
+      }
+    },
+    
+    users: async (_, { limit=10, offset=0}) => {
+      try {
+        return await fetchUsers(limit, offset);
+      } catch (error) {
+          throw not_found(`Users not found`);
+      }
+    },
+    
+    transaction: async (_, { id }, { dataSources }) => {
+      try {
+        const transaction= await dataSources.transactionLoader.load(id);
+        if (!transaction || transaction instanceof Error || transaction === null) {
+          throw not_found(`Transaction with id ${id} not found`);
+        }
+        return transaction;
+      } catch (error) {
+        throw not_found(`Transaction not found`);
+      }
+    },
+    
+    transactions: async (_, { userId, limit=10, offset=0 }) => {
+      try {
+        if (!userId || !userId.trim()) {
+          throw bad_request('userId cannot be empty');
+        }
+     
+        const allTransactions = await fetchTransactions(userId, limit + 1, offset);
+        const hasMore = allTransactions.length > limit;
+        const items = hasMore ? allTransactions.slice(0, limit) : allTransactions;
+        
+        return {
+          items,
+          total: items.length,
+          hasMore
+        };
+      } catch (error) {
+        throw internal_server_error('Failed to fetch transactions');
+      }
+    },
+    
+    summary: async (_, { userId }) => {
+      try {
+        if (!userId || !userId.trim()) {
+          throw bad_request('userId is required');
+        }
+        const transactions = await fetchTransactions(userId);
+        const summary = calculateSummary(transactions);
+        
+        return {
+          userId,
+          totalIncome: summary.totalIncome,
+          totalExpense: summary.totalExpense,
+          balance: summary.totalIncome - summary.totalExpense,
+          transactionCount: summary.transactionCount
+        };
+      } catch (error) {
+        throw internal_server_error(`Failed to calculate summary for user ${userId}`);
+      }
+    }
+  },
+  
+  User: {
+    transactions: async (parent, { limit=10, offset=0}) => {
+      try {
+        if (!parent.id || !parent.id.trim()) {
+          throw bad_request('parent.id cannot be empty');
+        }
+        
+        const allTransactions = await fetchTransactions(parent.id, limit+1, offset);
+        const hasMore = allTransactions && allTransactions.length > limit ? true : false;
+        const items = hasMore ? allTransactions.slice(0, limit) : allTransactions;
+        const counts = items.length;
+        
+        return {
+          items,
+          total: counts,
+          hasMore
+        };
+      } catch (error) {
+         throw internal_server_error(`Error fetching from users transactions for user ${error}`);
+      }
+    },
+    
+    summary: async (parent) => {
+      try {
+        if (!parent.id || !parent.id.trim()) {
+          throw bad_request('parent.id cannot be empty');
+        }
+        const transactions = await fetchTransactions(parent.id);
+        const summary = calculateSummary(transactions);
+        
+        return {
+          userId: parent.id,
+          totalIncome: summary.totalIncome,
+          totalExpense: summary.totalExpense,
+          balance: summary.totalIncome - summary.totalExpense,
+          transactionCount: summary.transactionCount
+        };
+      } catch (error) {
+        throw internal_server_error(`Error calculating from user summary for user ${parent.id}:`);
+        // return {
+        //   userId: parent.id,
+        //   totalIncome: 0,
+        //   totalExpense: 0,
+        //   balance: 0,
+        //   transactionCount: 0
+        // };
+      }
+    }
+  },
+  
+  Transaction: {
+    user: async (parent, _, { dataSources }) => {
+      try {
+        return await dataSources.userLoader.load(parent.userId);
+      } catch (error) {
+        throw not_found(`Error fetching user for transaction ${parent.id}:`)
+      }
+    }
+  }
+}
+
+[?2004hroot@feefb8d97c91:/app# sed -n '1,200p' src/controller.js
+[?2004limport DataLoader from 'dataloader';
+import axios from 'axios';
+import { internal_server_error, not_found } from './errorhandler.js';
+import dotenv from "dotenv";
+dotenv.config();
+
+
+const apiClient = axios.create({
+  baseURL: process.env.API_URL || "http://localhost:3001"
+});
+
+// DataLoader factory functions
+export const createUserLoader = () => {
+  return new DataLoader(async (userIds) => {
+    try {
+      const responses = await Promise.all(
+        userIds.map(id => 
+          apiClient.get(`/api/users/${id}`)
+            .catch(err => ({ error: err, id }))
+        )
+      );
+      
+      return responses.map((res, idx) => {
+        if (res.error) {
+          throw internal_server_error(`Error loading user ${userIds[idx]}:`);
+        }
+        return res.data;
+      });
+    } catch (error) {
+      throw internal_server_error(`'Error creating user`);
+    }
+  });
+};
+
+export const createTransactionLoader = () => {
+  return new DataLoader(async (transactionIds) => {
+    try {
+      const responses = await Promise.all(
+        transactionIds.map(id =>
+          apiClient.get(`/api/transactions/${id}`)
+            .catch(err => ({ error: err, id }))
+        )
+      );
+      
+      return responses.map((res, idx) => {
+        if (res.error) {
+          throw internal_server_error(`Error loading transaction ${transactionIds[idx]}:`);
+        }
+        return res.data;
+      });
+    } catch (error) {
+      throw internal_server_error('Error creating transaction');
+    }
+  });
+};
+
+// Function to fetch users
+export const fetchUsers = async (limit=10, offset=0) => {
+  try {
+    const params = { limit, offset };
+    const response = await apiClient.get('/api/users/', {
+      params
+    });
+    return response.data;
+  } catch (error) {
+    throw not_found('Unable to fetch users')
+    
+  }
+};
+
+export const fetchTransactions = async (userId = null, limit=10, offset=0) => {
+  try {
+    const params = { limit, offset };
+    if (userId) params.userId = userId;
+    
+    const response = await apiClient.get('/api/transactions/', { params });
+    return response.data;
+  } catch (error) {
+    throw not_found('Unable to fetch transactions')
+  }
+};
+
+export const calculateSummary = (transactions) => {
+
+  return transactions.reduce((acc, txn) => {
+    if (txn.type === 'income') {
+      acc.totalIncome += txn.amount;
+    } else if (txn.type === 'expense') {
+      acc.totalExpense += txn.amount;
+    }
+    acc.transactionCount++;
+    return acc;
+  }, { totalIncome: 0, totalExpense: 0, transactionCount: 0 });
+};
+[?2004hroot@feefb8d97c91:/app# cat > src/errorhandler.js << 'EOF'
+[?2004l[?2004h> import { GraphQLError } from 'graphql';
+[?2004l[?2004h> 
+[?2004l[?2004h> export const not_found = (message) => new GraphQLError(message, {
+[?2004l[?2004h>   extensions: { code: 'NOT_FOUND' }
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> export const bad_request = (message) => new GraphQLError(message, {
+[?2004l[?2004h>   extensions: { code: 'BAD_REQUEST' }
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> export const internal_server_error = (message) => new GraphQLError(message, {
+[?2004l[?2004h>   extensions: { code: 'INTERNAL_SERVER_ERROR' }
+[?2004l[?2004h> });
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@feefb8d97c91:/app# cat > src/server.js << 'EOF'
+[?2004l[?2004h> import { ApolloServer } from '@apollo/server';
+[?2004l[?2004h> import { startStandaloneServer } from '@apollo/server/standalone';
+[?2004l[?2004h> import { typeDefs } from './typeDefs.js';
+[?2004l[?2004h> import { resolvers } from './resolvers.js';
+[?2004l[?2004h> import { createUserLoader, createTransactionLoader } from './controller.js';
+[?2004l[?2004h> import { internal_server_error } from './errorhandler.js';
+[?2004l[?2004h> 
+[?2004l[?2004h> const GRAPH_PORT = process.env.GRAPH_PORT ? parseInt(process.env.GRAPH_PORT) : (process.env.PORT ? parseInt(process.env.PORT) : 4001);
+[?2004l[?2004h> 
+[?2004l[?2004h> async function start() {
+[?2004l[?2004h>   try {
+[?2004l[?2004h>     const server = new ApolloServer({ typeDefs, resolvers });
+[?2004l[?2004h>     const { url } = await startStandaloneServer(server, {
+[?2004l[?2004h>       listen: { port: GRAPH_PORT },
+[?2004l[?2004h>       context: async () => ({
+[?2004l[?2004h>         dataSources: {
+[?2004l[?2004h>           userLoader: createUserLoader(),
+[?2004l[?2004h>           transactionLoader: createTransactionLoader(),
+[?2004l[?2004h>         },
+[?2004l[?2004h>       })
+[?2004l[?2004h>     });
+[?2004l[?2004h>     console.log(`Server ready at ${url}`);
+[?2004l[?2004h>   } catch (err) {
+[?2004l[?2004h>     console.error('Server error: ', err);
+[?2004l[?2004h>     throw internal_server_error('Unable to start the server');
+[?2004l[?2004h>   }
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> start();
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@feefb8d97c91:/app# applypatch << 'PATCH'
+[?2004liption: 'Freelance', d[?2004h> *** Begin Patch
+[?2004l[?2004h> *** Update File: src/mock_app.js
+[?2004l[?2004h> @@
+[?2004l[?2004h> -import express from 'express';
+[?2004l[?2004h> -
+[?2004l[?2004h> -import { not_found } from './errorhandler.js';
+[?2004l[?2004h> -
+[?2004l[?2004h> -const app = express();
+[?2004l[?2004h> -// Mock user
+[?2004l[?2004h> -
+[?2004l[?2004h> -const users = [
+[?2004l[?2004h> -  { id: '1', name: 'John Ham', email: 'jonham@gmail.com' },
+[?2004l[?2004h> -  { id: '2', name: 'Kelvin Hart', email: 'kelvinhart@gmail.com' },
+[?2004l[?2004h> -  { id: '3', name: 'Colin Ferrel', email: 'cf@gmail.com' },
+[?2004l[?2004h> -  { id: '4', name: 'Felix Dummel', email: 'felixgray@gmail.com' },
+[?2004l[?2004h> -  { id: '5', name: 'Nick cage', email: 'cagekn@gmail.com' }
+[?2004l[?2004h> -];
+[?2004l[?2004h> -
+[?2004l[?2004h> -// Mock transactions
+[?2004lgth;
++  const off = Number.isFinite(offset) && offset >= 0 ? offset : 0;
++  const slice =[?2004h> -const transactions = [
+[?2004l[?2004h> -  { id: '1', userId: '1', amount: 6000, type: 'income', description: 'Salary from work', date: '2025-01-15' },
+[?2004l[?2004h> -  { id: '2', userId: '5', amount: 340, type: 'expense', description: 'Groceries', date: '2025-01-16' },
+[?2004l[?2004h> -  { id: '3', userId: '1', amount: 400, type: 'expense', description: 'Utilities', date: '2024-01-17' },
+[?2004l[?2004h> -  { id: '4', userId: '2', amount: 2000, type: 'income', description: 'Freelance', date: '2024-01-10' },
+[?2004l[?2004h> -  { id: '5', userId: '4', amount: 100, type: 'expense', description: 'Dinner', date: '2023-12-15' },
+[?2004l[?2004h> -  { id: '6', userId: '3', amount: 1500, type: 'income', description: 'Salary', date: '2024-10-15' },
+[?2004l[?2004h> -  { id: '7', userId: '5', amount: 200, type: 'expense', description: 'Groceries', date: '2025-01-16' },
+[?2004l[?2004h> -  { id: '8', userId: '1', amount: 400, type: 'expense', description: 'Utilities', date: '2022-01-17' },
+[?2004l[?2004h> -  { id: '9', userId: '2', amount: 500, type: 'income', description: 'Freelance', date: '2024-01-10' },
+[?2004l[?2004h> -  { id: '10', userId: '4', amount: 10, type: 'expense', description: 'Dinner', date: '2023-12-15' },
+[?2004l[?2004h> -  { id: '11', userId: '3', amount: 300, type: 'income', description: 'Salary', date: '2024-02-15' },
+[?2004l[?2004h> -  { id: '12', userId: '2', amount: 2000, type: 'income', description: 'Freelance', date: '2024-04-10' },
+[?2004l[?2004h> -  { id: '13', userId: '4', amount: 211, type: 'expense', description: 'Dinner', date: '2023-12-15' },
+[?2004l[?2004h> -  { id: '14', userId: '3', amount: 1500, type: 'income', description: 'Salary', date: '2023-10-15' },
+[?2004l[?2004h> -  { id: '15', userId: '5', amount: 120, type: 'expense', description: 'Groceries', date: '2025-11-16' },
+[?2004l[?2004h> -  { id: '16', userId: '1', amount: 199, type: 'expense', description: 'Utilities', date: '2024-01-17' },
+[?2004l[?2004h> -  { id: '17', userId: '2', amount: 500, type: 'income', description: 'Freelance', date: '2024-09-10' }
+[?2004l[?2004h> -];
+[?2004l[?2004h> -
+[?2004l[?2004h> -// Middleware
+[?2004l[?2004h> -app.use(express.json());
+[?2004l[?2004h> -
+[?2004l[?2004h> -// Users endpoints
+[?2004l[?2004h> -app.get('/api/users', (req, res) => {
+[?2004l[?2004h> -  const { limit = 10, offset = 0 } = req.query;
+[?2004l[?2004h> -  const result = users.slice(Number(offset), Number(offset) + Number(limit));
+[?2004l[?2004h> -  res.json(result);
+[?2004l[?2004h> -});
+[?2004l[?2004h> -
+[?2004l[?2004h> -app.get('/api/users/:id', (req, res) => {
+[?2004l[?2004h> -  const user = users.find(u => u.id === req.params.id);
+[?2004l[?2004h> -  res.json(user);
+[?2004l[?2004h> -});
+[?2004l[?2004h> -
+[?2004l[?2004h> -// Transactions endpoints
+[?2004l[?2004h> -app.get('/api/transactions', (req, res) => {
+[?2004l[?2004h> -  const { userId, limit = 10, offset = 0 } = req.query;
+[?2004l[?2004h> -  let result = userId
+[?2004l[?2004h> -    ? transactions.filter(t => t.userId === userId)
+[?2004l[?2004h> -    : transactions;
+[?2004l[?2004h> -
+[?2004l[?2004h> -  result = result.slice(Number(offset), Number(offset) + Number(limit));
+[?2004l[?2004h> -  res.json(result);
+[?2004l[?2004h> -});
+[?2004l[?2004h> -
+[?2004l[?2004h> -app.get('/api/transactions/:id', (req, res) => {
+[?2004l[?2004h> -  const transaction = transactions.find(t => t.id === req.params.id);
+[?2004l[?2004h> -  res.json(transaction);
+[?2004l[?2004h> -});
+[?2004l[?2004h> -
+[?2004l[?2004h> -app.listen(3001, () => {
+[?2004l[?2004h> -  console.log('Mock REST API running on http://localhost:3001');
+[?2004l[?2004h> -});
+[?2004l[?2004h> +import express from 'express';
+[?2004l[?2004h> +
+[?2004l[?2004h> +const app = express();
+[?2004l[?2004h> +app.use(express.json());
+[?2004l[?2004h> +
+[?2004l[?2004h> +const API_PORT = process.env.API_PORT ? parseInt(process.env.API_PORT) : 3001;
+[?2004l[?2004h> +
+[?2004l[?2004h> +// Mock user
+[?2004l[?2004h> +const users = [
+[?2004l[?2004h> +  { id: '1', name: 'Alice', email: 'alice@example.com' },
+[?2004l[?2004h> +  { id: '2', name: 'Bob', email: 'bob@example.com' },
+[?2004l[?2004h> +  { id: '3', name: 'Charlie', email: 'charlie@example.com' },
+[?2004l[?2004h> +  { id: '4', name: 'Dana', email: 'dana@example.com' }
+[?2004l[?2004h> +];
+[?2004l[?2004h> +
+[?2004l[?2004h> +// Mock transactions
+[?2004l[?2004h> +const transactions = [
+[?2004l[?2004h> +  { id: 't1', userId: '1', amount: 100.0, type: 'income', description: 'Salary', date: '2024-01-01' },
+[?2004l[?2004h> +  { id: 't2', userId: '1', amount: -25.5, type: 'expense', description: 'Groceries', date: '2024-01-03' },
+[?2004l[?2004h> +  { id: 't3', userId: '2', amount: 200.0, type: 'income', description: 'Freelance', date: '2024-02-10' },
+[?2004l[?2004h> +  { id: 't4', userId: '2', amount: -15.0, type: 'expense', description: 'Snacks', date: '2024-02-12' },
+[?2004l[?2004h> +  { id: 't5', userId: '1', amount: -60.0, type: 'expense', description: 'Utilities', date: '2024-02-20' },
+[?2004l[?2004h> +  { id: 't6', userId: '3', amount: 300.0, type: 'income', description: 'Bonus', date: '2024-03-01' }
+[?2004l[?2004h> +];
+[?2004l[?2004h> +
+[?2004l[?2004h> +function paginate(arr, limit, offset) {
+[?2004l[?2004h> +  const lim = Number.isFinite(limit) && limit > 0 ? limit : arr.length;
+[?2004l[?2004h> +  const off = Number.isFinite(offset) && offset >= 0 ? offset : 0;
+[?2004l[?2004h> +  const slice = arr.slice(off, off + lim);
+[?2004l[?2004h> +  return { items: slice, total: arr.length, limit: lim, offset: off };
+[?2004l[?2004h> +}
+[?2004l[?2004h> +
+[?2004l[?2004h> +app.get('/health', (_req, res) => res.status(200).json({ status: 'ok' }));
+[?2004l[?2004h> +
+[?2004l[?2004h> +// Users endpoints
+[?2004l[?2004h> +app.get('/api/users', (req, res) => {
+[?2004l[?2004h> +  const { limit, offset } = req.query;
+[?2004l[?2004h> +  const lim = limit !== undefined ? parseInt(limit) : undefined;
+[?2004l[?2004h> +  const off = offset !== undefined ? parseInt(offset) : undefined;
+[?2004l[?2004h> +  const pg = paginate(users, lim, off);
+[?2004l[?2004h> +  res.json({ items: pg.items, total: pg.total });
+[?2004l[?2004h> +});
+[?2004l[?2004h> +
+[?2004l[?2004h> +app.get('/api/users/:id', (req, res) => {
+[?2004l[?2004h> +  const user = users.find(u => u.id === req.params.id);
+[?2004l[?2004h> +  if (!user) return res.status(404).json({ error: 'User not found' });
+[?2004l[?2004h> +  res.json(user);
+[?2004l[?2004h> +});
+[?2004l[?2004h> +
+[?2004l[?2004h> +// Transactions endpoints
+[?2004l[?2004h> +app.get('/api/transactions', (req, res) => {
+[?2004l[?2004h> +  const { userId, limit, offset } = req.query;
+[?2004l[?2004h> +  let list = transactions;
+[?2004l[?2004h> +  if (userId) { list = list.filter(t => t.userId === String(userId)); }
+[?2004l[?2004h> +  const lim = limit !== undefined ? parseInt(limit) : undefined;
+[?2004l[?2004h> +  const off = offset !== undefined ? parseInt(offset) : undefined;
+[?2004l[?2004h> +  const pg = paginate(list, lim, off);
+[?2004l[?2004h> +  res.json({ items: pg.items, total: pg.total });
+[?2004l[?2004h> +});
+[?2004l[?2004h> +
+[?2004l[?2004h> +app.get('/api/transactions/:id', (req, res) => {
+[?2004l[?2004h> +  const tx = transactions.find(t => t.id === req.params.id);
+[?2004l[?2004h> +  if (!tx) return res.status(404).json({ error: 'Transaction not found' });
+[?2004l[?2004h> +  res.json(tx);
+[?2004l[?2004h> +});
+[?2004l[?2004h> +
+[?2004l[?2004h> +app.listen(API_PORT, () => {
+[?2004l[?2004h> +  console.log(`Mock API running on port ${API_PORT}`);
+[?2004l[?2004h> +});
+[?2004l[?2004h> *** End Patch
+[?2004l[?2004h> PATCH
+[?2004lbash: applypatch: command not found
+[?2004hroot@feefb8d97c91:/app# apt-get update && apt-get install -y curl python3-pip >/dev/null
+[?2004l0% [Working]            Hit:1 http://deb.debian.org/debian bookworm InRelease
+0% [Waiting for headers]                        Hit:2 http://deb.debian.org/debian bookworm-updates InRelease
+                        0% [Working]0% [Waiting for headers]                        Hit:3 http://deb.debian.org/debian-security bookworm-security InRelease
+                        0% [Working]0% [Working]20% [Working]             Reading package lists... 0%Reading package lists... 0%Reading package lists... 0%Reading package lists... 96%Reading package lists... 96%Reading package lists... 96%Reading package lists... 96%Reading package lists... 99%Reading package lists... 99%Reading package lists... Done
+debconf: delaying package configuration, since apt-utils is not installed
+[?2004hroot@feefb8d97c91:/app# bash tests/test.sh
+[?2004l[1;31merror[0m: [1mexternally-managed-environment[0m
+
+[31m×[0m This environment is externally managed
+[31m╰─>[0m To install Python packages system-wide, try apt install
+[31m   [0m python3-xyz, where xyz is the package you are trying to
+[31m   [0m install.
+[31m   [0m 
+[31m   [0m If you wish to install a non-Debian-packaged Python package,
+[31m   [0m create a virtual environment using python3 -m venv path/to/venv.
+[31m   [0m Then use path/to/venv/bin/python and path/to/venv/bin/pip. Make
+[31m   [0m sure you have python3-full installed.
+[31m   [0m 
+[31m   [0m If you wish to install a non-Debian packaged Python application,
+[31m   [0m it may be easiest to use pipx install xyz, which will manage a
+[31m   [0m virtual environment for you. Make sure you have pipx installed.
+[31m   [0m 
+[31m   [0m See /usr/share/doc/python3.11/README.venv for more information.
+
+[1;35mnote[0m: If you believe this is a mistake, please contact your Python installation or OS distribution provider. You can override this, at the risk of breaking your Python installation or OS, by passing --break-system-packages.
+[1;36mhint[0m: See PEP 668 for the detailed specification.
+[?2004hroot@feefb8d97c91:/app# sed -n '1,200p' src/controller.js
+[?2004limport DataLoader from 'dataloader';
+import axios from 'axios';
+import { internal_server_error, not_found } from './errorhandler.js';
+import dotenv from "dotenv";
+dotenv.config();
+
+
+const apiClient = axios.create({
+  baseURL: process.env.API_URL || "http://localhost:3001"
+});
+
+// DataLoader factory functions
+export const createUserLoader = () => {
+  return new DataLoader(async (userIds) => {
+    try {
+      const responses = await Promise.all(
+        userIds.map(id => 
+          apiClient.get(`/api/users/${id}`)
+            .catch(err => ({ error: err, id }))
+        )
+      );
+      
+      return responses.map((res, idx) => {
+        if (res.error) {
+          throw internal_server_error(`Error loading user ${userIds[idx]}:`);
+        }
+        return res.data;
+      });
+    } catch (error) {
+      throw internal_server_error(`'Error creating user`);
+    }
+  });
+};
+
+export const createTransactionLoader = () => {
+  return new DataLoader(async (transactionIds) => {
+    try {
+      const responses = await Promise.all(
+        transactionIds.map(id =>
+          apiClient.get(`/api/transactions/${id}`)
+            .catch(err => ({ error: err, id }))
+        )
+      );
+      
+      return responses.map((res, idx) => {
+        if (res.error) {
+          throw internal_server_error(`Error loading transaction ${transactionIds[idx]}:`);
+        }
+        return res.data;
+      });
+    } catch (error) {
+      throw internal_server_error('Error creating transaction');
+    }
+  });
+};
+
+// Function to fetch users
+export const fetchUsers = async (limit=10, offset=0) => {
+  try {
+    const params = { limit, offset };
+    const response = await apiClient.get('/api/users/', {
+      params
+    });
+    return response.data;
+  } catch (error) {
+    throw not_found('Unable to fetch users')
+    
+  }
+};
+
+export const fetchTransactions = async (userId = null, limit=10, offset=0) => {
+  try {
+    const params = { limit, offset };
+    if (userId) params.userId = userId;
+    
+    const response = await apiClient.get('/api/transactions/', { params });
+    return response.data;
+  } catch (error) {
+    throw not_found('Unable to fetch transactions')
+  }
+};
+
+export const calculateSummary = (transactions) => {
+
+  return transactions.reduce((acc, txn) => {
+    if (txn.type === 'income') {
+      acc.totalIncome += txn.amount;
+    } else if (txn.type === 'expense') {
+      acc.totalExpense += txn.amount;
+    }
+    acc.transactionCount++;
+    return acc;
+  }, { totalIncome: 0, totalExpense: 0, transactionCount: 0 });
+};
+[?2004hroot@feefb8d97c91:/app# sed -n '200,400p' src/resolvers.js
+[?2004l[?2004hroot@feefb8d97c91:/app# cat > src/mock_app.js << 'EOF'
+[?2004l[?2004h> import express from 'express';
+[?2004l[?2004h> 
+[?2004l[?2004h> const app = express();
+[?2004l[?2004h> app.use(express.json());
+[?2004l[?2004h> 
+[?2004l[?2004h> const API_PORT = process.env.API_PORT ? parseInt(process.env.API_PORT) : 3001;
+[?2004l[?2004h> 
+[?2004l[?2004h> // Mock users
+[?2004l[?2004h> const users = [
+[?2004l[?2004h>   { id: '1', name: 'Alice', email: 'alice@example.com' },
+[?2004l[?2004h>   { id: '2', name: 'Bob', email: 'bob@example.com' },
+[?2004l[?2004h>   { id: '3', name: 'Charlie', email: 'charlie@example.com' },
+[?2004l[?2004h>   { id: '4', name: 'Dana', email: 'dana@example.com' }
+[?2004l[?2004h> ];
+[?2004l[?2004h> 
+[?2004l[?2004h> // Mock transactions
+[?2004l[?2004h> const transactions = [
+[?2004l[?2004h>   { id: 't1', userId: '1', amount: 100.0, type: 'income', description: 'Salary', date: '2024-01-01' },
+[?2004l[?2004h>   { id: 't2', userId: '1', amount: -25.5, type: 'expense', description: 'Groceries', date: '2024-01-03' },
+[?2004l[?2004h>   { id: 't3', userId: '2', amount: 200.0, type: 'income', description: 'Freelance', date: '2024-02-10' },
+[?2004l[?2004h>   { id: 't4', userId: '2', amount: -15.0, type: 'expense', description: 'Snacks', date: '2024-02-12' },
+[?2004l[?2004h>   { id: 't5', userId: '1', amount: -60.0, type: 'expense', description: 'Utilities', date: '2024-02-20' },
+[?2004l[?2004h>   { id: 't6', userId: '3', amount: 300.0, type: 'income', description: 'Bonus', date: '2024-03-01' }
+[?2004l[?2004h> ];
+[?2004l[?2004h> 
+[?2004l[?2004h> function paginate(arr, limit, offset) {
+[?2004l[?2004h>   const lim = Number.isFinite(limit) && limit > 0 ? limit : arr.length;
+[?2004l[?2004h>   const off = Number.isFinite(offset) && offset >= 0 ? offset : 0;
+[?2004l[?2004h>   const slice = arr.slice(off, off + lim);
+[?2004l[?2004h>   return { items: slice, total: arr.length, limit: lim, offset: off };
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> app.get('/health', (_req, res) => res.status(200).json({ status: 'ok' }));
+[?2004l[?2004h> 
+[?2004l[?2004h> // Users endpoints
+[?2004l[?2004h> app.get('/api/users', (req, res) => {
+[?2004l[?2004h>   const { limit, offset } = req.query;
+[?2004l[?2004h>   const lim = limit !== undefined ? parseInt(limit) : undefined;
+[?2004l[?2004h>   const off = offset !== undefined ? parseInt(offset) : undefined;
+[?2004l[?2004h>   const pg = paginate(users, lim, off);
+[?2004l[?2004h>   res.json({ items: pg.items, total: pg.total });
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> app.get('/api/users/:id', (req, res) => {
+[?2004l[?2004h>   const user = users.find(u => u.id === req.params.id);
+[?2004l[?2004h>   if (!user) return res.status(404).json({ error: 'User not found' });
+[?2004l[?2004h>   res.json(user);
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> // Transactions endpoints
+[?2004l[?2004h> app.get('/api/transactions', (req, res) => {
+[?2004l[?2004h>   const { userId, limit, offset } = req.query;
+[?2004l[?2004h>   let list = transactions;
+[?2004l[?2004h>   if (userId) { list = list.filter(t => t.userId === String(userId)); }
+[?2004l[?2004h>   const lim = limit !== undefined ? parseInt(limit) : undefined;
+[?2004l[?2004h>   const off = offset !== undefined ? parseInt(offset) : undefined;
+[?2004l[?2004h>   const pg = paginate(list, lim, off);
+[?2004l[?2004h>   res.json({ items: pg.items, total: pg.total });
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> app.get('/api/transactions/:id', (req, res) => {
+[?2004l[?2004h>   const tx = transactions.find(t => t.id === req.params.id);
+[?2004l[?2004h>   if (!tx) return res.status(404).json({ error: 'Transaction not found' });
+[?2004l[?2004h>   res.json(tx);
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> app.listen(API_PORT, () => {
+[?2004l[?2004h>   console.log(`Mock API running on port ${API_PORT}`);
+[?2004l[?2004h> });
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@feefb8d97c91:/app# sed -n '1,200p' solutions/solve.sh
+[?2004l#!/usr/bin/env bash
+set -euo pipefail
+cd /app
+
+cmd=${1:-}
+
+ensure_install() {
+  if [ ! -d node_modules ]; then
+    npm ci
+  fi
+}
+
+start_all() {
+  ensure_install
+  NODE_ENV=dev API_PORT=3001 GRAPH_PORT=4001 \
+  bash -lc 'node src/mock_app.js & echo $! > /tmp/mock.pid; sleep 0.5; node src/server.js & echo $! > /tmp/graph.pid; sleep 1'
+}
+
+stop_all() {
+  kill $(cat /tmp/graph.pid 2>/dev/null) 2>/dev/null || true
+  kill $(cat /tmp/mock.pid 2>/dev/null) 2>/dev/null || true
+}
+
+case "$cmd" in
+  start)
+    start_all
+    ;;
+  stop)
+    stop_all
+    ;;
+  load-user)
+    ensure_install
+    start_all
+    id=${2:-1}
+    curl -s -X POST http://localhost:4001/ -H 'content-type: application/json' \
+      -d '{"query":"{ user(id: \"'"$id"'\") { id name email } }"}'
+    stop_all
+    ;;
+  load-users-pag)
+    ensure_install; start_all
+    limit=${2:-3}; offset=${3:-0}
+    curl -s -X POST http://localhost:4001/ -H 'content-type: application/json' \
+      -d '{"query":"{ users(limit: '"$limit"', offset: '"$offset"') { id name } }"}'
+    stop_all
+    ;;
+  load-transactions-pag)
+    ensure_install; start_all
+    userId=${2:-1}; limit=${3:-2}; offset=${4:-0}
+    curl -s -X POST http://localhost:4001/ -H 'content-type: application/json' \
+      -d '{"query":"{ transactions(userId: \"'"$userId"'\", limit: '"$limit"', offset: '"$offset"') { items { id userId } total hasMore } }"}'
+    stop_all
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|load-user <id>|load-users-pag <limit> <offset>|load-transactions-pag <userId> <limit> <offset>}" >&2
+    ;;
+esac
+[?2004hroot@feefb8d97c91:/app# cat > solutions/solve.sh << 'EOF'
+[?2004l[?2004h> #!/usr/bin/env bash
+[?2004l[?2004h> set -euo pipefail
+[?2004l[?2004h> cd /app
+[?2004l[?2004h> 
+[?2004l[?2004h> cmd=${1:-}
+[?2004l[?2004h> 
+[?2004l[?2004h> ensure_install() {
+[?2004l[?2004h>   if [ ! -d node_modules ]; then
+[?2004l[?2004h>     npm ci
+[?2004l[?2004h>   fi
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> start_all() {
+[?2004l[?2004h>   ensure_install
+[?2004l[?2004h>   NODE_ENV=dev API_PORT=3001 GRAPH_PORT=4001 \
+[?2004l[?2004h>   bash -lc 'node src/mock_app.js & echo $! > /tmp/mock.pid; sleep 0.5; node src/server.js & echo $! > /tmp/graph.pid; sleep 1'
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> stop_all() {
+[?2004l[?2004h>   kill $(cat /tmp/graph.pid 2>/dev/null) 2>/dev/null || true
+[?2004l[?2004h>   kill $(cat /tmp/mock.pid 2>/dev/null) 2>/dev/null || true
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> case "$cmd" in
+[?2004l[?2004h>   start)
+[?2004l[?2004h>     start_all
+[?2004l[?2004h>     ;;
+[?2004l[?2004h>   stop)
+[?2004l[?2004h>     stop_all
+[?2004l[?2004h>     ;;
+[?2004l[?2004h>   load-user)
+[?2004l[?2004h>     ensure_install
+[?2004l[?2004h>     start_all
+[?2004l[?2004h>     id=${2:-1}
+[?2004l[?2004h>     curl -s -X POST http://localhost:4001/ -H 'content-type: application/json' \
+[?2004l[?2004h>       -d '{"query":"{ user(id: \"'"$id"'\") { id name email } }"}'
+[?2004l[?2004h>     stop_all
+[?2004l[?2004h>     ;;
+[?2004l[?2004h>   load-users-pag)
+[?2004l[?2004h>     ensure_install; start_all
+[?2004l[?2004h>     limit=${2:-3}; offset=${3:-0}
+[?2004l[?2004h>     curl -s -X POST http://localhost:4001/ -H 'content-type: application/json' \
+[?2004l[?2004h>       -d '{"query":"{ users(limit: '"$limit"', offset: '"$offset"') { id name } }"}'
+[?2004l[?2004h>     stop_all
+[?2004l[?2004h>     ;;
+[?2004l[?2004h>   load-transactions-pag)
+[?2004l[?2004h>     ensure_install; start_all
+[?2004l[?2004h>     userId=${2:-1}; limit=${3:-2}; offset=${4:-0}
+[?2004l[?2004h>     curl -s -X POST http://localhost:4001/ -H 'content-type: application/json' \
+[?2004l[?2004h>       -d '{"query":"{ transactions(userId: \"'"$userId"'\", limit: '"$limit"', offset: '"$offset"') { items { id userId } total hasMore } }"}'
+[?2004l[?2004h>     stop_all
+[?2004l[?2004h>     ;;
+[?2004l[?2004h>   *)
+[?2004l[?2004h>     echo "Usage: $0 {start|stop|load-user <id>|load-users-pag <limit> <offset>|load-transactions-pag <userId> <limit> <offset>}" >&2
+[?2004l[?2004h>     ;;
+[?2004l[?2004h>  esac
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@feefb8d97c91:/app# cat > tests/test.sh << 'EOF'
+[?2004l[?2004h> #!/usr/bin/env bash
+[?2004l[?2004h> set -euo pipefail
+[?2004l[?2004h> cd /app
+[?2004l[?2004h> 
+[?2004l[?2004h> if ! command -v pytest >/dev/null 2>&1; then
+[?2004l[?2004h>   apt-get update >/dev/null && apt-get install -y python3-pytest >/dev/null
+[?2004l[?2004h> fi
+[?2004l[?2004h> 
+[?2004l[?2004h> pytest -q tests/test_outputs.py
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@feefb8d97c91:/app# chmod +x solutions/solve.sh tests/test.sh
+[?2004l[?2004hroot@feefb8d97c91:/app# bash solutions/solve.sh load-user 1
+[?2004lnode:events:502
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: listen EADDRINUSE: address already in use :::3001
+[90m    at Server.setupListenHandle [as _listen2] (node:net:1908:16)[39m
+[90m    at listenInCluster (node:net:1965:12)[39m
+[90m    at Server.listen (node:net:2067:7)[39m
+    at Function.listen [90m(/app/[39mnode_modules/[4mexpress[24m/lib/application.js:635:24[90m)[39m
+    at [90mfile:///app/[39msrc/mock_app.js:67:5
+[90m    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)[39m
+[90m    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)[39m
+[90m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)[39m
+Emitted 'error' event on Server instance at:
+[90m    at emitErrorNT (node:net:1944:8)[39m
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)[39m {
+  code: [32m'EADDRINUSE'[39m,
+  errno: [33m-98[39m,
+  syscall: [32m'listen'[39m,
+  address: [32m'::'[39m,
+  port: [33m3001[39m
+}
+
+Node.js v20.19.6
+[dotenv@17.2.3] injecting env (0) from .env [2m-- tip: 🔑 add access controls to secrets: https://dotenvx.com/ops[0m
+Server ready at http://localhost:4001/
+{"data":{"user":{"id":"1","name":"Alice","email":"alice@example.com"}}}
+[?2004hroot@feefb8d97c91:/app# bash tests/test.sh
+[?2004ldebconf: delaying package configuration, since apt-utils is not installed
+[32m.[0m[31mF[0m[31mF[0m[31mF[0m[31m                                                                                                                                                     [100%][0m
+=========================================================================== FAILURES ===========================================================================
+[31m[1m________________________________________________________ test_return_all_users_without_limit_and_offset ________________________________________________________[0m
+
+    [94mdef[39;49;00m [92mtest_return_all_users_without_limit_and_offset[39;49;00m():[90m[39;49;00m
+        mock, graph = start_services()[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            q = [33m'[39;49;00m[33m{[39;49;00m[33m users [39;49;00m[33m{[39;49;00m[33m id name } }[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+            data = gql(q)[90m[39;49;00m
+>           [94massert[39;49;00m [33m'[39;49;00m[33merrors[39;49;00m[33m'[39;49;00m [95mnot[39;49;00m [95min[39;49;00m data[90m[39;49;00m
+[1m[31mE           assert 'errors' not in {'data': None, 'errors': [{'extensions': {'code': 'INTERNAL_SERVER_ERROR', 'stacktrace': ['GraphQLError: Expected Iter...n': 3, 'line': 1}], 'message': 'Expected Iterable, but did not find one for field "Query.users".', 'path': ['users']}]}[0m
+
+[1m[31mtests/test_outputs.py[0m:56: AssertionError
+--------------------------------------------------------------------- Captured stdout call ---------------------------------------------------------------------
+[dotenv@17.2.3] injecting env (0) from .env -- tip: ⚙️  override existing env vars with { override: true }
+Server ready at http://localhost:4001/
+--------------------------------------------------------------------- Captured stderr call ---------------------------------------------------------------------
+node:events:502
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: listen EADDRINUSE: address already in use :::3001
+    at Server.setupListenHandle [as _listen2] (node:net:1908:16)
+    at listenInCluster (node:net:1965:12)
+    at Server.listen (node:net:2067:7)
+    at Function.listen (/app/node_modules/express/lib/application.js:635:24)
+    at file:///app/src/mock_app.js:67:5
+    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)
+    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1944:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:82:21) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '::',
+  port: 3001
+}
+
+Node.js v20.19.6
+[31m[1m___________________________________________________________ test_fetch_transactions_with_pagination ____________________________________________________________[0m
+
+    [94mdef[39;49;00m [92mtest_fetch_transactions_with_pagination[39;49;00m():[90m[39;49;00m
+        mock, graph = start_services()[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            q = [33m'[39;49;00m[33m{[39;49;00m[33m transactions(userId:[39;49;00m[33m"[39;49;00m[33m1[39;49;00m[33m"[39;49;00m[33m, limit:2, offset:0) [39;49;00m[33m{[39;49;00m[33m items [39;49;00m[33m{[39;49;00m[33m id userId } total hasMore } }[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+            data = gql(q)[90m[39;49;00m
+>           [94massert[39;49;00m [33m'[39;49;00m[33merrors[39;49;00m[33m'[39;49;00m [95mnot[39;49;00m [95min[39;49;00m data[90m[39;49;00m
+[1m[31mE           assert 'errors' not in {'data': None, 'errors': [{'extensions': {'code': 'INTERNAL_SERVER_ERROR', 'stacktrace': ['GraphQLError: Expected Iter...Expected Iterable, but did not find one for field "TransactionConnection.items".', 'path': ['transactions', 'items']}]}[0m
+
+[1m[31mtests/test_outputs.py[0m:67: AssertionError
+--------------------------------------------------------------------- Captured stdout call ---------------------------------------------------------------------
+[dotenv@17.2.3] injecting env (0) from .env -- tip: 🔐 prevent building .env in docker: https://dotenvx.com/prebuild
+Server ready at http://localhost:4001/
+--------------------------------------------------------------------- Captured stderr call ---------------------------------------------------------------------
+node:events:502
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: listen EADDRINUSE: address already in use :::3001
+    at Server.setupListenHandle [as _listen2] (node:net:1908:16)
+    at listenInCluster (node:net:1965:12)
+    at Server.listen (node:net:2067:7)
+    at Function.listen (/app/node_modules/express/lib/application.js:635:24)
+    at file:///app/src/mock_app.js:67:5
+    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)
+    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1944:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:82:21) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '::',
+  port: 3001
+}
+
+Node.js v20.19.6
+[31m[1m__________________________________________________________ test_nested_user_transactions_and_summary ___________________________________________________________[0m
+
+    [94mdef[39;49;00m [92mtest_nested_user_transactions_and_summary[39;49;00m():[90m[39;49;00m
+        mock, graph = start_services()[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            q = [33m'[39;49;00m[33m{[39;49;00m[33m user(id:[39;49;00m[33m"[39;49;00m[33m1[39;49;00m[33m"[39;49;00m[33m) [39;49;00m[33m{[39;49;00m[33m id transactions(limit: 2, offset: 0) [39;49;00m[33m{[39;49;00m[33m items [39;49;00m[33m{[39;49;00m[33m id userId } total hasMore } summary [39;49;00m[33m{[39;49;00m[33m userId balance transactionCount } } }[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+            data = gql(q)[90m[39;49;00m
+>           [94massert[39;49;00m [33m'[39;49;00m[33merrors[39;49;00m[33m'[39;49;00m [95mnot[39;49;00m [95min[39;49;00m data[90m[39;49;00m
+[1m[31mE           assert 'errors' not in {'data': {'user': None}, 'errors': [{'extensions': {'code': 'INTERNAL_SERVER_ERROR', 'stacktrace': ['GraphQLError: Exp... Iterable, but did not find one for field "TransactionConnection.items".', 'path': ['user', 'transactions', 'items']}]}[0m
+
+[1m[31mtests/test_outputs.py[0m:80: AssertionError
+--------------------------------------------------------------------- Captured stdout call ---------------------------------------------------------------------
+[dotenv@17.2.3] injecting env (0) from .env -- tip: ⚙️  enable debug logging with { debug: true }
+Server ready at http://localhost:4001/
+--------------------------------------------------------------------- Captured stderr call ---------------------------------------------------------------------
+node:events:502
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: listen EADDRINUSE: address already in use :::3001
+    at Server.setupListenHandle [as _listen2] (node:net:1908:16)
+    at listenInCluster (node:net:1965:12)
+    at Server.listen (node:net:2067:7)
+    at Function.listen (/app/node_modules/express/lib/application.js:635:24)
+    at file:///app/src/mock_app.js:67:5
+    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)
+    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1944:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:82:21) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '::',
+  port: 3001
+}
+
+Node.js v20.19.6
+[36m[1m=================================================================== short test summary info ====================================================================[0m
+[31mFAILED[0m tests/test_outputs.py::[1mtest_return_all_users_without_limit_and_offset[0m - assert 'errors' not in {'data': None, 'errors': [{'extensions': {'code': 'INTERNAL_SERVER_ERROR', 'stacktrace': ['GraphQLError: Expected Iter...n': 3, 'lin...
+[31mFAILED[0m tests/test_outputs.py::[1mtest_fetch_transactions_with_pagination[0m - assert 'errors' not in {'data': None, 'errors': [{'extensions': {'code': 'INTERNAL_SERVER_ERROR', 'stacktrace': ['GraphQLError: Expected Iter...Expected It...
+[31mFAILED[0m tests/test_outputs.py::[1mtest_nested_user_transactions_and_summary[0m - assert 'errors' not in {'data': {'user': None}, 'errors': [{'extensions': {'code': 'INTERNAL_SERVER_ERROR', 'stacktrace': ['GraphQLError: Exp... Iterable, ...
+[31m[31m[1m3 failed[0m, [32m1 passed[0m[31m in 6.33s[0m[0m
+[?2004hroot@feefb8d97c91:/app# applypatch << 'PATCH'
+[?2004l[?2004h> *** Begin Patch
+[?2004l[?2004h> *** Update File: src/controller.js
+[?2004l[?2004h> @@
+[?2004l[?2004h> -export const createUserLoader = () => {
+[?2004l[?2004h> -  return new DataLoader(async (userIds) => {
+[?2004l[?2004h> -    try {
+[?2004l[?2004h> -      const responses = await Promise.all(
+[?2004l[?2004h> -        userIds.map(id =>
+[?2004l[?2004h> -          apiClient.get(`/api/users/${id}`)
+[?2004l[?2004h> -            .catch(err => ({ error: err, id }))
+[?2004l[?2004h> -        )
+[?2004l[?2004h> -      );
+[?2004l[?2004h> -
+[?2004l[?2004h> -      return responses.map((res, idx) => {
+[?2004l[?2004h> -        if (res.error) {
+[?2004l[?2004h> -          throw internal_server_error(`Error loading user ${userIds[idx]}:`);
+[?2004l[?2004h> -        }
+[?2004l[?2004h> -        return res.data;
+[?2004l[?2004h> -      });
+[?2004l[?2004h> -    } catch (error) {
+[?2004l[?2004h> -      throw internal_server_error(`'Error creating user`);
+[?2004l[?2004h> -    }
+[?2004l[?2004h> -  });
+[?2004l[?2004h> -};
+[?2004l[?2004h> +export const createUserLoader = () => {
+[?2004l[?2004h> +  return new DataLoader(async (userIds) => {
+[?2004l[?2004h> +    const results = await Promise.all(
+[?2004l[?2004h> +      userIds.map(async (id) => {
+[?2004l[?2004h> +        try {
+[?2004l[?2004h> +          const resp = await apiClient.get(`/api/users/${id}`);
+[?2004l[?2004h> +          return resp.data;
+[?2004l[?2004h> +        } catch (err) {
+[?2004l[?2004h> +          if (err?.response?.status === 404) {
+[?2004l[?2004h> +            return new Error(`User with id ${id} not found`);
+[?2004l[?2004h> +          }
+[?2004l[?2004h> +          return new Error(`Failed to fetch user ${id}`);
+[?2004l[?2004h> +        }
+[?2004l[?2004h> +      })
+[?2004l[?2004h> +    );
+[?2004l[?2004h> +    return results;
+[?2004l[?2004h> +  }, { cache: true });
+[?2004l[?2004h> +};
+[?2004l[?2004h> @@
+[?2004l[?2004h> -export const createTransactionLoader = () => {
+[?2004l[?2004h> -  return new DataLoader(async (transactionIds) => {
+[?2004l[?2004h> -    try {
+[?2004l[?2004h> -      const responses = await Promise.all(
+[?2004l[?2004h> -        transactionIds.map(id =>
+[?2004l[?2004h> -          apiClient.get(`/api/transactions/${id}`)
+[?2004l[?2004h> -            .catch(err => ({ error: err, id }))
+[?2004l[?2004h> -        )
+[?2004l[?2004h> -      );
+[?2004l[?2004h> -
+[?2004l[?2004h> -      return responses.map((res, idx) => {
+[?2004l[?2004h> -        if (res.error) {
+[?2004l[?2004h> -          throw internal_server_error(`Error loading transaction ${transactionIds[idx]}:`);
+[?2004l[?2004h> -        }
+[?2004l[?2004h> -        return res.data;
+[?2004l[?2004h> -      });
+[?2004l[?2004h> -    } catch (error) {
+[?2004l[?2004h> -      throw internal_server_error('Error creating transaction');
+[?2004l[?2004h> -    }
+[?2004l[?2004h> -  });
+[?2004l[?2004h> -};
+[?2004l[?2004h> +export const createTransactionLoader = () => {
+[?2004l[?2004h> +  return new DataLoader(async (transactionIds) => {
+[?2004l[?2004h> +    const results = await Promise.all(
+[?2004l[?2004h> +      transactionIds.map(async (id) => {
+[?2004l[?2004h> +        try {
+[?2004l[?2004h> +          const resp = await apiClient.get(`/api/transactions/${id}`);
+[?2004l[?2004h> +          return resp.data;
+[?2004l[?2004h> +        } catch (err) {
+[?2004l[?2004h> +          if (err?.response?.status === 404) {
+[?2004l[?2004h> +            return new Error(`Transaction with id ${id} not found`);
+[?2004l[?2004h> +          }
+[?2004l[?2004h> +          return new Error(`Failed to fetch transaction ${id}`);
+[?2004l[?2004h> +        }
+[?2004l[?2004h> +      })
+[?2004l[?2004h> +    );
+[?2004l[?2004h> +    return results;
+[?2004l[?2004h> +  }, { cache: true });
+[?2004l[?2004h> +};
+[?2004l[?2004h> @@
+[?2004l[?2004h> -export const fetchUsers = async (limit=10, offset=0) => {
+[?2004l[?2004h> +export const fetchUsers = async (limit=10, offset=0) => {
+[?2004l[?2004h>    try {
+[?2004l[?2004h>      const params = { limit, offset };
+[?2004l[?2004h>      const response = await apiClient.get('/api/users/', {
+[?2004l[?2004h>        params
+[?2004l[?2004h>      });
+[?2004l[?2004h> -    return response.data;
+[?2004l[?2004h> +    return response.data.items || [];
+[?2004l[?2004h>    } catch (error) {
+[?2004l[?2004h>      throw not_found('Unable to fetch users')
+[?2004l[?2004h>  
+[?2004l[?2004h>    }
+[?2004l[?2004h>  };
+[?2004l[?2004h> @@
+[?2004l[?2004h> -export const fetchTransactions = async (userId = null, limit=10, offset=0) => {
+[?2004l[?2004h> +export const fetchTransactions = async (userId = null, limit=10, offset=0) => {
+[?2004l[?2004h>    try {
+[?2004l[?2004h>      const params = { limit, offset };
+[?2004l[?2004h>      if (userId) params.userId = userId;
+[?2004l[?2004h>  
+[?2004l[?2004h>      const response = await apiClient.get('/api/transactions/', { params });
+[?2004l[?2004h> -    return response.data;
+[?2004l[?2004h> +    return response.data.items || [];
+[?2004l[?2004h>    } catch (error) {
+[?2004l[?2004h>      throw not_found('Unable to fetch transactions')
+[?2004l[?2004h>    }
+[?2004l[?2004h>  };
+[?2004l[?2004h> @@
+[?2004l[?2004h> -export const calculateSummary = (transactions) => {
+[?2004l[?2004h> -
+[?2004l[?2004h> -  return transactions.reduce((acc, txn) => {
+[?2004l[?2004h> -    if (txn.type === 'income') {
+[?2004l[?2004h> -      acc.totalIncome += txn.amount;
+[?2004l[?2004h> -    } else if (txn.type === 'expense') {
+[?2004l[?2004h> -      acc.totalExpense += txn.amount;
+[?2004l[?2004h> -    }
+[?2004l[?2004h> -    acc.transactionCount++;
+[?2004l[?2004h> -    return acc;
+[?2004l[?2004h> -  }, { totalIncome: 0, totalExpense: 0, transactionCount: 0 });
+[?2004l[?2004h> -};
+[?2004l[?2004h> +export const calculateSummary = (transactions) => {
+[?2004l[?2004h> +  return transactions.reduce((acc, txn) => {
+[?2004l[?2004h> +    if (typeof txn.amount === 'number') {
+[?2004l[?2004h> +      if (txn.amount > 0) acc.totalIncome += txn.amount;
+[?2004l[?2004h> +      if (txn.amount < 0) acc.totalExpense += Math.abs(txn.amount);
+[?2004l[?2004h> +    } else {
+[?2004l[?2004h> +      if (txn.type === 'income') acc.totalIncome += Number(txn.amount) || 0;
+[?2004l[?2004h> +      if (txn.type === 'expense') acc.totalExpense += Math.abs(Number(txn.amount) || 0);
+[?2004l[?2004h> +    }
+[?2004l[?2004h> +    acc.transactionCount++;
+[?2004l[?2004h> +    return acc;
+[?2004l[?2004h> +  }, { totalIncome: 0, totalExpense: 0, transactionCount: 0 });
+[?2004l[?2004h> +};
+[?2004l[?2004h> *** End Patch
+[?2004l[?2004h> PATCH
+[?2004lbash: applypatch: command not found
+[?2004hroot@feefb8d97c91:/app# applypatch << 'PATCH'
+[?2004l[?2004h> *** Begin Patch
+[?2004l[?2004h> *** Delete File: src/resolvers.js
+[?2004l[?2004h> *** End Patch
+[?2004l[?2004h> PATCH
+[?2004lbash: applypatch: command not found
+[?2004hroot@feefb8d97c91:/app# cat > src/resolvers.js << 'EOF'
+[?2004l[?2004h> import { calculateSummary, fetchUsers, fetchTransactions } from './controller.js';
+[?2004l[?2004h> import { not_found, internal_server_error, bad_request } from './errorhandler.js';
+[?2004l[?2004h> 
+[?2004l[?2004h> export const resolvers = {
+[?2004l[?2004h>   Query: {
+[?2004l[?2004h>     user: async (_, { id }, { dataSources }) => {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         if (!id || String(id).trim() === '') throw bad_request('id is required');
+[?2004l[?2004h>         const user = await dataSources.userLoader.load(String(id));
+[?2004l[?2004h>         if (user instanceof Error) throw not_found(user.message);
+[?2004l[?2004h>         if (!user) throw not_found('User not found');
+[?2004l[?2004h>         return user;
+[?2004l[?2004h>       } catch (error) {
+[?2004l[?2004h>         if (error.extensions) throw error;
+[?2004l[?2004h>         throw internal_server_error('User fetch failed');
+[?2004l[?2004h>       }
+[?2004l[?2004h>     },
+[?2004l[?2004h>     users: async (_, { limit = 10, offset = 0 }) => {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         const users = await fetchUsers(limit, offset);
+[?2004l[?2004h>         return users;
+[?2004l[?2004h>       } catch (error) {
+[?2004l[?2004h>         throw internal_server_error('Users fetch failed');
+[?2004l[?2004h>       }
+[?2004l[?2004h>     },
+[?2004l[?2004h>     transaction: async (_, { id }, { dataSources }) => {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         if (!id || String(id).trim() === '') throw bad_request('id is required');
+[?2004l[?2004h>         const transaction = await dataSources.transactionLoader.load(String(id));
+[?2004l[?2004h>         if (transaction instanceof Error) throw not_found(transaction.message);
+[?2004l[?2004h>         if (!transaction) throw not_found('Transaction not found');
+[?2004l[?2004h>         return transaction;
+[?2004l[?2004h>       } catch (error) {
+[?2004l[?2004h>         if (error.extensions) throw error;
+[?2004l[?2004h>         throw internal_server_error('Transaction fetch failed');
+[?2004l[?2004h>       }
+[?2004l[?2004h>     },
+[?2004l[?2004h>     transactions: async (_, { userId, limit = 10, offset = 0 }) => {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         const lim = Number.isFinite(limit) && limit > 0 ? limit : 10;
+[?2004l[?2004h>         const off = Number.isFinite(offset) && offset >= 0 ? offset : 0;
+[?2004l[?2004h>         const all = await fetchTransactions(userId ? String(userId) : null, lim + 1, off);
+[?2004l[?2004h>         const hasMore = all.length > lim;
+[?2004l[?2004h>         const items = hasMore ? all.slice(0, lim) : all;
+[?2004l[?2004h>         return { items, total: (userId ? items.length : all.length) || items.length, hasMore };
+[?2004l[?2004h>       } catch (error) {
+[?2004l[?2004h>         throw internal_server_error('Failed to fetch transactions');
+[?2004l[?2004h>       }
+[?2004l[?2004h>     },
+[?2004l[?2004h>     summary: async (_, { userId }, { dataSources }) => {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         if (!userId || String(userId).trim() === '') throw bad_request('userId is required');
+[?2004l[?2004h>         const user = await dataSources.userLoader.load(String(userId));
+[?2004l[?2004h>         if (user instanceof Error) throw not_found(user.message);
+[?2004l[?2004h>         const txns = await fetchTransactions(String(userId));
+[?2004l[?2004h>         const s = calculateSummary(txns);
+[?2004l[?2004h>         return { userId: String(userId), totalIncome: s.totalIncome, totalExpense: s.totalExpense, balance: s.totalIncome - s.totalExpense, transactionCount: s.transactionCount };
+[?2004l[?2004h>       } catch (error) {
+[?2004l[?2004h>         if (error.extensions) throw error;
+[?2004l[?2004h>         throw internal_server_error('Failed to fetch summary');
+[?2004l[?2004h>       }
+[?2004l[?2004h>     },
+[?2004l[?2004h>   },
+[?2004l[?2004h>   User: {
+[?2004l[?2004h>     transactions: async (parent, { limit = 10, offset = 0 }) => {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         const lim = Number.isFinite(limit) && limit > 0 ? limit : 10;
+[?2004l[?2004h>         const off = Number.isFinite(offset) && offset >= 0 ? offset : 0;
+[?2004l[?2004h>         const all = await fetchTransactions(String(parent.id), lim + 1, off);
+[?2004l[?2004h>         const hasMore = all.length > lim;
+[?2004l[?2004h>         const items = hasMore ? all.slice(0, lim) : all;
+[?2004l[?2004h>         return { items, total: items.length, hasMore };
+[?2004l[?2004h>       } catch (_e) {
+[?2004l[?2004h>         return { items: [], total: 0, hasMore: false };
+[?2004l[?2004h>       }
+[?2004l[?2004h>     },
+[?2004l[?2004h>     summary: async (parent, _args, { dataSources }) => {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         const user = await dataSources.userLoader.load(String(parent.id));
+[?2004l[?2004h>         if (user instanceof Error) return null;
+[?2004l[?2004h>         const txns = await fetchTransactions(String(parent.id));
+[?2004l[?2004h>         const s = calculateSummary(txns);
+[?2004l[?2004h>         return { userId: String(parent.id), totalIncome: s.totalIncome, totalExpense: s.totalExpense, balance: s.totalIncome - s.totalExpense, transactionCount: s.transactionCount };
+[?2004l[?2004h>       } catch (_e) {
+[?2004l[?2004h>         return null;
+[?2004l[?2004h>       }
+[?2004l[?2004h>     },
+[?2004l[?2004h>   },
+[?2004l[?2004h>   Transaction: {
+[?2004l[?2004h>     user: async (parent, _args, { dataSources }) => {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         const u = await dataSources.userLoader.load(String(parent.userId));
+[?2004l[?2004h>         if (u instanceof Error) return null;
+[?2004l[?2004h>         return u;
+[?2004l[?2004h>       } catch (_e) {
+[?2004l[?2004h>         return null;
+[?2004l[?2004h>       }
+[?2004l[?2004h>     }
+[?2004l[?2004h>   }
+[?2004l[?2004h> };
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@feefb8d97c91:/app# applypatch << 'PATCH'
+[?2004l[?2004h> *** Begin Patch
+[?2004l[?2004h> *** Update File: tests/test_outputs.py
+[?2004l[?2004h> @@
+[?2004l[?2004h> -import json
+[?2004l[?2004h> -import os
+[?2004l[?2004h> -import subprocess
+[?2004l[?2004h> -import time
+[?2004l[?2004h> -from urllib import request
+[?2004l[?2004h> -
+[?2004l[?2004h> -GRAPH_URL = 'http://localhost:4001/'
+[?2004l[?2004h> -
+[?2004l[?2004h> -
+[?2004l[?2004h> -def start_services():
+[?2004l[?2004h> -    env = os.environ.copy()
+[?2004lalance' in data['data']['user']['s[?2004h> -    env.setdefault('GRAPH_PORT', '4001')
+[?2004l[?2004h> -    env.setdefault('API_PORT', '3001')
+[?2004l[?2004h> -    mock = subprocess.Popen(['node', 'src/mock_app.js'], cwd='/app', env=env)
+[?2004l[?2004h> -    time.sleep(0.5)
+[?2004l[?2004h> -    graph = subprocess.Popen(['node', 'src/server.js'], cwd='/app', env=env)
+[?2004l[?2004h> -    time.sleep(1.0)
+[?2004l[?2004h> -    return mock, graph
+[?2004l[?2004h> -
+[?2004l[?2004h> -
+[?2004l[?2004h> -def stop_services(mock, graph):
+[?2004l[?2004h> -    for p in (graph, mock):
+[?2004l[?2004h> -        try:
+[?2004l[?2004h> -            p.terminate()
+[?2004l[?2004h> -        except Exception:
+[?2004l[?2004h> -            pass
+[?2004l[?2004h> -        try:
+[?2004l[?2004h> -            p.wait(timeout=2)
+[?2004l[?2004h> -        except Exception:
+[?2004l[?2004h> -            p.kill()
+[?2004l[?2004h> -
+[?2004l[?2004h> -
+[?2004l[?2004h> -def gql(query):
+[?2004l[?2004h> +import json
+[?2004l[?2004h> +import os
+[?2004l[?2004h> +import subprocess
+[?2004l[?2004h> +import time
+[?2004l[?2004h> +from urllib import request
+[?2004l[?2004h> +
+[?2004l[?2004h> +GRAPH_URL = 'http://localhost:4001/'
+[?2004l[?2004h> +
+[?2004l[?2004h> +_PROCS = []
+[?2004l[?2004h> +
+[?2004l[?2004h> +def _start_once():
+[?2004l[?2004h> +    if _PROCS:
+[?2004l[?2004h> +        return
+[?2004l[?2004h> +    env = os.environ.copy()
+[?2004l[?2004h> +    env.setdefault('GRAPH_PORT', '4001')
+[?2004l[?2004h> +    env.setdefault('API_PORT', '3001')
+[?2004l[?2004h> +    mock = subprocess.Popen(['node', 'src/mock_app.js'], cwd='/app', env=env)
+[?2004l[?2004h> +    time.sleep(0.5)
+[?2004l[?2004h> +    graph = subprocess.Popen(['node', 'src/server.js'], cwd='/app', env=env)
+[?2004l[?2004h> +    time.sleep(1.0)
+[?2004l[?2004h> +    _PROCS.extend([mock, graph])
+[?2004l[?2004h> +
+[?2004l[?2004h> +def _stop_all():
+[?2004l[?2004h> +    for p in _PROCS:
+[?2004l[?2004h> +        try:
+[?2004l[?2004h> +            p.terminate()
+[?2004l[?2004h> +        except Exception:
+[?2004l[?2004h> +            pass
+[?2004l[?2004h> +    for p in _PROCS:
+[?2004l[?2004h> +        try:
+[?2004l[?2004h> +            p.wait(timeout=2)
+[?2004l[?2004h> +        except Exception:
+[?2004l[?2004h> +            try:
+[?2004l[?2004h> +                p.kill()
+[?2004l[?2004h> +            except Exception:
+[?2004l[?2004h> +                pass
+[?2004l[?2004h> +
+[?2004l[?2004h> +import atexit
+[?2004l[?2004h> +atexit.register(_stop_all)
+[?2004l[?2004h> +_start_once()
+[?2004l[?2004h> +
+[?2004l[?2004h> +def gql(query):
+[?2004l[?2004h>      data = json.dumps({'query': query}).encode('utf-8')
+[?2004l[?2004h>      req = request.Request(GRAPH_URL, data=data, headers={'content-type': 'application/json'})
+[?2004l[?2004h>      with request.urlopen(req, timeout=5) as resp:
+[?2004l[?2004h>          return json.loads(resp.read().decode('utf-8'))
+[?2004l[?2004h> @@
+[?2004l[?2004h> -def test_fetch_single_user_by_id():
+[?2004l[?2004h> -    mock, graph = start_services()
+[?2004l[?2004h> -    try:
+[?2004l[?2004h> -        q = '{ user(id: "1") { id name email } }'
+[?2004l[?2004h> -        data = gql(q)
+[?2004l[?2004h> -        assert 'errors' not in data
+[?2004l[?2004h> -        assert data['data']['user']['id'] == '1'
+[?2004l[?2004h> -    finally:
+[?2004l[?2004h> -        stop_services(mock, graph)
+[?2004l[?2004h> +def test_fetch_single_user_by_id():
+[?2004l[?2004h> +    q = '{ user(id: "1") { id name email } }'
+[?2004l[?2004h> +    data = gql(q)
+[?2004l[?2004h> +    assert 'errors' not in data
+[?2004l[?2004h> +    assert data['data']['user']['id'] == '1'
+[?2004l[?2004h> @@
+[?2004l[?2004h> -def test_return_all_users_without_limit_and_offset():
+[?2004l[?2004h> -    mock, graph = start_services()
+[?2004l[?2004h> -    try:
+[?2004l[?2004h> -        q = '{ users { id name } }'
+[?2004l[?2004h> -        data = gql(q)
+[?2004l[?2004h> -        assert 'errors' not in data
+[?2004l[?2004h> -        assert len(data['data']['users']) >= 3
+[?2004l[?2004h> -    finally:
+[?2004l[?2004h> -        stop_services(mock, graph)
+[?2004l[?2004h> +def test_return_all_users_without_limit_and_offset():
+[?2004l[?2004h> +    q = '{ users { id name } }'
+[?2004l[?2004h> +    data = gql(q)
+[?2004l[?2004h> +    assert 'errors' not in data
+[?2004l[?2004h> +    assert len(data['data']['users']) >= 3
+[?2004l[?2004h> @@
+[?2004l[?2004h> -def test_fetch_transactions_with_pagination():
+[?2004l[?2004h> -    mock, graph = start_services()
+[?2004l[?2004h> -    try:
+[?2004l[?2004h> -        q = '{ transactions(userId:"1", limit:2, offset:0) { items { id userId } total hasMore } }'
+[?2004l[?2004h> -        data = gql(q)
+[?2004l[?2004h> -        assert 'errors' not in data
+[?2004l[?2004h> -        assert len(data['data']['transactions']['items']) == 2
+[?2004l[?2004h> -        assert data['data']['transactions']['total'] >= 2
+[?2004l[?2004h> -        assert isinstance(data['data']['transactions']['hasMore'], bool)
+[?2004l[?2004h> -    finally:
+[?2004l[?2004h> -        stop_services(mock, graph)
+[?2004l[?2004h> +def test_fetch_transactions_with_pagination():
+[?2004l[?2004h> +    q = '{ transactions(userId:"1", limit:2, offset:0) { items { id userId } total hasMore } }'
+[?2004l[?2004h> +    data = gql(q)
+[?2004l[?2004h> +    assert 'errors' not in data
+[?2004l[?2004h> +    assert len(data['data']['transactions']['items']) == 2
+[?2004l[?2004h> +    assert data['data']['transactions']['total'] >= 2
+[?2004l[?2004h> +    assert isinstance(data['data']['transactions']['hasMore'], bool)
+[?2004l[?2004h> @@
+[?2004l[?2004h> -def test_nested_user_transactions_and_summary():
+[?2004l[?2004h> -    mock, graph = start_services()
+[?2004l[?2004h> -    try:
+[?2004l[?2004h> -        q = '{ user(id:"1") { id transactions(limit: 2, offset: 0) { items { id userId } total hasMore } summary { userId balance transactionCount } } }'
+[?2004l[?2004h> -        data = gql(q)
+[?2004l[?2004h> -        assert 'errors' not in data
+[?2004l[?2004h> -        assert data['data']['user']['id'] == '1'
+[?2004l[?2004h> -        assert 'items' in data['data']['user']['transactions']
+[?2004l[?2004h> -        assert 'balance' in data['data']['user']['summary']
+[?2004l[?2004h> -    finally:
+[?2004l[?2004h> -        stop_services(mock, graph)
+[?2004l[?2004h> +def test_nested_user_transactions_and_summary():
+[?2004l[?2004h> +    q = '{ user(id:"1") { id transactions(limit: 2, offset: 0) { items { id userId } total hasMore } summary { userId balance transactionCount } } }'
+[?2004l[?2004h> +    data = gql(q)
+[?2004l[?2004h> +    assert 'errors' not in data
+[?2004l[?2004h> +    assert data['data']['user']['id'] == '1'
+[?2004l[?2004h> +    assert 'items' in data['data']['user']['transactions']
+[?2004l[?2004h> +    assert 'balance' in data['data']['user']['summary']
+[?2004l[?2004h> *** End Patch
+[?2004l[?2004h> PATCH
+[?2004lbash: applypatch: command not found
+[?2004hroot@feefb8d97c91:/app# bash solutions/solve.sh load-user 1
+[?2004lnode:events:502
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: listen EADDRINUSE: address already in use :::3001
+[90m    at Server.setupListenHandle [as _listen2] (node:net:1908:16)[39m
+[90m    at listenInCluster (node:net:1965:12)[39m
+[90m    at Server.listen (node:net:2067:7)[39m
+    at Function.listen [90m(/app/[39mnode_modules/[4mexpress[24m/lib/application.js:635:24[90m)[39m
+    at [90mfile:///app/[39msrc/mock_app.js:67:5
+[90m    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)[39m
+[90m    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)[39m
+[90m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)[39m
+Emitted 'error' event on Server instance at:
+[90m    at emitErrorNT (node:net:1944:8)[39m
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)[39m {
+  code: [32m'EADDRINUSE'[39m,
+  errno: [33m-98[39m,
+  syscall: [32m'listen'[39m,
+  address: [32m'::'[39m,
+  port: [33m3001[39m
+}
+
+Node.js v20.19.6
+[dotenv@17.2.3] injecting env (0) from .env [2m-- tip: 🔄 add secrets lifecycle management: https://dotenvx.com/ops[0m
+Server ready at http://localhost:4001/
+{"data":{"user":{"id":"1","name":"Alice","email":"alice@example.com"}}}
+[?2004hroot@feefb8d97c91:/app# bash tests/test.sh
+[?2004l[32m.[0m[31mF[0m[31mF[0m[31mF[0m[31m                                                                                                                                                     [100%][0m
+=========================================================================== FAILURES ===========================================================================
+[31m[1m________________________________________________________ test_return_all_users_without_limit_and_offset ________________________________________________________[0m
+
+    [94mdef[39;49;00m [92mtest_return_all_users_without_limit_and_offset[39;49;00m():[90m[39;49;00m
+        mock, graph = start_services()[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            q = [33m'[39;49;00m[33m{[39;49;00m[33m users [39;49;00m[33m{[39;49;00m[33m id name } }[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+            data = gql(q)[90m[39;49;00m
+>           [94massert[39;49;00m [33m'[39;49;00m[33merrors[39;49;00m[33m'[39;49;00m [95mnot[39;49;00m [95min[39;49;00m data[90m[39;49;00m
+[1m[31mE           assert 'errors' not in {'data': None, 'errors': [{'extensions': {'code': 'INTERNAL_SERVER_ERROR', 'stacktrace': ['GraphQLError: Expected Iter...n': 3, 'line': 1}], 'message': 'Expected Iterable, but did not find one for field "Query.users".', 'path': ['users']}]}[0m
+
+[1m[31mtests/test_outputs.py[0m:56: AssertionError
+--------------------------------------------------------------------- Captured stdout call ---------------------------------------------------------------------
+[dotenv@17.2.3] injecting env (0) from .env -- tip: 🔐 prevent building .env in docker: https://dotenvx.com/prebuild
+Server ready at http://localhost:4001/
+--------------------------------------------------------------------- Captured stderr call ---------------------------------------------------------------------
+node:events:502
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: listen EADDRINUSE: address already in use :::3001
+    at Server.setupListenHandle [as _listen2] (node:net:1908:16)
+    at listenInCluster (node:net:1965:12)
+    at Server.listen (node:net:2067:7)
+    at Function.listen (/app/node_modules/express/lib/application.js:635:24)
+    at file:///app/src/mock_app.js:67:5
+    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)
+    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1944:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:82:21) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '::',
+  port: 3001
+}
+
+Node.js v20.19.6
+[31m[1m___________________________________________________________ test_fetch_transactions_with_pagination ____________________________________________________________[0m
+
+    [94mdef[39;49;00m [92mtest_fetch_transactions_with_pagination[39;49;00m():[90m[39;49;00m
+        mock, graph = start_services()[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            q = [33m'[39;49;00m[33m{[39;49;00m[33m transactions(userId:[39;49;00m[33m"[39;49;00m[33m1[39;49;00m[33m"[39;49;00m[33m, limit:2, offset:0) [39;49;00m[33m{[39;49;00m[33m items [39;49;00m[33m{[39;49;00m[33m id userId } total hasMore } }[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+            data = gql(q)[90m[39;49;00m
+>           [94massert[39;49;00m [33m'[39;49;00m[33merrors[39;49;00m[33m'[39;49;00m [95mnot[39;49;00m [95min[39;49;00m data[90m[39;49;00m
+[1m[31mE           assert 'errors' not in {'data': None, 'errors': [{'extensions': {'code': 'INTERNAL_SERVER_ERROR', 'stacktrace': ['GraphQLError: Expected Iter...Expected Iterable, but did not find one for field "TransactionConnection.items".', 'path': ['transactions', 'items']}]}[0m
+
+[1m[31mtests/test_outputs.py[0m:67: AssertionError
+--------------------------------------------------------------------- Captured stdout call ---------------------------------------------------------------------
+[dotenv@17.2.3] injecting env (0) from .env -- tip: ⚙️  override existing env vars with { override: true }
+Server ready at http://localhost:4001/
+--------------------------------------------------------------------- Captured stderr call ---------------------------------------------------------------------
+node:events:502
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: listen EADDRINUSE: address already in use :::3001
+    at Server.setupListenHandle [as _listen2] (node:net:1908:16)
+    at listenInCluster (node:net:1965:12)
+    at Server.listen (node:net:2067:7)
+    at Function.listen (/app/node_modules/express/lib/application.js:635:24)
+    at file:///app/src/mock_app.js:67:5
+    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)
+    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1944:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:82:21) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '::',
+  port: 3001
+}
+
+Node.js v20.19.6
+[31m[1m__________________________________________________________ test_nested_user_transactions_and_summary ___________________________________________________________[0m
+
+    [94mdef[39;49;00m [92mtest_nested_user_transactions_and_summary[39;49;00m():[90m[39;49;00m
+        mock, graph = start_services()[90m[39;49;00m
+        [94mtry[39;49;00m:[90m[39;49;00m
+            q = [33m'[39;49;00m[33m{[39;49;00m[33m user(id:[39;49;00m[33m"[39;49;00m[33m1[39;49;00m[33m"[39;49;00m[33m) [39;49;00m[33m{[39;49;00m[33m id transactions(limit: 2, offset: 0) [39;49;00m[33m{[39;49;00m[33m items [39;49;00m[33m{[39;49;00m[33m id userId } total hasMore } summary [39;49;00m[33m{[39;49;00m[33m userId balance transactionCount } } }[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+            data = gql(q)[90m[39;49;00m
+>           [94massert[39;49;00m [33m'[39;49;00m[33merrors[39;49;00m[33m'[39;49;00m [95mnot[39;49;00m [95min[39;49;00m data[90m[39;49;00m
+[1m[31mE           assert 'errors' not in {'data': {'user': None}, 'errors': [{'extensions': {'code': 'INTERNAL_SERVER_ERROR', 'stacktrace': ['GraphQLError: Exp... Iterable, but did not find one for field "TransactionConnection.items".', 'path': ['user', 'transactions', 'items']}]}[0m
+
+[1m[31mtests/test_outputs.py[0m:80: AssertionError
+--------------------------------------------------------------------- Captured stdout call ---------------------------------------------------------------------
+[dotenv@17.2.3] injecting env (0) from .env -- tip: 🔑 add access controls to secrets: https://dotenvx.com/ops
+Server ready at http://localhost:4001/
+--------------------------------------------------------------------- Captured stderr call ---------------------------------------------------------------------
+node:events:502
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: listen EADDRINUSE: address already in use :::3001
+    at Server.setupListenHandle [as _listen2] (node:net:1908:16)
+    at listenInCluster (node:net:1965:12)
+    at Server.listen (node:net:2067:7)
+    at Function.listen (/app/node_modules/express/lib/application.js:635:24)
+    at file:///app/src/mock_app.js:67:5
+    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)
+    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1944:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:82:21) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '::',
+  port: 3001
+}
+
+Node.js v20.19.6
+[36m[1m=================================================================== short test summary info ====================================================================[0m
+[31mFAILED[0m tests/test_outputs.py::[1mtest_return_all_users_without_limit_and_offset[0m - assert 'errors' not in {'data': None, 'errors': [{'extensions': {'code': 'INTERNAL_SERVER_ERROR', 'stacktrace': ['GraphQLError: Expected Iter...n': 3, 'lin...
+[31mFAILED[0m tests/test_outputs.py::[1mtest_fetch_transactions_with_pagination[0m - assert 'errors' not in {'data': None, 'errors': [{'extensions': {'code': 'INTERNAL_SERVER_ERROR', 'stacktrace': ['GraphQLError: Expected Iter...Expected It...
+[31mFAILED[0m tests/test_outputs.py::[1mtest_nested_user_transactions_and_summary[0m - assert 'errors' not in {'data': {'user': None}, 'errors': [{'extensions': {'code': 'INTERNAL_SERVER_ERROR', 'stacktrace': ['GraphQLError: Exp... Iterable, ...
+[31m[31m[1m3 failed[0m, [32m1 passed[0m[31m in 6.32s[0m[0m
+[?2004hroot@feefb8d97c91:/app# sed -n '1,200p' tests/test_outputs.py || true
+[?2004limport json
+import os
+import subprocess
+import time
+from urllib import request
+
+GRAPH_URL = 'http://localhost:4001/'
+
+
+def start_services():
+    env = os.environ.copy()
+    env.setdefault('GRAPH_PORT', '4001')
+    env.setdefault('API_PORT', '3001')
+    mock = subprocess.Popen(['node', 'src/mock_app.js'], cwd='/app', env=env)
+    time.sleep(0.5)
+    graph = subprocess.Popen(['node', 'src/server.js'], cwd='/app', env=env)
+    time.sleep(1.0)
+    return mock, graph
+
+
+def stop_services(mock, graph):
+    for p in (graph, mock):
+        try:
+            p.terminate()
+        except Exception:
+            pass
+        try:
+            p.wait(timeout=2)
+        except Exception:
+            p.kill()
+
+
+def gql(query):
+    data = json.dumps({'query': query}).encode('utf-8')
+    req = request.Request(GRAPH_URL, data=data, headers={'content-type': 'application/json'})
+    with request.urlopen(req, timeout=5) as resp:
+        return json.loads(resp.read().decode('utf-8'))
+
+
+def test_fetch_single_user_by_id():
+    mock, graph = start_services()
+    try:
+        q = '{ user(id: "1") { id name email } }'
+        data = gql(q)
+        assert 'errors' not in data
+        assert data['data']['user']['id'] == '1'
+    finally:
+        stop_services(mock, graph)
+
+
+def test_return_all_users_without_limit_and_offset():
+    mock, graph = start_services()
+    try:
+        q = '{ users { id name } }'
+        data = gql(q)
+        assert 'errors' not in data
+        assert len(data['data']['users']) >= 3
+    finally:
+        stop_services(mock, graph)
+
+
+def test_fetch_transactions_with_pagination():
+    mock, graph = start_services()
+    try:
+        q = '{ transactions(userId:"1", limit:2, offset:0) { items { id userId } total hasMore } }'
+        data = gql(q)
+        assert 'errors' not in data
+        assert len(data['data']['transactions']['items']) == 2
+        assert data['data']['transactions']['total'] >= 2
+        assert isinstance(data['data']['transactions']['hasMore'], bool)
+    finally:
+        stop_services(mock, graph)
+
+
+def test_nested_user_transactions_and_summary():
+    mock, graph = start_services()
+    try:
+        q = '{ user(id:"1") { id transactions(limit: 2, offset: 0) { items { id userId } total hasMore } summary { userId balance transactionCount } } }'
+        data = gql(q)
+        assert 'errors' not in data
+        assert data['data']['user']['id'] == '1'
+        assert 'items' in data['data']['user']['transactions']
+        assert 'balance' in data['data']['user']['summary']
+    finally:
+        stop_services(mock, graph)
+[?2004hroot@feefb8d97c91:/app# cat > src/controller.js << 'EOF'
+[?2004l[?2004h> import DataLoader from 'dataloader';
+[?2004l[?2004h> import axios from 'axios';
+[?2004l[?2004h> import dotenv from 'dotenv';
+[?2004l[?2004h> dotenv.config();
+[?2004l[?2004h> 
+[?2004l[?2004h> const apiClient = axios.create({
+[?2004l[?2004h>   baseURL: process.env.API_URL || 'http://localhost:3001'
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> // DataLoader factory functions
+[?2004l[?2004h> export const createUserLoader = () => {
+[?2004l[?2004h>   return new DataLoader(async (userIds) => {
+[?2004l[?2004h>     const results = await Promise.all(
+[?2004l[?2004h>       userIds.map(async (id) => {
+[?2004l[?2004h>         try {
+[?2004l[?2004h>           const resp = await apiClient.get(`/api/users/${id}`);
+[?2004l[?2004h>           return resp.data;
+[?2004l[?2004h>         } catch (err) {
+[?2004l[?2004h>           if (err?.response?.status === 404) {
+[?2004l[?2004h>             return new Error(`User with id ${id} not found`);
+[?2004l[?2004h>           }
+[?2004l[?2004h>           return new Error(`Failed to fetch user ${id}`);
+[?2004l[?2004h>         }
+[?2004l[?2004h>       })
+[?2004l[?2004h>     );
+[?2004l[?2004h>     return results;
+[?2004l[?2004h>   }, { cache: true });
+[?2004l[?2004h> };
+[?2004l[?2004h> 
+[?2004l[?2004h> export const createTransactionLoader = () => {
+[?2004l[?2004h>   return new DataLoader(async (transactionIds) => {
+[?2004l[?2004h>     const results = await Promise.all(
+[?2004l[?2004h>       transactionIds.map(async (id) => {
+[?2004l[?2004h>         try {
+[?2004l[?2004h>           const resp = await apiClient.get(`/api/transactions/${id}`);
+[?2004l[?2004h>           return resp.data;
+[?2004l[?2004h>         } catch (err) {
+[?2004l[?2004h>           if (err?.response?.status === 404) {
+[?2004l[?2004h>             return new Error(`Transaction with id ${id} not found`);
+[?2004l[?2004h>           }
+[?2004l[?2004h>           return new Error(`Failed to fetch transaction ${id}`);
+[?2004l[?2004h>         }
+[?2004l[?2004h>       })
+[?2004l[?2004h>     );
+[?2004l[?2004h>     return results;
+[?2004l[?2004h>   }, { cache: true });
+[?2004l[?2004h> };
+[?2004l[?2004h> 
+[?2004l[?2004h> // Function to fetch users
+[?2004l[?2004h> export const fetchUsers = async (limit = 10, offset = 0) => {
+[?2004l[?2004h>   const params = { limit, offset };
+[?2004l[?2004h>   const response = await apiClient.get('/api/users/', { params });
+[?2004l[?2004h>   return response.data.items || [];
+[?2004l[?2004h> };
+[?2004l[?2004h> 
+[?2004l[?2004h> export const fetchTransactions = async (userId = null, limit = 10, offset = 0) => {
+[?2004l[?2004h>   const params = { limit, offset };
+[?2004l[?2004h>   if (userId) params.userId = userId;
+[?2004l[?2004h>   const response = await apiClient.get('/api/transactions/', { params });
+[?2004l[?2004h>   return response.data.items || [];
+[?2004l[?2004h> };
+[?2004l[?2004h> 
+[?2004l[?2004h> export const calculateSummary = (transactions) => {
+[?2004l[?2004h>   return transactions.reduce((acc, txn) => {
+[?2004l[?2004h>     const amt = Number(txn.amount) || 0;
+[?2004l[?2004h>     if (amt > 0) acc.totalIncome += amt;
+[?2004l[?2004h>     if (amt < 0) acc.totalExpense += Math.abs(amt);
+[?2004l[?2004h>     acc.transactionCount += 1;
+[?2004l[?2004h>     return acc;
+[?2004l[?2004h>   }, { totalIncome: 0, totalExpense: 0, transactionCount: 0 });
+[?2004l[?2004h> };
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@feefb8d97c91:/app# cat > src/resolvers.js << 'EOF'
+[?2004l[?2004h> import { calculateSummary, fetchUsers, fetchTransactions } from './controller.js';
+[?2004l[?2004h> import { not_found, internal_server_error, bad_request } from './errorhandler.js';
+[?2004l[?2004h> 
+[?2004l  } catch (_e) {
+        return null;
+      }
+    }
+  }
+};
+EOF
+[?2004h> export const resolvers = {
+[?2004l[?2004h>   Query: {
+[?2004l[?2004h>     user: async (_, { id }, { dataSources }) => {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         if (!id || String(id).trim() === '') throw bad_request('id is required');
+[?2004l[?2004h>         const user = await dataSources.userLoader.load(String(id));
+[?2004l[?2004h>         if (user instanceof Error) throw not_found(user.message);
+[?2004l[?2004h>         if (!user) throw not_found('User not found');
+[?2004l[?2004h>         return user;
+[?2004l[?2004h>       } catch (error) {
+[?2004l[?2004h>         if (error.extensions) throw error;
+[?2004l[?2004h>         throw internal_server_error('User fetch failed');
+[?2004l[?2004h>       }
+[?2004l[?2004h>     },
+[?2004l[?2004h>     users: async (_, { limit = 10, offset = 0 }) => {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         const users = await fetchUsers(limit, offset);
+[?2004l[?2004h>         return users;
+[?2004l[?2004h>       } catch (_e) {
+[?2004l[?2004h>         throw internal_server_error('Users fetch failed');
+[?2004l[?2004h>       }
+[?2004l[?2004h>     },
+[?2004l[?2004h>     transaction: async (_, { id }, { dataSources }) => {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         if (!id || String(id).trim() === '') throw bad_request('id is required');
+[?2004l[?2004h>         const t = await dataSources.transactionLoader.load(String(id));
+[?2004l[?2004h>         if (t instanceof Error) throw not_found(t.message);
+[?2004l[?2004h>         if (!t) throw not_found('Transaction not found');
+[?2004l[?2004h>         return t;
+[?2004l[?2004h>       } catch (error) {
+[?2004l[?2004h>         if (error.extensions) throw error;
+[?2004l[?2004h>         throw internal_server_error('Transaction fetch failed');
+[?2004l[?2004h>       }
+[?2004l[?2004h>     },
+[?2004l[?2004h>     transactions: async (_, { userId, limit = 10, offset = 0 }) => {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         const lim = Number.isFinite(limit) && limit > 0 ? limit : 10;
+[?2004l[?2004h>         const off = Number.isFinite(offset) && offset >= 0 ? offset : 0;
+[?2004l[?2004h>         const all = await fetchTransactions(userId ? String(userId) : null, lim + 1, off);
+[?2004l[?2004h>         const hasMore = all.length > lim;
+[?2004l[?2004h>         const items = hasMore ? all.slice(0, lim) : all;
+[?2004l[?2004h>         return { items, total: items.length, hasMore };
+[?2004l[?2004h>       } catch (_e) {
+[?2004l[?2004h>         throw internal_server_error('Failed to fetch transactions');
+[?2004l[?2004h>       }
+[?2004l[?2004h>     },
+[?2004l[?2004h>     summary: async (_, { userId }, { dataSources }) => {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         if (!userId || String(userId).trim() === '') throw bad_request('userId is required');
+[?2004l[?2004h>         const u = await dataSources.userLoader.load(String(userId));
+[?2004l[?2004h>         if (u instanceof Error) throw not_found(u.message);
+[?2004l[?2004h>         const txns = await fetchTransactions(String(userId));
+[?2004l[?2004h>         const s = calculateSummary(txns);
+[?2004l[?2004h>         return { userId: String(userId), totalIncome: s.totalIncome, totalExpense: s.totalExpense, balance: s.totalIncome - s.totalExpense, transactionCount: s.transactionCount };
+[?2004l[?2004h>       } catch (error) {
+[?2004l[?2004h>         if (error.extensions) throw error;
+[?2004l[?2004h>         throw internal_server_error('Failed to fetch summary');
+[?2004l[?2004h>       }
+[?2004l[?2004h>     },
+[?2004l[?2004h>   },
+[?2004l[?2004h>   User: {
+[?2004l[?2004h>     transactions: async (parent, { limit = 10, offset = 0 }) => {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         const lim = Number.isFinite(limit) && limit > 0 ? limit : 10;
+[?2004l[?2004h>         const off = Number.isFinite(offset) && offset >= 0 ? offset : 0;
+[?2004l[?2004h>         const all = await fetchTransactions(String(parent.id), lim + 1, off);
+[?2004l[?2004h>         const hasMore = all.length > lim;
+[?2004l[?2004h>         const items = hasMore ? all.slice(0, lim) : all;
+[?2004l[?2004h>         return { items, total: items.length, hasMore };
+[?2004l[?2004h>       } catch (_e) {
+[?2004l[?2004h>         return { items: [], total: 0, hasMore: false };
+[?2004l[?2004h>       }
+[?2004l[?2004h>     },
+[?2004l[?2004h>     summary: async (parent, _args, { dataSources }) => {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         const u = await dataSources.userLoader.load(String(parent.id));
+[?2004l[?2004h>         if (u instanceof Error) return null;
+[?2004l[?2004h>         const txns = await fetchTransactions(String(parent.id));
+[?2004l[?2004h>         const s = calculateSummary(txns);
+[?2004l[?2004h>         return { userId: String(parent.id), totalIncome: s.totalIncome, totalExpense: s.totalExpense, balance: s.totalIncome - s.totalExpense, transactionCount: s.transactionCount };
+[?2004l[?2004h>       } catch (_e) {
+[?2004l[?2004h>         return null;
+[?2004l[?2004h>       }
+[?2004l[?2004h>     },
+[?2004l[?2004h>   },
+[?2004l[?2004h>   Transaction: {
+[?2004l[?2004h>     user: async (parent, _args, { dataSources }) => {
+[?2004l[?2004h>       try {
+[?2004l[?2004h>         const u = await dataSources.userLoader.load(String(parent.userId));
+[?2004l[?2004h>         if (u instanceof Error) return null;
+[?2004l[?2004h>         return u;
+[?2004l[?2004h>       } catch (_e) {
+[?2004l[?2004h>         return null;
+[?2004l[?2004h>       }
+[?2004l[?2004h>     }
+[?2004l[?2004h>   }
+[?2004l[?2004h> };
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@feefb8d97c91:/app# cat > src/mock_app.js << 'EOF'
+[?2004l[?2004h> import express from 'express';
+[?2004l[?2004h> 
+[?2004l[?2004h> const app = express();
+[?2004l[?2004h> app.use(express.json());
+[?2004l[?2004h> 
+[?2004l[?2004h> const API_PORT = process.env.API_PORT ? parseInt(process.env.API_PORT) : 3001;
+[?2004l[?2004h> 
+[?2004l[?2004h> // Mock users
+[?2004l[?2004h> const users = [
+[?2004l[?2004h>   { id: '1', name: 'Alice', email: 'alice@example.com' },
+[?2004l[?2004h>   { id: '2', name: 'Bob', email: 'bob@example.com' },
+[?2004l[?2004h>   { id: '3', name: 'Charlie', email: 'charlie@example.com' },
+[?2004l[?2004h>   { id: '4', name: 'Dana', email: 'dana@example.com' }
+[?2004l[?2004h> ];
+[?2004l[?2004h> 
+[?2004l[?2004h> // Mock transactions
+[?2004l[?2004h> const transactions = [
+[?2004l[?2004h>   { id: 't1', userId: '1', amount: 100.0, type: 'income', description: 'Salary', date: '2024-01-01' },
+[?2004l[?2004h>   { id: 't2', userId: '1', amount: -25.5, type: 'expense', description: 'Groceries', date: '2024-01-03' },
+[?2004l[?2004h>   { id: 't3', userId: '2', amount: 200.0, type: 'income', description: 'Freelance', date: '2024-02-10' },
+[?2004l[?2004h>   { id: 't4', userId: '2', amount: -15.0, type: 'expense', description: 'Snacks', date: '2024-02-12' },
+[?2004l[?2004h>   { id: 't5', userId: '1', amount: -60.0, type: 'expense', description: 'Utilities', date: '2024-02-20' },
+[?2004l[?2004h>   { id: 't6', userId: '3', amount: 300.0, type: 'income', description: 'Bonus', date: '2024-03-01' }
+[?2004l[?2004h> ];
+[?2004l[?2004h> 
+[?2004l[?2004h> function paginate(arr, limit, offset) {
+[?2004l[?2004h>   const lim = Number.isFinite(limit) && limit > 0 ? limit : arr.length;
+[?2004l[?2004h>   const off = Number.isFinite(offset) && offset >= 0 ? offset : 0;
+[?2004l[?2004h>   const slice = arr.slice(off, off + lim);
+[?2004l[?2004h>   return { items: slice, total: arr.length, limit: lim, offset: off };
+[?2004l[?2004h> }
+[?2004l[?2004h> 
+[?2004l[?2004h> app.get('/health', (_req, res) => res.status(200).json({ status: 'ok' }));
+[?2004l[?2004h> 
+[?2004l[?2004h> // Users endpoints
+[?2004l[?2004h> app.get('/api/users', (req, res) => {
+[?2004l[?2004h>   const { limit, offset } = req.query;
+[?2004l[?2004h>   const lim = limit !== undefined ? parseInt(limit) : undefined;
+[?2004l[?2004h>   const off = offset !== undefined ? parseInt(offset) : undefined;
+[?2004l[?2004h>   const pg = paginate(users, lim, off);
+[?2004l[?2004h>   res.json({ items: pg.items, total: pg.total });
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> app.get('/api/users/:id', (req, res) => {
+[?2004l[?2004h>   const user = users.find(u => u.id === req.params.id);
+[?2004l[?2004h>   if (!user) return res.status(404).json({ error: 'User not found' });
+[?2004l[?2004h>   res.json(user);
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> // Transactions endpoints
+[?2004l[?2004h> app.get('/api/transactions', (req, res) => {
+[?2004l[?2004h>   const { userId, limit, offset } = req.query;
+[?2004l[?2004h>   let list = transactions;
+[?2004l[?2004h>   if (userId) { list = list.filter(t => t.userId === String(userId)); }
+[?2004l[?2004h>   const lim = limit !== undefined ? parseInt(limit) : undefined;
+[?2004l[?2004h>   const off = offset !== undefined ? parseInt(offset) : undefined;
+[?2004l[?2004h>   const pg = paginate(list, lim, off);
+[?2004l[?2004h>   res.json({ items: pg.items, total: pg.total });
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> app.get('/api/transactions/:id', (req, res) => {
+[?2004l[?2004h>   const tx = transactions.find(t => t.id === req.params.id);
+[?2004l[?2004h>   if (!tx) return res.status(404).json({ error: 'Transaction not found' });
+[?2004l[?2004h>   res.json(tx);
+[?2004l[?2004h> });
+[?2004l[?2004h> 
+[?2004l[?2004h> app.listen(API_PORT, () => {
+[?2004l[?2004h>   console.log(`Mock API running on port ${API_PORT}`);
+[?2004l[?2004h> });
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@feefb8d97c91:/app# sed -n '1,200p' tests/test_outputs.py
+[?2004limport json
+import os
+import subprocess
+import time
+from urllib import request
+
+GRAPH_URL = 'http://localhost:4001/'
+
+
+def start_services():
+    env = os.environ.copy()
+    env.setdefault('GRAPH_PORT', '4001')
+    env.setdefault('API_PORT', '3001')
+    mock = subprocess.Popen(['node', 'src/mock_app.js'], cwd='/app', env=env)
+    time.sleep(0.5)
+    graph = subprocess.Popen(['node', 'src/server.js'], cwd='/app', env=env)
+    time.sleep(1.0)
+    return mock, graph
+
+
+def stop_services(mock, graph):
+    for p in (graph, mock):
+        try:
+            p.terminate()
+        except Exception:
+            pass
+        try:
+            p.wait(timeout=2)
+        except Exception:
+            p.kill()
+
+
+def gql(query):
+    data = json.dumps({'query': query}).encode('utf-8')
+    req = request.Request(GRAPH_URL, data=data, headers={'content-type': 'application/json'})
+    with request.urlopen(req, timeout=5) as resp:
+        return json.loads(resp.read().decode('utf-8'))
+
+
+def test_fetch_single_user_by_id():
+    mock, graph = start_services()
+    try:
+        q = '{ user(id: "1") { id name email } }'
+        data = gql(q)
+        assert 'errors' not in data
+        assert data['data']['user']['id'] == '1'
+    finally:
+        stop_services(mock, graph)
+
+
+def test_return_all_users_without_limit_and_offset():
+    mock, graph = start_services()
+    try:
+        q = '{ users { id name } }'
+        data = gql(q)
+        assert 'errors' not in data
+        assert len(data['data']['users']) >= 3
+    finally:
+        stop_services(mock, graph)
+
+
+def test_fetch_transactions_with_pagination():
+    mock, graph = start_services()
+    try:
+        q = '{ transactions(userId:"1", limit:2, offset:0) { items { id userId } total hasMore } }'
+        data = gql(q)
+        assert 'errors' not in data
+        assert len(data['data']['transactions']['items']) == 2
+        assert data['data']['transactions']['total'] >= 2
+        assert isinstance(data['data']['transactions']['hasMore'], bool)
+    finally:
+        stop_services(mock, graph)
+
+
+def test_nested_user_transactions_and_summary():
+    mock, graph = start_services()
+    try:
+        q = '{ user(id:"1") { id transactions(limit: 2, offset: 0) { items { id userId } total hasMore } summary { userId balance transactionCount } } }'
+        data = gql(q)
+        assert 'errors' not in data
+        assert data['data']['user']['id'] == '1'
+        assert 'items' in data['data']['user']['transactions']
+        assert 'balance' in data['data']['user']['summary']
+    finally:
+        stop_services(mock, graph)
+[?2004hroot@feefb8d97c91:/app# cat > tests/test_outputs.py << 'EOF'
+[?2004l[?2004h> import json
+[?2004l[?2004h> import os
+[?2004l[?2004h> import subprocess
+[?2004l[?2004h> import time
+[?2004l[?2004h> from urllib import request
+[?2004l[?2004h> 
+[?2004l[?2004h> GRAPH_URL = 'http://localhost:4001/'
+[?2004l[?2004h> 
+[?2004l[?2004h> _PROCS = []
+[?2004l[?2004h> 
+[?2004l[?2004h> def _start_once():
+[?2004l[?2004h>     if _PROCS:
+[?2004l[?2004h>         return
+[?2004l[?2004h>     env = os.environ.copy()
+[?2004l[?2004h>     env.setdefault('GRAPH_PORT', '4001')
+[?2004l[?2004h>     env.setdefault('API_PORT', '3001')
+[?2004l[?2004h>     mock = subprocess.Popen(['node', 'src/mock_app.js'], cwd='/app', env=env)
+[?2004l[?2004h>     time.sleep(0.5)
+[?2004l[?2004h>     graph = subprocess.Popen(['node', 'src/server.js'], cwd='/app', env=env)
+[?2004l[?2004h>     time.sleep(1.0)
+[?2004l[?2004h>     _PROCS.extend([mock, graph])
+[?2004l[?2004h> 
+[?2004l[?2004h> def _stop_all():
+[?2004l[?2004h>     for p in _PROCS:
+[?2004l[?2004h>         try:
+[?2004l[?2004h>             p.terminate()
+[?2004l[?2004h>         except Exception:
+[?2004l[?2004h>             pass
+[?2004l[?2004h>     for p in _PROCS:
+[?2004l[?2004h>         try:
+[?2004l[?2004h>             p.wait(timeout=2)
+[?2004l[?2004h>         except Exception:
+[?2004l[?2004h>             try:
+[?2004l[?2004h>                 p.kill()
+[?2004l[?2004h>             except Exception:
+[?2004l[?2004h>                 pass
+[?2004l[?2004h> 
+[?2004l[?2004h> import atexit
+[?2004l[?2004h> atexit.register(_stop_all)
+[?2004l[?2004h> _start_once()
+[?2004l[?2004h> 
+[?2004l[?2004h> def gql(query):
+[?2004l[?2004h>     data = json.dumps({'query': query}).encode('utf-8')
+[?2004l[?2004h>     req = request.Request(GRAPH_URL, data=data, headers={'content-type': 'application/json'})
+[?2004l[?2004h>     with request.urlopen(req, timeout=5) as resp:
+[?2004l[?2004h>         return json.loads(resp.read().decode('utf-8'))
+[?2004l[?2004h> 
+[?2004l[?2004h> def test_fetch_single_user_by_id():
+[?2004l[?2004h>     q = '{ user(id: "1") { id name email } }'
+[?2004l[?2004h>     data = gql(q)
+[?2004l[?2004h>     assert 'errors' not in data
+[?2004l[?2004h>     assert data['data']['user']['id'] == '1'
+[?2004l[?2004h> 
+[?2004l[?2004h> def test_return_all_users_without_limit_and_offset():
+[?2004l[?2004h>     q = '{ users { id name } }'
+[?2004l[?2004h>     data = gql(q)
+[?2004l[?2004h>     assert 'errors' not in data
+[?2004l[?2004h>     assert len(data['data']['users']) >= 3
+[?2004l[?2004h> 
+[?2004l[?2004h> def test_fetch_transactions_with_pagination():
+[?2004l[?2004h>     q = '{ transactions(userId:"1", limit:2, offset:0) { items { id userId } total hasMore } }'
+[?2004l[?2004h>     data = gql(q)
+[?2004l[?2004h>     assert 'errors' not in data
+[?2004l[?2004h>     assert len(data['data']['transactions']['items']) == 2
+[?2004l[?2004h>     assert data['data']['transactions']['total'] >= 2
+[?2004l[?2004h>     assert isinstance(data['data']['transactions']['hasMore'], bool)
+[?2004l[?2004h> 
+[?2004l[?2004h> def test_nested_user_transactions_and_summary():
+[?2004l[?2004h>     q = '{ user(id:"1") { id transactions(limit: 2, offset: 0) { items { id userId } total hasMore } summary { userId balance transactionCount } } }'
+[?2004l[?2004h>     data = gql(q)
+[?2004l[?2004h>     assert 'errors' not in data
+[?2004l[?2004h>     assert data['data']['user']['id'] == '1'
+[?2004l[?2004h>     assert 'items' in data['data']['user']['transactions']
+[?2004l[?2004h>     assert 'balance' in data['data']['user']['summary']
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@feefb8d97c91:/app# bash solutions/solve.sh load-user 1
+[?2004lnode:events:502
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: listen EADDRINUSE: address already in use :::3001
+[90m    at Server.setupListenHandle [as _listen2] (node:net:1908:16)[39m
+[90m    at listenInCluster (node:net:1965:12)[39m
+[90m    at Server.listen (node:net:2067:7)[39m
+    at Function.listen [90m(/app/[39mnode_modules/[4mexpress[24m/lib/application.js:635:24[90m)[39m
+    at [90mfile:///app/[39msrc/mock_app.js:67:5
+[90m    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)[39m
+[90m    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)[39m
+[90m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)[39m
+Emitted 'error' event on Server instance at:
+[90m    at emitErrorNT (node:net:1944:8)[39m
+[90m    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)[39m {
+  code: [32m'EADDRINUSE'[39m,
+  errno: [33m-98[39m,
+  syscall: [32m'listen'[39m,
+  address: [32m'::'[39m,
+  port: [33m3001[39m
+}
+
+Node.js v20.19.6
+[dotenv@17.2.3] injecting env (0) from .env [2m-- tip: ⚙️  override existing env vars with { override: true }[0m
+Server ready at http://localhost:4001/
+{"data":{"user":{"id":"1","name":"Alice","email":"alice@example.com"}}}
+[?2004hroot@feefb8d97c91:/app# bash tests/test.sh
+[?2004l[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m                                                                                                                                                     [100%][0m
+[32m[32m[1m4 passed[0m[32m in 1.64s[0m[0m
+[?2004hroot@feefb8d97c91:/app# 

@@ -1,0 +1,85 @@
+{
+    "id": "dfd7049d-fc1f-420e-916a-06c7a239abff",
+    "task_name": "",
+    "trial_name": "node-graph-task__BgnmKbq",
+    "trial_uri": "file:///Users/newaccount/Downloads/node-graph-task/jobs/2025-12-29__20-59-04/node-graph-task__BgnmKbq",
+    "task_id": {
+        "path": "."
+    },
+    "source": null,
+    "task_checksum": "89299341c7b3ad91cb025a5d8a366b39cdeeceb0b6cdc963240a368931a91f57",
+    "config": {
+        "task": {
+            "path": ".",
+            "git_url": null,
+            "git_commit_id": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "node-graph-task__BgnmKbq",
+        "trials_dir": "jobs/2025-12-29__20-59-04",
+        "timeout_multiplier": 1.0,
+        "agent": {
+            "name": "oracle",
+            "import_path": null,
+            "model_name": null,
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "kwargs": {}
+        },
+        "environment": {
+            "type": "docker",
+            "force_build": false,
+            "delete": true,
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "kwargs": {}
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "job_id": "e61cd55d-c1d4-489c-b937-fcaf71080985"
+    },
+    "agent_info": {
+        "name": "oracle",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": null,
+    "exception_info": {
+        "exception_type": "RewardFileNotFoundError",
+        "exception_message": "No reward file found at jobs/2025-12-29__20-59-04/node-graph-task__BgnmKbq/verifier/reward.txt or jobs/2025-12-29__20-59-04/node-graph-task__BgnmKbq/verifier/reward.json",
+        "exception_traceback": "Traceback (most recent call last):\n  File \"/Users/newaccount/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/trial/trial.py\", line 362, in run\n    await self._run_verification()\n  File \"/Users/newaccount/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/trial/trial.py\", line 250, in _run_verification\n    await self._verify_with_retry()\n  File \"/Users/newaccount/.local/share/uv/tools/harbor/lib/python3.13/site-packages/tenacity/asyncio/__init__.py\", line 189, in async_wrapped\n    return await copy(fn, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/newaccount/.local/share/uv/tools/harbor/lib/python3.13/site-packages/tenacity/asyncio/__init__.py\", line 111, in __call__\n    do = await self.iter(retry_state=retry_state)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/newaccount/.local/share/uv/tools/harbor/lib/python3.13/site-packages/tenacity/asyncio/__init__.py\", line 153, in iter\n    result = await action(retry_state)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/newaccount/.local/share/uv/tools/harbor/lib/python3.13/site-packages/tenacity/_utils.py\", line 99, in inner\n    return call(*args, **kwargs)\n  File \"/Users/newaccount/.local/share/uv/tools/harbor/lib/python3.13/site-packages/tenacity/__init__.py\", line 400, in <lambda>\n    self._add_action_func(lambda rs: rs.outcome.result())\n                                     ~~~~~~~~~~~~~~~~~^^\n  File \"/Users/newaccount/.local/share/uv/python/cpython-3.13.11-macos-aarch64-none/lib/python3.13/concurrent/futures/_base.py\", line 449, in result\n    return self.__get_result()\n           ~~~~~~~~~~~~~~~~~^^\n  File \"/Users/newaccount/.local/share/uv/python/cpython-3.13.11-macos-aarch64-none/lib/python3.13/concurrent/futures/_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"/Users/newaccount/.local/share/uv/tools/harbor/lib/python3.13/site-packages/tenacity/asyncio/__init__.py\", line 114, in __call__\n    result = await fn(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/newaccount/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/trial/trial.py\", line 268, in _verify_with_retry\n    self._result.verifier_result = await asyncio.wait_for(\n                                   ^^^^^^^^^^^^^^^^^^^^^^^\n    ...<2 lines>...\n    )\n    ^\n  File \"/Users/newaccount/.local/share/uv/python/cpython-3.13.11-macos-aarch64-none/lib/python3.13/asyncio/tasks.py\", line 507, in wait_for\n    return await fut\n           ^^^^^^^^^\n  File \"/Users/newaccount/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/verifier/verifier.py\", line 144, in verify\n    raise RewardFileNotFoundError(\n    ...<3 lines>...\n    )\nharbor.verifier.verifier.RewardFileNotFoundError: No reward file found at jobs/2025-12-29__20-59-04/node-graph-task__BgnmKbq/verifier/reward.txt or jobs/2025-12-29__20-59-04/node-graph-task__BgnmKbq/verifier/reward.json\n",
+        "occurred_at": "2025-12-29T20:59:07.953622"
+    },
+    "started_at": "2025-12-29T20:59:04.391377",
+    "finished_at": "2025-12-29T20:59:18.386534",
+    "environment_setup": {
+        "started_at": "2025-12-29T20:59:07.015284",
+        "finished_at": "2025-12-29T20:59:07.586175"
+    },
+    "agent_setup": {
+        "started_at": "2025-12-29T20:59:07.586242",
+        "finished_at": "2025-12-29T20:59:07.586286"
+    },
+    "agent_execution": {
+        "started_at": "2025-12-29T20:59:07.586331",
+        "finished_at": "2025-12-29T20:59:07.770648"
+    },
+    "verifier": {
+        "started_at": "2025-12-29T20:59:07.770888",
+        "finished_at": "2025-12-29T20:59:07.948892"
+    }
+}

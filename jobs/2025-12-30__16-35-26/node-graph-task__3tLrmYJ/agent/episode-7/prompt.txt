@@ -1,0 +1,55 @@
+New Terminal Output:
+
+root@dff60fd89470:/app# pgrep -fa 'node src/server.js' || true
+bash: pgrep: command not found
+root@dff60fd89470:/app# kill -9 $(pgrep -f 'node src/server.js') 2>/dev/null || true
+bash: pgrep: command not found
+root@dff60fd89470:/app# GRAPH_PORT=4001 USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions node src/server.js > /
+tmp/graph.log 2>&1 & echo $!
+[4] 4176
+4176
+root@dff60fd89470:/app# sleep 0.6; sed -n '1,120p' /tmp/graph.log || true
+node -e "fetch('http://localhost:3001/api/transactions?userId=2').then(r=>r.json()).then(j=>console.log(JSON.stringify(j))).catch(e=>console.error(e))"
+[4]+  Exit 1                  GRAPH_PORT=4001 USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions node src/server.
+js > /tmp/graph.log 2>&1
+node:events:502
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: listen EADDRINUSE: address already in use :::4001
+    at Server.setupListenHandle [as _listen2] (node:net:1908:16)
+    at listenInCluster (node:net:1965:12)
+    at Server.listen (node:net:2067:7)
+    at start (file:///app/src/server.js:261:14)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1944:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:82:21) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '::',
+  port: 4001
+}
+
+Node.js v20.19.6
+root@dff60fd89470:/app# node -e "fetch('http://localhost:3001/api/transactions?userId=2').then(r=>r.json()).then(j=>console.log(JSON.stringify(j))).catch(e=>con
+sole.error(e))"
+[{"id":"4","userId":"2","amount":2000,"type":"income","description":"Freelance","date":"2024-02-01"},{"id":"5","userId":"2","amount":100,"type":"expense","descr
+iption":"Snacks","date":"2024-02-03"},{"id":"6","userId":"2","amount":50,"type":"expense","description":"Coffee","date":"2024-02-04"},{"id":"9","userId":"2","am
+ount":500,"type":"income","description":"Freelance","date":"2024-02-10"},{"id":"12","userId":"2","amount":2000,"type":"income","description":"Freelance","date":
+"2024-02-20"}]
+root@dff60fd89470:/app# node -e "const q=async(query)=>{const r=await fetch('http://127.0.0.1:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log('\n'+await r.text())};(async()=>{await q('query GetUserWithTransactions { user(id: \"2\") { name transactions(
+limit: 3, offset: 0) { items { id amount type description } hasMore total } } }');})();"
+
+{"data":{"user":{"name":"Kelvin Hart","transactions":{"items":[{"id":"4","amount":2000,"type":"income","description":"Freelance"},{"id":"9","amount":500,"type":
+"income","description":"Freelance"}],"hasMore":true,"total":2}}}}
+
+root@dff60fd89470:/app# node -e "const q=async(query)=>{const r=await fetch('http://127.0.0.1:4001/graphql',{method:'POST',headers:{'Content-Type':'application/
+json'},body:JSON.stringify({query})});console.log('\n'+await r.text())};(async()=>{await q('query GetInvalidUser { user(id: \"99999\") { name } }');})();"
+
+{"errors":[{"message":"User with id 99999 not found","locations":[{"line":1,"column":24}],"path":["user"],"extensions":{"code":"INTERNAL_SERVER_ERROR","stacktra
+ce":["Error: User with id 99999 not found","    at file:///app/src/server.js:65:18","    at process.processTicksAndRejections (node:internal/process/task_queues
+:95:5)","    at async Promise.all (index 0)"]}}],"data":{"user":null}}
+
+root@dff60fd89470:/app#

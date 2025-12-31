@@ -1,0 +1,44 @@
+New Terminal Output:
+
+root@f112a9981fea:/app# ls -la
+total 248
+drwxr-xr-x   1 root root   4096 Dec 30 23:34 .
+drwxr-xr-x   1 root root   4096 Dec 31 01:59 ..
+drwxr-xr-x 308 root root  12288 Dec 30 23:34 node_modules
+-rw-r--r--   1 root root 224473 Dec 29 07:24 package-lock.json
+-rw-r--r--   1 root root    989 Dec 29 07:24 package.json
+drwxr-xr-x   2 root root   4096 Dec 29 07:46 src
+root@f112a9981fea:/app# find . -type f -name '*.js' -o -name '*.json' -o -name '*.sh' -o -name '*.py' | head -30
+./src/resolvers.js
+./src/typeDefs.js
+./src/errorhandler.js
+./src/controller.js
+./src/mock_app.js
+./src/server.js
+./node_modules/strip-bom/index.js
+./node_modules/strip-bom/package.json
+./node_modules/imurmurhash/imurmurhash.js
+./node_modules/imurmurhash/package.json
+./node_modules/imurmurhash/imurmurhash.min.js
+./node_modules/delayed-stream/lib/delayed_stream.js
+./node_modules/delayed-stream/package.json
+./node_modules/tr46/index.js
+./node_modules/tr46/lib/mappingTable.json
+./node_modules/tr46/package.json
+./node_modules/inflight/inflight.js
+./node_modules/inflight/package.json
+./node_modules/jest-worker/node_modules/supports-color/browser.js
+./node_modules/jest-worker/node_modules/supports-color/index.js
+./node_modules/jest-worker/node_modules/supports-color/package.json
+./node_modules/jest-worker/package.json
+./node_modules/jest-worker/build/types.js
+./node_modules/jest-worker/build/Farm.js
+./node_modules/jest-worker/build/index.js
+./node_modules/jest-worker/build/workers/messageParent.js
+./node_modules/jest-worker/build/workers/ChildProcessWorker.js
+./node_modules/jest-worker/build/workers/threadChild.js
+./node_modules/jest-worker/build/workers/NodeThreadsWorker.js
+./node_modules/jest-worker/build/workers/processChild.js
+find: ‘standard output’: Broken pipe
+find: write error
+root@f112a9981fea:/app#

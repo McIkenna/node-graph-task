@@ -1,0 +1,43 @@
+Current Terminal Screen:
+bash: cannot set terminal process group (-1): Inappropriate ioctl for device
+bash: no job control in this shell
+  { id: '14', userId: '3', amount: 1500, type: 'income', description: 'Salary', date: '2023-10-15' },
+  { id: '15', userId: '5', amount: 120, type: 'expense', description: 'Groceries', date: '2025-11-16' },
+  { id: '16', userId: '1', amount: 199, type: 'expense', description: 'Utilities', date: '2024-01-17' },
+  { id: '17', userId: '2', amount: 500, type: 'income', description: 'Freelance', date: '2024-09-10' }
+];
+
+// Middleware
+app.use(express.json());
+
+// Users endpoints
+app.get('/api/users', (req, res) => {
+  const { limit = 10, offset = 0 } = req.query;
+  const result = users.slice(Number(offset), Number(offset) + Number(limit));
+  res.json(result);
+});
+
+app.get('/api/users/:id', (req, res) => {
+  const user = users.find(u => u.id === req.params.id);
+  res.json(user);
+});
+
+// Transactions endpoints
+app.get('/api/transactions', (req, res) => {
+  const { userId, limit = 10, offset = 0 } = req.query;
+  let result = userId
+    ? transactions.filter(t => t.userId === userId)
+    : transactions;
+
+  result = result.slice(Number(offset), Number(offset) + Number(limit));
+  res.json(result);
+});
+
+app.get('/api/transactions/:id', (req, res) => {
+  const transaction = transactions.find(t => t.id === req.params.id);
+  res.json(transaction);
+});
+
+app.listen(3001, () => {
+  console.log('Mock REST API running on http://localhost:3001');
+});root@68d32b00c790:/app#

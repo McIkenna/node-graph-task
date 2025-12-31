@@ -1,0 +1,94 @@
+New Terminal Output:
+
+root@deb5bf14c7d1:/app# bash tests/test.sh
+Mock REST API failed to start
+Terminated
+root@deb5bf14c7d1:/app# cat > tests/test.sh << 'EOF'
+> #!/usr/bin/env bash
+> set -euo pipefail
+>
+> # Start mock REST API
+> node src/mock_app.js > /tmp/mock_rest.log 2>&1 &
+> MOCK_PID=$!
+>
+> # Ensure cleanup on exit
+> cleanup() {
+>   kill ${MOCK_PID} >/dev/null 2>&1 || true
+>   kill ${GQL_PID:-0} >/dev/null 2>&1 || true
+> }
+> trap cleanup EXIT
+>
+> # Wait for mock REST to be ready (without curl)
+> for i in {1..50}; do
+>   if node tests/wait.js http://localhost:3001/api/users >/dev/null 2>&1; then
+>     break
+>   fi
+>   sleep 0.2
+>   if [ "$i" -eq 50 ]; then
+>     echo "Mock REST API failed to start" >&2
+>     exit 1
+>   fi
+> done
+>
+> # Start GraphQL server
+> API_URL="http://localhost:3001" node src/server.js > /tmp/graphql.log 2>&1 &
+> GQL_PID=$!
+>
+> # Wait for GraphQL server to be ready (no curl)
+> printf 'query{__typename}\n' > /tmp/ping.gql
+> for i in {1..50}; do
+>   if node tests/run_query.js http://localhost:4001/ /tmp/ping.gql '{}' >/dev/null 2>&1; then
+>     break
+>   fi
+>   sleep 0.2
+>   if [ "$i" -eq 50 ]; then
+>     echo "GraphQL server failed to start" >&2
+>     exit 1
+>   fi
+> done
+>
+> # Run the query using node (no curl/jq required)
+> RESP=$(node tests/run_query.js http://localhost:4001/ tests/query.graphql '{"id":"1","limit":5,"offset":0}')
+> echo "$RESP" | node tests/transform.js
+> EOF
+root@deb5bf14c7d1:/app# chmod +x tests/test.sh
+root@deb5bf14c7d1:/app# bash tests/test.sh
+{
+  "id": "1",
+  "name": "John Ham",
+  "items": [
+    {
+      "id": "1",
+      "userId": "1",
+      "amount": 6000,
+      "type": "income",
+      "description": "Salary from work",
+      "date": "2025-01-15"
+    },
+    {
+      "id": "3",
+      "userId": "1",
+      "amount": 400,
+      "type": "expense",
+      "description": "Utilities",
+      "date": "2024-01-17"
+    },
+    {
+      "id": "8",
+      "userId": "1",
+      "amount": 400,
+      "type": "expense",
+      "description": "Utilities",
+      "date": "2022-01-17"
+    },
+    {
+      "id": "16",
+      "userId": "1",
+      "amount": 199,
+      "type": "expense",
+      "description": "Utilities",
+      "date": "2024-01-17"
+    }
+  ]
+}
+root@deb5bf14c7d1:/app#

@@ -1,0 +1,133 @@
+New Terminal Output:
+
+root@68d32b00c790:/app# ls -la
+total 248
+drwxr-xr-x   1 root root   4096 Dec 30 00:08 .
+drwxr-xr-x   1 root root   4096 Dec 30 03:23 ..
+drwxr-xr-x 308 root root  12288 Dec 30 00:08 node_modules
+-rw-r--r--   1 root root 224473 Dec 29 07:24 package-lock.json
+-rw-r--r--   1 root root    989 Dec 29 07:24 package.json
+drwxr-xr-x   2 root root   4096 Dec 29 07:46 src
+root@68d32b00c790:/app# ls -la /app
+total 248
+drwxr-xr-x   1 root root   4096 Dec 30 00:08 .
+drwxr-xr-x   1 root root   4096 Dec 30 03:23 ..
+drwxr-xr-x 308 root root  12288 Dec 30 00:08 node_modules
+-rw-r--r--   1 root root 224473 Dec 29 07:24 package-lock.json
+-rw-r--r--   1 root root    989 Dec 29 07:24 package.json
+drwxr-xr-x   2 root root   4096 Dec 29 07:46 src
+root@68d32b00c790:/app# pwd
+/app
+root@68d32b00c790:/app# cat package.json
+{
+  "name": "apollo-graphql-task",
+  "version": "1.0.0",
+  "description": "Apollo GraphQL server",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js",
+    "mock": "node src/mock_app.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test:coverage": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage",
+    "test_output": "bash ./tests/test.sh",
+    "test:unit": "bash ./tests/test.sh unit",
+    "test:coverage_sh": "./tests/test.sh coverage"
+  },
+  "dependencies": {
+    "@apollo/server": "^4.9.5",
+    "axios": "^1.6.2",
+    "dataloader": "^2.2.2",
+    "dotenv": "^17.2.3",
+    "graphql": "^16.8.1",
+    "graphql-tag": "^2.12.6"
+  },
+  "devDependencies": {
+    "@jest/globals": "^30.2.0",
+    "jest": "^29.7.0",
+    "jest-ctrf-json-reporter": "^0.0.10"
+  },
+  "directories": {
+    "test": "tests"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
+root@68d32b00c790:/app# ls -la src
+total 36
+drwxr-xr-x 2 root root 4096 Dec 29 07:46 .
+drwxr-xr-x 1 root root 4096 Dec 30 00:08 ..
+-rw-r--r-- 1 root root 2530 Dec 29 07:45 controller.js
+-rw-r--r-- 1 root root  391 Dec 24 04:58 errorhandler.js
+-rw-r--r-- 1 root root 3193 Dec 29 07:01 mock_app.js
+-rw-r--r-- 1 root root 4337 Dec 29 07:10 resolvers.js
+-rw-r--r-- 1 root root  858 Dec 29 06:33 server.js
+-rw-r--r-- 1 root root  839 Dec 25 04:01 typeDefs.js
+root@68d32b00c790:/app# ls -la tests
+ls: cannot access 'tests': No such file or directory
+root@68d32b00c790:/app# grep -R "apollo\|graphql\|server" -n .
+./src/resolvers.js:2:import { not_found, internal_server_error, bad_request } from './errorhandler.js';
+./src/resolvers.js:55:        throw internal_server_error('Failed to fetch transactions');
+./src/resolvers.js:75:        throw internal_server_error(`Failed to calculate summary for user ${userId}`);
+./src/resolvers.js:98:         throw internal_server_error(`Error fetching from users transactions for user ${error}`);
+./src/resolvers.js:118:        throw internal_server_error(`Error calculating from user summary for user ${parent.id}:`);
+./src/typeDefs.js:1:import gql from 'graphql-tag';
+./src/errorhandler.js:1:import { GraphQLError } from "graphql";
+./src/errorhandler.js:7:export const internal_server_error = (message) => new GraphQLError(message, {
+./src/controller.js:3:import { internal_server_error, not_found } from './errorhandler.js';
+./src/controller.js:25:          throw internal_server_error(`Error loading user ${userIds[idx]}:`);
+./src/controller.js:30:      throw internal_server_error(`'Error creating user`);
+./src/controller.js:47:          throw internal_server_error(`Error loading transaction ${transactionIds[idx]}:`);
+./src/controller.js:52:      throw internal_server_error('Error creating transaction');
+./src/server.js:1:import { ApolloServer }  from '@apollo/server';
+./src/server.js:2:import { startStandaloneServer } from '@apollo/server/standalone';
+./src/server.js:6:import { internal_server_error } from './errorhandler.js';
+./src/server.js:8:const server = new ApolloServer({
+./src/server.js:13:// console.log('server -->', server)
+./src/server.js:14:// Start server
+./src/server.js:15:startStandaloneServer(server, {
+./src/server.js:27:  throw internal_server_error(`Unable to start the server`)
+./node_modules/delayed-stream/Readme.md:13:The following example shows how to write a http echo server that delays its
+./node_modules/@babel/helper-globals/data/browser-upper.json:226:  "FileSystemObserver",
+./node_modules/@babel/helper-globals/data/browser-upper.json:406:  "IntersectionObserver",
+./node_modules/@babel/helper-globals/data/browser-upper.json:407:  "IntersectionObserverEntry",
+./node_modules/@babel/helper-globals/data/browser-upper.json:473:  "MutationObserver",
+./node_modules/@babel/helper-globals/data/browser-upper.json:529:  "PerformanceObserver",
+./node_modules/@babel/helper-globals/data/browser-upper.json:530:  "PerformanceObserverEntryList",
+./node_modules/@babel/helper-globals/data/browser-upper.json:555:  "PressureObserver",
+./node_modules/@babel/helper-globals/data/browser-upper.json:577:  "Reporti
+[... output limited to 10000 bytes; 72 interior bytes omitted ...]
+lySourceMap(aSourceMapConsumer, aSourceFile, aSourceMapPath) {\n\t    var sourceFile = aSourceFile;\n\t    // If a
+SourceFile is omitted, we will use the file property of the SourceMap\n\t    if (aSourceFile == null) {\n\t      if (aSourceMapConsumer.file == null) {\n\t
+   throw new Error(\n\t          'SourceMapGenerator.prototype.applySourceMap requires either an explicit source file, ' +\n\t          'or the source map\\'s \
+"file\" property. Both were omitted.'\n\t        );\n\t      }\n\t      sourceFile = aSourceMapConsumer.file;\n\t    }\n\t    var sourceRoot = this._sourceRoot;
+\n\t    // Make \"sourceFile\" relative if an absolute Url is passed.\n\t    if (sourceRoot != null) {\n\t      sourceFile = util.relative(sourceRoot, sourceFil
+e);\n\t    }\n\t    // Applying the SourceMap can add and remove items from the sources and\n\t    // the names array.\n\t    var newSources = new ArraySet();\n
+\t    var newNames = new ArraySet();\n\t\n\t    // Find mappings for the \"sourceFile\"\n\t    this._mappings.unsortedForEach(function (mapping) {\n\t      if (
+mapping.source === sourceFile && mapping.originalLine != null) {\n\t        // Check if it can be mapped by the source map, then update the mapping.\n\t
+var original = aSourceMapConsumer.originalPositionFor({\n\t          line: mapping.originalLine,\n\t          column: mapping.originalColumn\n\t        });\n\t
+       if (original.source != null) {\n\t          // Copy mapping\n\t          mapping.source = original.source;\n\t          if (aSourceMapPath != null) {\n\t
+            mapping.source = util.join(aSourceMapPath, mapping.source)\n\t          }\n\t          if (sourceRoot != null) {\n\t            mapping.source = uti
+l.relative(sourceRoot, mapping.source);\n\t          }\n\t          mapping.originalLine = original.line;\n\t          mapping.originalColumn = original.column;
+\n\t          if (original.name != null) {\n\t            mapping.name = original.name;\n\t          }\n\t        }\n\t      }\n\t\n\t      var source = mapping
+.source;\n\t      if (source != null && !newSources.has(source)) {\n\t        newSources.add(source);\n\t      }\n\t\n\t      var name = mapping.name;\n\t
+if (name != null && !newNames.has(name)) {\n\t        newNames.add(name);\n\t      }\n\t\n\t    }, this);\n\t    this._sources = newSources;\n\t    this._names
+= newNames;\n\t\n\t    // Copy sourcesContents of applied map.\n\t    aSourceMapConsumer.sources.forEach(function (sourceFile) {\n\t      var content = aSourceM
+apConsumer.sourceContentFor(sourceFile);\n\t      if (content != null) {\n\t        if (aSourceMapPath != null) {\n\t          sourceFile = util.join(aSourceMap
+Path, sourceFile);\n\t        }\n\t        if (sourceRoot != null) {\n\t          sourceFile = util.relative(sourceRoot, sourceFile);\n\t        }\n\t        th
+is.setSourceContent(sourceFile, content);\n\t      }\n\t    }, this);\n\t  };\n\t\n\t/**\n\t * A mapping can have one of the three levels of data:\n\t *\n\t *
+ 1. Just the generated position.\n\t *   2. The Generated position, original position, and original source.\n\t *   3. Generated and original position, original
+ source, as well as a name\n\t *      token.\n\t *\n\t * To maintain consistency, we validate that any new mapping being added falls\n\t * in to one of these ca
+tegories.\n\t */\n\tSourceMapGenerator.prototype._validateMapping =\n\t  function SourceMapGenerator_validateMapping(aGenerated, aOriginal, aSource,\n\t
+                                      aName) {\n\t    // When aOriginal is truthy but has empty values for .line and .column,\n\t    // it is most likely a prog
+rammer error. In this case we throw a very\n\t    // specific error message to try to guide them the right way.\n\t    // For example: https://github.com/Polyme
+r/polymer-bundler/pull/519\n\t    if (aOriginal && typeof aOriginal.line !== 'number' && typeof aOriginal.column !== 'number') {\n\t        throw new Error(\n\t
+            'original.line and original.column are not numbers -- you probably meant to omit ' +\n\t            'the original mapping entirely and only map the
+generated position. If so, pass ' +\n\t            'null for the original mapping instead of an object with empty or null values.'\n\t        );\n\t    }\n\t\n\
+t    if (aGenerated && 'line' in aGenerated && 'column' in aGenerated\n\t        && aGenerated.line > 0 && aGenerated.column >= 0\n\t        && !aOriginal && !a
+Source && !aName) {\n\t      // Case 1.\n\t      return;\n\t    }\n\t    else if (aGenerated && 'line' in aGenerated && 'column' in aGenerated\n\t             &
+& aOriginal && 'line' in aOriginal && 'column' in aOriginal\n\t             && aGenerated.line > 0 && aGenerated.column >= 0\n\t             && aOriginal.line >
+ 0 && aOriginal.column >= 0\n\t             && aSource) {\n\t      // Cases 2 and 3.\n\t      return;\n\t    }\n\t    else {\n\t      throw new Error('Invalid m
+apping: ' + JSON.stringify({\n\t        generated: aGenerated,\n\t        source: aSou

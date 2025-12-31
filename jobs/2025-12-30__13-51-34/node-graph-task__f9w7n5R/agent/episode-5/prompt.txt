@@ -1,0 +1,43 @@
+Current Terminal Screen:
+bash: cannot set terminal process group (-1): Inappropriate ioctl for device
+bash: no job control in this shell
+      "name": "Alice Johnson",
+      "transactions": {
+        "items": [
+          {
+            "amount": 1500,
+            "type": "income"
+          },
+          {
+            "amount": -50,
+            "type": "expense"
+          },
+          {
+            "amount": -20,
+            "type": "expense"
+          }
+        ],
+        "hasMore": true
+      }
+    }
+  }
+}
+root@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'qu
+ery{ transactions(limit:2, offset:0){ items{ id } hasMore } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e
+); process.exit(1);});"
+{
+  "data": {
+    "transactions": {
+      "items": [
+        {
+          "id": "1"
+        },
+        {
+          "id": "2"
+        }
+      ],
+      "hasMore": true
+    }
+  }
+}
+root@0dba24f6a0e2:/app#

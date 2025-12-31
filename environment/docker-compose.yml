@@ -1,0 +1,39 @@
+services:
+  graph-mock-api:
+    image: ${MAIN_IMAGE_NAME_API}
+    build:
+      context: ..
+      dockerfile: environment/Dockerfile  # Fixed: specify path from context
+    container_name: apollo-graph-api
+    ports:
+      - ${API_PORT}:${API_PORT}
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL}
+    networks:
+      - graphql-network
+    command: node ./src/mock_app.js
+    restart: unless-stopped
+
+  node-graph-task:
+    image: ${MAIN_IMAGE_NAME}
+    build:
+      context: ..
+      dockerfile: environment/Dockerfile  # Fixed: specify path from context
+    container_name: apollo-graph
+    ports:
+      - ${GRAPH_PORT}:${GRAPH_PORT}
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL}
+      API_URL: ${API_URL}
+    depends_on:
+      - graph-mock-api
+    networks:
+      - graphql-network
+    command: node ./src/server.js
+    restart: unless-stopped
+
+networks:
+  graphql-network:
+    driver: bridge

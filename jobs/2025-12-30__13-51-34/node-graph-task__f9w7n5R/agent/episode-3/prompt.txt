@@ -1,0 +1,312 @@
+New Terminal Output:
+
+root@0dba24f6a0e2:/app# cat > src/server.js << 'EOF'
+  hasMore: Boolean!
+  }
+
+  type Summary {
+    userId: ID!
+    totalIncome: Float!
+    totalExpense: Float!
+    balance: Float!
+    transactionCount: Int!
+  }
+
+  type Query {
+    user(id: ID!): User
+    users(limit: Int, offset: Int): [User!]!
+    transaction(id: ID!): Transaction
+    transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!
+    summary(userId: ID!): Summary
+  }
+`;
+
+// Axios instance
+const http = axios.create({ timeout: 5000 });
+
+// REST helpers
+async function fetchUser(id) {
+  try {
+    const resp = await http.get(`${USERS_API}/${id}`);
+    return resp.data;
+  } catch (err) {
+    if (err.response && err.response.status === 404) return new Error(`User with id ${id} not found`);
+    return new Error(`Failed to fetch user ${id}`);
+  }
+}
+
+async function fetchTransaction(id) {
+  try {
+    const resp = await http.get(`${TRANSACTIONS_API}/${id}`);
+    return resp.data;
+  } catch (err) {
+    if (err.response && err.response.status === 404) return new Error(`Transaction with id ${id} n> import express from 'express';
+> import cors from 'cors';
+> import bodyParser from 'body-parser';
+> import axios from 'axios';
+> import DataLoader from 'dataloader';
+> import { ApolloServer } from '@apollo/server';
+> import { expressMiddleware } from '@apollo/server/express4';
+> import { GraphQLError } from 'graphql';
+> import { not_found, bad_request, internal_server_error, formatGraphQLError } from './errorhandler.js';
+elpers
+function validateId(id, fieldName = 'id') {
+  if (id === undefined || id === null) throw bad_request(`${fieldName} is required`);
+  if (typeof id !== 'string' && typeof id !== 'number') throw bad_request(`${fieldName} must be a string or number`);
+  const s = String(id).trim();
+  if (s.length === 0) throw bad_request(`${fieldName} cannot be empty`);
+  return s;
+}
+
+function validatePagination(limit, offset) {
+  let l = limit === undefined ? 10 : Number(limit);
+  let o = offset === undefined ? 0 : Number(offset);
+  if (Number.isNaN(l) || l < 0) throw bad_request('limit must be a non-negative number');
+  if (Number.isNaN(o) || o < 0) throw bad_request('offset must be a non-negative number');
+  l = Math.min(l, 1000);
+  return { limit: l, offset: o };
+}
+
+// Make DataLoader return value-or-error without rejecting the load promise
+const safeLoad = async (loader, key) => {
+  try {
+    const v = await loader.load(key);
+    return v;
+  } catch (e) {
+    return e; // capture Error from DataLoader and treat as value for mapping
+  }
+};
+
+const resolvers = {
+  Query: {
+    user: async (_, { id }, ctx) => {
+      try {
+        const userId = validateId(id, 'id');
+        const result = await safeLoad(ctx.loaders.userLoader, userId);
+        if (result instanceof Error) throw not_found(result.message);
+        return result;
+      } catch (err) {
+        console.error('Query.user error:', err);
+        if (err instanceof GraphQLError) throw err;
+ >
+> const USERS_API = process.env.USERS_API || 'http://localhost:3001/api/users';
+> const TRANSACTIONS_API = process.env.TRANSACTIONS_API || 'http://localhost:3001/api/transactions';
+>
+> const typeDefs = `#graphql
+>   type User {
+>     id: ID!
+>     name: String!
+>     email: String!
+>     transactions(limit: Int, offset: Int): TransactionConnection!
+>     summary: Summary!
+>   }
+>
+>   type Transaction {
+>     id: ID!
+>     userId: ID!
+>     amount: Float!
+>     type: String!
+>     description: String
+>     date: String!
+>     user: User
+>   }
+>
+>   type TransactionConnection {
+>     items: [Transaction!]!
+>     total: Int!
+>     hasMore: Boolean!
+>   }
+>
+>   type Summary {
+>     userId: ID!
+>     totalIncome: Float!
+>     totalExpense: Float!
+>     balance: Float!
+d(id, 'id');
+        const result = await safeLoad(ctx.loaders.tra>     transactionCount: Int!
+oader, txId);
+    >   }
+>
+>   type Query {
+>     user(id: ID!): User
+>     users(limit: Int, offset: Int): [User!]!
+>     transaction(id: ID!): Transaction
+>     transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!
+>     summary(userId: ID!): Summary
+>   }
+> `;
+>
+> // Axios instance
+> const http = axios.create({ timeout: 5000 });
+>
+> // REST helpers
+> async function fetchUser(id) {
+>   try {
+>     const resp = await http.get(`${USERS_API}/${id}`);
+>     return resp.data;
+>   } catch (err) {
+>     if (err.response && err.response.status === 404) return new Error(`User with id ${id} not found`);
+>     return new Error(`Failed to fetch user ${id}`);
+>   }
+> }
+>
+> async function fetchTransaction(id) {
+>   try {
+>     const resp = await http.get(`${TRANSACTIONS_API}/${id}`);
+>     return resp.data;
+>   } catch (err) {
+>     if (err.response && err.response.status === 404) return new Error(`Transaction with id ${id} not found`);
+>     return new Error(`Failed to fetch transaction ${id}`);
+>   }
+> }
+>
+> async function listUsers(limit = 100, offset = 0) {
+>   const params = { limit, offset };
+>   const resp = aw
+[... output limited to 10000 bytes; 70 interior bytes omitted ...]
+SERS_API=${USERS_API}`);
+>     console.log(`TRANSACTIONS_API=${TRANSACTIONS_API}`);
+>   });
+> }
+>
+> start().catch(err => {
+>   console.error('Failed to start server:', err);
+>   process.exit(1);
+> });
+> EOF
+root@0dba24f6a0e2:/app# pkill -f 'src/mock_app.js' >/dev/null 2>&1 || true; pkill -f 'src/server.js' >/dev/null 2>&1 || true
+root@0dba24f6a0e2:/app# node src/mock_app.js &
+[5] 3458
+root@0dba24f6a0e2:/app# node:events:502
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: listen EADDRINUSE: address already in use :::3001
+    at Server.setupListenHandle [as _listen2] (node:net:1908:16)
+    at listenInCluster (node:net:1965:12)
+    at Server.listen (node:net:2067:7)
+    at Function.listen (/app/node_modules/express/lib/application.js:635:24)
+    at file:///app/src/mock_app.js:81:5
+    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)
+    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1944:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:82:21) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '::',
+  port: 3001
+}
+
+Node.js v20.19.6
+NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/server.js &
+[6] 3475
+[5]   Exit 1                  node src/mock_app.js
+root@0dba24f6a0e2:/app# node:events:502
+      throw er; // Unhandled 'error' event
+      ^
+
+Error: listen EADDRINUSE: address already in use :::4001
+    at Server.setupListenHandle [as _listen2] (node:net:1908:16)
+    at listenInCluster (node:net:1965:12)
+    at Server.listen (node:net:2067:7)
+    at Function.listen (/app/node_modules/express/lib/application.js:635:24)
+    at start (file:///app/src/server.js:298:7)
+Emitted 'error' event on Server instance at:
+    at emitErrorNT (node:net:1944:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:82:21) {
+  code: 'EADDRINUSE',
+  errno: -98,
+  syscall: 'listen',
+  address: '::',
+  port: 4001
+}
+
+Node.js v20.19.6
+node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ user(id:"99999"){ n
+ame } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e); process.exit(1);});"
+[DataLoader] userLoader batch: [ '99999' ]
+Query.user error: Error: User with id 99999 not found
+    at fetchUser (file:///app/src/server.js:65:61)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async Promise.all (index 0)
+    at async DataLoader.cache [as _batchLoadFn] (file:///app/src/server.js:98:21)
+{
+  "errors": [
+    {
+      "message": "Failed to resolve user",
+      "locations": [
+        {
+          "line": 1,
+          "column": 8
+        }
+      ],
+      "path": [
+        "user"
+      ],
+      "extensions": {
+        "code": "INTERNAL_SERVER_ERROR",
+        "stacktrace": [
+          "GraphQLError: Failed to resolve user",
+          "    at internal_server_error (file:///app/src/errorhandler.js:11:51)",
+          "    at Object.user (file:///app/src/server.js:141:15)",
+          "    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)"
+        ]
+      }
+    }
+  ],
+  "data": {
+    "user": null
+  }
+}
+[6]+  Exit 1                  NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/
+server.js
+root@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'qu
+ery{ user(id:"1"){ name transactions(limit:3){ items{ amount type } hasMore } } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch
+(e=>{console.error(e); process.exit(1);});"
+[DataLoader] userLoader batch: [ '1' ]
+{
+  "data": {
+    "user": {
+      "name": "Alice Johnson",
+      "transactions": {
+        "items": [
+          {
+            "amount": 1500,
+            "type": "income"
+          },
+          {
+            "amount": -50,
+            "type": "expense"
+          },
+          {
+            "amount": -20,
+            "type": "expense"
+          }
+        ],
+        "hasMore": true
+      }
+    }
+  }
+}
+root@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'qu
+ery{ transactions(limit:2, offset:0){ items{ id } hasMore } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e
+); process.exit(1);});"
+{
+  "data": {
+    "transactions": {
+      "items": [
+        {
+          "id": "1"
+        },
+        {
+          "id": "2"
+        }
+      ],
+      "hasMore": true
+    }
+  }
+}
+root@0dba24f6a0e2:/app#

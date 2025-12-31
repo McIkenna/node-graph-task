@@ -1,0 +1,31 @@
+{
+  "analysis": "We have an Apollo GraphQL project under /app with existing src files and dependencies installed. There's no tests directory yet. We need to inspect the current server, schema, resolvers, controllers, error handling, and mock REST app to ensure they meet requirements and to write appropriate Jest tests under /app/tests/server.test.js. The terminal has only shown the tail of mock_app.js; we should print full contents of all relevant files.",
+  "plan": "- Print full contents of src/server.js, src/typeDefs.js, src/resolvers.js, src/controller.js, src/errorhandler.js, and src/mock_app.js to verify current implementation.\n- Based on the content, plan how to write tests and adjust code if necessary (e.g., export a createServer for testing).",
+  "commands": [
+    {
+      "keystrokes": "cat src/server.js\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "cat src/typeDefs.js\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "cat src/resolvers.js\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "cat src/controller.js\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "cat src/errorhandler.js\n",
+      "duration": 0.1
+    },
+    {
+      "keystrokes": "cat src/mock_app.js\n",
+      "duration": 0.1
+    }
+  ],
+  "task_complete": false
+}

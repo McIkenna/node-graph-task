@@ -1,0 +1,841 @@
+[?2004hroot@deb5bf14c7d1:/app# asciinema rec --stdin /logs/agent/recording.cast
+[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
+[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
+[?2004hroot@deb5bf14c7d1:/app# clear
+[?2004l[H[J[3J[?2004hroot@deb5bf14c7d1:/app# ls -la
+[?2004ltotal 248
+drwxr-xr-x   1 root root   4096 Dec 30 00:08 .
+drwxr-xr-x   1 root root   4096 Dec 30 18:58 ..
+drwxr-xr-x 308 root root  12288 Dec 30 00:08 node_modules
+-rw-r--r--   1 root root 224473 Dec 29 07:24 package-lock.json
+-rw-r--r--   1 root root    989 Dec 29 07:24 package.json
+drwxr-xr-x   2 root root   4096 Dec 29 07:46 src
+[?2004hroot@deb5bf14c7d1:/app# cat package.json
+[?2004l{
+  "name": "apollo-graphql-task",
+  "version": "1.0.0",
+  "description": "Apollo GraphQL server",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js",
+    "mock": "node src/mock_app.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test:coverage": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage",
+    "test_output": "bash ./tests/test.sh",
+    "test:unit": "bash ./tests/test.sh unit",
+    "test:coverage_sh": "./tests/test.sh coverage"
+  },
+  "dependencies": {
+    "@apollo/server": "^4.9.5",
+    "axios": "^1.6.2",
+    "dataloader": "^2.2.2",
+    "dotenv": "^17.2.3",
+    "graphql": "^16.8.1",
+    "graphql-tag": "^2.12.6"
+  },
+  "devDependencies": {
+    "@jest/globals": "^30.2.0",
+    "jest": "^29.7.0",
+    "jest-ctrf-json-reporter": "^0.0.10"
+  },
+  "directories": {
+    "test": "tests"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
+[?2004hroot@deb5bf14c7d1:/app# ls -la src
+[?2004ltotal 36
+drwxr-xr-x 2 root root 4096 Dec 29 07:46 .
+drwxr-xr-x 1 root root 4096 Dec 30 00:08 ..
+-rw-r--r-- 1 root root 2530 Dec 29 07:45 controller.js
+-rw-r--r-- 1 root root  391 Dec 24 04:58 errorhandler.js
+-rw-r--r-- 1 root root 3193 Dec 29 07:01 mock_app.js
+-rw-r--r-- 1 root root 4337 Dec 29 07:10 resolvers.js
+-rw-r--r-- 1 root root  858 Dec 29 06:33 server.js
+-rw-r--r-- 1 root root  839 Dec 25 04:01 typeDefs.js
+[?2004hroot@deb5bf14c7d1:/app# sed -n '1,200p' src/index.js
+[?2004lsed: can't read src/index.js: No such file or directory
+[?2004hroot@deb5bf14c7d1:/app# sed -n '1,200p' src/server.js
+[?2004limport { ApolloServer }  from '@apollo/server';
+import { startStandaloneServer } from '@apollo/server/standalone';
+import {typeDefs} from './typeDefs.js'
+import {resolvers} from './resolvers.js'
+import {createUserLoader,createTransactionLoader } from './controller.js';
+import { internal_server_error } from './errorhandler.js';
+
+const server = new ApolloServer({
+  typeDefs,
+  resolvers
+});
+
+// console.log('server -->', server)
+// Start server
+startStandaloneServer(server, {
+  context: async () => ({
+    dataSources: {
+      userLoader: createUserLoader(),
+      transactionLoader: createTransactionLoader(),
+    },
+  }),
+  listen: { port: process.env.PORT || '4001' },
+}).then(({ url }) => {
+  console.log(`Server ready at ${url}`);
+}).catch(err => {
+  // console.log('Server error: ', err)
+  throw internal_server_error(`Unable to start the server`)
+})[?2004hroot@deb5bf14c7d1:/app# sed -n '1,200p' src/schema.js
+[?2004lsed: can't read src/schema.js: No such file or directory
+[?2004hroot@deb5bf14c7d1:/app# sed -n '1,200p' src/resolvers.js
+[?2004limport {calculateSummary,fetchUsers, fetchTransactions } from './controller.js';
+import { not_found, internal_server_error, bad_request } from './errorhandler.js';
+export const resolvers = {
+  Query: {
+    user: async (_, { id }, { dataSources }) => {
+      try {
+        const user = await dataSources.userLoader.load(id);
+        if (user) {
+          return user;
+        }
+        else{
+          throw not_found('User not found');
+        }
+      } catch (error) {
+       throw not_found('User not found');
+      }
+    },
+    
+    users: async (_, { limit=10, offset=0}) => {
+      try {
+        return await fetchUsers(limit, offset);
+      } catch (error) {
+          throw not_found(`Users not found`);
+      }
+    },
+    
+    transaction: async (_, { id }, { dataSources }) => {
+      try {
+        const transaction= await dataSources.transactionLoader.load(id);
+        if (!transaction || transaction instanceof Error || transaction === null) {
+          throw not_found(`Transaction with id ${id} not found`);
+        }
+        return transaction;
+      } catch (error) {
+        throw not_found(`Transaction not found`);
+      }
+    },
+    
+    transactions: async (_, { userId, limit=10, offset=0 }) => {
+      try {
+        if (!userId || !userId.trim()) {
+          throw bad_request('userId cannot be empty');
+        }
+     
+        const allTransactions = await fetchTransactions(userId, limit + 1, offset);
+        const hasMore = allTransactions.length > limit;
+        const items = hasMore ? allTransactions.slice(0, limit) : allTransactions;
+        
+        return {
+          items,
+          total: items.length,
+          hasMore
+        };
+      } catch (error) {
+        throw internal_server_error('Failed to fetch transactions');
+      }
+    },
+    
+    summary: async (_, { userId }) => {
+      try {
+        if (!userId || !userId.trim()) {
+          throw bad_request('userId is required');
+        }
+        const transactions = await fetchTransactions(userId);
+        const summary = calculateSummary(transactions);
+        
+        return {
+          userId,
+          totalIncome: summary.totalIncome,
+          totalExpense: summary.totalExpense,
+          balance: summary.totalIncome - summary.totalExpense,
+          transactionCount: summary.transactionCount
+        };
+      } catch (error) {
+        throw internal_server_error(`Failed to calculate summary for user ${userId}`);
+      }
+    }
+  },
+  
+  User: {
+    transactions: async (parent, { limit=10, offset=0}) => {
+      try {
+        if (!parent.id || !parent.id.trim()) {
+          throw bad_request('parent.id cannot be empty');
+        }
+        
+        const allTransactions = await fetchTransactions(parent.id, limit+1, offset);
+        const hasMore = allTransactions && allTransactions.length > limit ? true : false;
+        const items = hasMore ? allTransactions.slice(0, limit) : allTransactions;
+        const counts = items.length;
+        
+        return {
+          items,
+          total: counts,
+          hasMore
+        };
+      } catch (error) {
+         throw internal_server_error(`Error fetching from users transactions for user ${error}`);
+      }
+    },
+    
+    summary: async (parent) => {
+      try {
+        if (!parent.id || !parent.id.trim()) {
+          throw bad_request('parent.id cannot be empty');
+        }
+        const transactions = await fetchTransactions(parent.id);
+        const summary = calculateSummary(transactions);
+        
+        return {
+          userId: parent.id,
+          totalIncome: summary.totalIncome,
+          totalExpense: summary.totalExpense,
+          balance: summary.totalIncome - summary.totalExpense,
+          transactionCount: summary.transactionCount
+        };
+      } catch (error) {
+        throw internal_server_error(`Error calculating from user summary for user ${parent.id}:`);
+        // return {
+        //   userId: parent.id,
+        //   totalIncome: 0,
+        //   totalExpense: 0,
+        //   balance: 0,
+        //   transactionCount: 0
+        // };
+      }
+    }
+  },
+  
+  Transaction: {
+    user: async (parent, _, { dataSources }) => {
+      try {
+        return await dataSources.userLoader.load(parent.userId);
+      } catch (error) {
+        throw not_found(`Error fetching user for transaction ${parent.id}:`)
+      }
+    }
+  }
+}
+
+[?2004hroot@deb5bf14c7d1:/app# sed -n '1,220p' src/controller.js
+[?2004limport DataLoader from 'dataloader';
+import axios from 'axios';
+import { internal_server_error, not_found } from './errorhandler.js';
+import dotenv from "dotenv";
+dotenv.config();
+
+
+const apiClient = axios.create({
+  baseURL: process.env.API_URL || "http://localhost:3001"
+});
+
+// DataLoader factory functions
+export const createUserLoader = () => {
+  return new DataLoader(async (userIds) => {
+    try {
+      const responses = await Promise.all(
+        userIds.map(id => 
+          apiClient.get(`/api/users/${id}`)
+            .catch(err => ({ error: err, id }))
+        )
+      );
+      
+      return responses.map((res, idx) => {
+        if (res.error) {
+          throw internal_server_error(`Error loading user ${userIds[idx]}:`);
+        }
+        return res.data;
+      });
+    } catch (error) {
+      throw internal_server_error(`'Error creating user`);
+    }
+  });
+};
+
+export const createTransactionLoader = () => {
+  return new DataLoader(async (transactionIds) => {
+    try {
+      const responses = await Promise.all(
+        transactionIds.map(id =>
+          apiClient.get(`/api/transactions/${id}`)
+            .catch(err => ({ error: err, id }))
+        )
+      );
+      
+      return responses.map((res, idx) => {
+        if (res.error) {
+          throw internal_server_error(`Error loading transaction ${transactionIds[idx]}:`);
+        }
+        return res.data;
+      });
+    } catch (error) {
+      throw internal_server_error('Error creating transaction');
+    }
+  });
+};
+
+// Function to fetch users
+export const fetchUsers = async (limit=10, offset=0) => {
+  try {
+    const params = { limit, offset };
+    const response = await apiClient.get('/api/users/', {
+      params
+    });
+    return response.data;
+  } catch (error) {
+    throw not_found('Unable to fetch users')
+    
+  }
+};
+
+export const fetchTransactions = async (userId = null, limit=10, offset=0) => {
+  try {
+    const params = { limit, offset };
+    if (userId) params.userId = userId;
+    
+    const response = await apiClient.get('/api/transactions/', { params });
+    return response.data;
+  } catch (error) {
+    throw not_found('Unable to fetch transactions')
+  }
+};
+
+export const calculateSummary = (transactions) => {
+
+  return transactions.reduce((acc, txn) => {
+    if (txn.type === 'income') {
+      acc.totalIncome += txn.amount;
+    } else if (txn.type === 'expense') {
+      acc.totalExpense += txn.amount;
+    }
+    acc.transactionCount++;
+    return acc;
+  }, { totalIncome: 0, totalExpense: 0, transactionCount: 0 });
+};
+[?2004hroot@deb5bf14c7d1:/app# sed -n '221,500p' src/controller.js
+[?2004l[?2004hroot@deb5bf14c7d1:/app# sed -n '1,200p' src/typeDefs.js
+[?2004limport gql from 'graphql-tag';
+export const typeDefs = gql`
+  type User {
+    id: ID!
+    name: String!
+    email: String!
+    transactions(limit: Int, offset: Int): TransactionConnection!
+    summary: Summary!
+  }
+
+  type Transaction {
+    id: ID!
+    userId: ID!
+    amount: Float!
+    type: String!
+    description: String
+    date: String!
+    user: User
+  }
+
+  type TransactionConnection {
+    items: [Transaction!]!
+    total: Int!
+    hasMore: Boolean!
+  }
+
+  type Summary {
+    userId: ID!
+    totalIncome: Float!
+    totalExpense: Float!
+    balance: Float!
+    transactionCount: Int!
+  }
+
+  type Query {
+    user(id: ID!): User
+    users(limit: Int, offset: Int): [User!]!
+    transaction(id: ID!): Transaction
+    transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!
+    summary(userId: ID!): Summary
+  }
+`;[?2004hroot@deb5bf14c7d1:/app# sed -n '1,200p' src/errorhandler.js
+[?2004limport { GraphQLError } from "graphql";
+
+export const not_found = (message) => new GraphQLError(message, {
+    extensions: {code: 'NOT_FOUND'}
+})
+
+export const internal_server_error = (message) => new GraphQLError(message, {
+    extensions: { code: 'INTERNAL_SERVER_ERROR' }
+  });
+
+export const bad_request = (message) => new GraphQLError(message, {
+  extensions: { code: 'BAD_REQUEST' }
+});[?2004hroot@deb5bf14c7d1:/app# sed -n '1,260p' src/mock_app.js
+[?2004limport express from 'express';
+
+import { not_found } from './errorhandler.js';
+
+const app = express();
+// Mock user
+
+const users = [
+  { id: '1', name: 'John Ham', email: 'jonham@gmail.com' },
+  { id: '2', name: 'Kelvin Hart', email: 'kelvinhart@gmail.com' },
+  { id: '3', name: 'Colin Ferrel', email: 'cf@gmail.com' },
+  { id: '4', name: 'Felix Dummel', email: 'felixgray@gmail.com' },
+  { id: '5', name: 'Nick cage', email: 'cagekn@gmail.com' }
+];
+
+// Mock transactions
+const transactions = [
+  { id: '1', userId: '1', amount: 6000, type: 'income', description: 'Salary from work', date: '2025-01-15' },
+  { id: '2', userId: '5', amount: 340, type: 'expense', description: 'Groceries', date: '2025-01-16' },
+  { id: '3', userId: '1', amount: 400, type: 'expense', description: 'Utilities', date: '2024-01-17' },
+  { id: '4', userId: '2', amount: 2000, type: 'income', description: 'Freelance', date: '2024-01-10' },
+  { id: '5', userId: '4', amount: 100, type: 'expense', description: 'Dinner', date: '2023-12-15' },
+  { id: '6', userId: '3', amount: 1500, type: 'income', description: 'Salary', date: '2024-10-15' },
+  { id: '7', userId: '5', amount: 200, type: 'expense', description: 'Groceries', date: '2025-01-16' },
+  { id: '8', userId: '1', amount: 400, type: 'expense', description: 'Utilities', date: '2022-01-17' },
+  { id: '9', userId: '2', amount: 500, type: 'income', description: 'Freelance', date: '2024-01-10' },
+  { id: '10', userId: '4', amount: 10, type: 'expense', description: 'Dinner', date: '2023-12-15' },
+  { id: '11', userId: '3', amount: 300, type: 'income', description: 'Salary', date: '2024-02-15' },
+  { id: '12', userId: '2', amount: 2000, type: 'income', description: 'Freelance', date: '2024-04-10' },
+  { id: '13', userId: '4', amount: 211, type: 'expense', description: 'Dinner', date: '2023-12-15' },
+  { id: '14', userId: '3', amount: 1500, type: 'income', description: 'Salary', date: '2023-10-15' },
+  { id: '15', userId: '5', amount: 120, type: 'expense', description: 'Groceries', date: '2025-11-16' },
+  { id: '16', userId: '1', amount: 199, type: 'expense', description: 'Utilities', date: '2024-01-17' },
+  { id: '17', userId: '2', amount: 500, type: 'income', description: 'Freelance', date: '2024-09-10' }
+];
+
+// Middleware
+app.use(express.json());
+
+// Users endpoints
+app.get('/api/users', (req, res) => {
+  const { limit = 10, offset = 0 } = req.query;
+  const result = users.slice(Number(offset), Number(offset) + Number(limit));
+  res.json(result);
+});
+
+app.get('/api/users/:id', (req, res) => {
+  const user = users.find(u => u.id === req.params.id);
+  res.json(user);
+});
+
+// Transactions endpoints
+app.get('/api/transactions', (req, res) => {
+  const { userId, limit = 10, offset = 0 } = req.query;
+  let result = userId 
+    ? transactions.filter(t => t.userId === userId)
+    : transactions;
+  
+  result = result.slice(Number(offset), Number(offset) + Number(limit));
+  res.json(result);
+});
+
+app.get('/api/transactions/:id', (req, res) => {
+  const transaction = transactions.find(t => t.id === req.params.id);
+  res.json(transaction);
+});
+
+app.listen(3001, () => {
+  console.log('Mock REST API running on http://localhost:3001');
+});[?2004hroot@deb5bf14c7d1:/app# mkdir -p tests
+[?2004l[?2004hroot@deb5bf14c7d1:/app# cat > tests/transform.js << 'EOF'
+[?2004l[?2004h> let input = '';
+[?2004l[?2004h> process.stdin.on('data', c => (input += c));
+[?2004l[?2004h> process.stdin.on('end', () => {
+[?2004l[?2004h>   try {
+[?2004l[?2004h>     const obj = JSON.parse(input);
+[?2004l[?2004h>     const u = obj && obj.data && obj.data.user ? obj.data.user : null;
+[?2004l[?2004h>     const out = u
+[?2004l[?2004h>       ? { id: String(u.id), name: u.name, items: (u.transactions && u.transactions.items) ? u.transactions.items : [] }
+[?2004l[?2004h>       : { id: null, name: null, items: [] };
+[?2004l[?2004h>     console.log(JSON.stringify(out, null, 2));
+[?2004l[?2004h>   } catch (e) {
+[?2004l[?2004h>     console.error('Failed to parse GraphQL response:', e.message);
+[?2004l[?2004h>     process.exit(1);
+[?2004l[?2004h>   }
+[?2004l[?2004h> });
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@deb5bf14c7d1:/app# cat > tests/test.sh << 'EOF'
+[?2004l[?2004h> #!/usr/bin/env bash
+[?2004l[?2004h> set -euo pipefail
+[?2004l[?2004h> 
+[?2004l[?2004h> # Start mock REST API
+[?2004l[?2004h> node src/mock_app.js > /tmp/mock_rest.log 2>&1 &
+[?2004l[?2004h> MOCK_PID=$!
+[?2004l[?2004h> 
+[?2004l[?2004h> # Ensure cleanup on exit
+[?2004l[?2004h> cleanup() {
+[?2004l[?2004h>   kill ${MOCK_PID} >/dev/null 2>&1 || true
+[?2004l[?2004h>   kill ${GQL_PID:-0} >/dev/null 2>&1 || true
+[?2004l[?2004h> }
+[?2004l[?2004h> trap cleanup EXIT
+[?2004l[?2004h> 
+[?2004l[?2004h> # Wait for mock REST to be ready
+[?2004l[?2004h> for i in {1..50}; do
+[?2004l[?2004h>   if curl -sSf http://localhost:3001/api/users >/dev/null 2>&1; then
+[?2004l[?2004h>     break
+[?2004l[?2004h>   fi
+[?2004l[?2004h>   sleep 0.2
+[?2004l[?2004h>   if [ "$i" -eq 50 ]; then
+[?2004l[?2004h>     echo "Mock REST API failed to start" >&2
+[?2004l[?2004h>     exit 1
+[?2004l[?2004h>   fi
+[?2004l[?2004h> done
+[?2004l[?2004h> 
+[?2004l[?2004h> # Start GraphQL server
+[?2004l[?2004h> API_URL="http://localhost:3001" node src/server.js > /tmp/graphql.log 2>&1 &
+[?2004l[?2004h> GQL_PID=$!
+[?2004l[?2004h> 
+[?2004l[?2004h> # Wait for GraphQL server to be ready
+[?2004l[?2004h> for i in {1..50}; do
+[?2004l[?2004h>   if curl -sSf -X POST http://localhost:4001/ -H 'content-type: application/json' --data '{"query":"query{__typename}"}' >/dev/null 2>&1; then
+[?2004l[?2004h>     break
+[?2004l[?2004h>   fi
+[?2004l[?2004h>   sleep 0.2
+[?2004l[?2004h>   if [ "$i" -eq 50 ]; then
+[?2004l[?2004h>     echo "GraphQL server failed to start" >&2
+[?2004l[?2004h>     exit 1
+[?2004l[?2004h>   fi
+[?2004l[?2004h> done
+[?2004l[?2004h> 
+[?2004l[?2004h> # Execute the query; fetch nested transactions to provide items in output
+[?2004l[?2004h> read -r -d '' QUERY <<'Q'
+[?2004l[?2004h> query GetUserWithItems($id: ID!, $limit: Int, $offset: Int){
+[?2004l[?2004h>   user(id: $id){
+[?2004l[?2004h>     id
+[?2004l[?2004h>     name
+[?2004l[?2004h>     transactions(limit: $limit, offset: $offset){
+[?2004l[?2004h>       items{ id userId amount type description date }
+[?2004l[?2004h>     }
+[?2004l[?2004h>   }
+[?2004l[?2004h> }
+[?2004l[?2004h> Q
+[?2004l[?2004h> 
+[?2004l[?2004h> BODY=$(jq -nc --arg q "$QUERY" --arg id "1" --argjson limit 5 --argjson offset 0 '{query:$q, variables:{id:$id, limit:$limit, offset:$offset}}' 2>/dev/null || true)
+[?2004l[?2004h> if [ -z "$BODY" ]; then
+[?2004l[?2004h>   # Fallback if jq is unavailable
+[?2004l[?2004h>   BODY='{"query":'"$(printf %s "$QUERY" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))' 2>/dev/null || node -e 'let d="";process.stdin.on("data",c=>d+=c);process.stdin.on("end",()=>console.log(JSON.stringify(d)))')"',"variables":{"id":"1","limit":5,"offset":0}}'
+[?2004l[?2004h> fi
+[?2004l[?2004h> 
+[?2004l[?2004h> RESP=$(curl -sS -X POST http://localhost:4001/ \
+[?2004l[?2004h>   -H 'content-type: application/json' \
+[?2004l[?2004h>   --data "$BODY")
+[?2004l[?2004h> 
+[?2004l[?2004h> # Transform to required output structure
+[?2004l[?2004h> if command -v jq >/dev/null 2>&1; then
+[?2004l[?2004h>   echo "$RESP" | jq -r '{id: (.data.user.id|tostring), name: .data.user.name, items: .data.user.transactions.items}'
+[?2004l[?2004h> else
+[?2004l[?2004h>   echo "$RESP" | node tests/transform.js
+[?2004l[?2004h> fi
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@deb5bf14c7d1:/app# chmod +x tests/test.sh
+[?2004l[?2004hroot@deb5bf14c7d1:/app# bash tests/test.sh
+[?2004lMock REST API failed to start
+Terminated
+[?2004hroot@deb5bf14c7d1:/app# ps aux | grep -E 'node .*src/(mock_app|server)\.js' | grep -v grep
+[?2004lbash: ps: command not found
+[?2004hroot@deb5bf14c7d1:/app# printf '\n--- /tmp/mock_rest.log ---\n'; tail -n +1 /tmp/mock_rest.log 2>/dev/null || true; printf '\n--- /tmp/graphql.log ---\n'; tail -n +1 /tmp/graphql.log 2>/dev/null || true
+[?2004l
+--- /tmp/mock_rest.log ---
+Mock REST API running on http://localhost:3001
+
+--- /tmp/graphql.log ---
+[?2004hroot@deb5bf14c7d1:/app# curl -sS -X POST http://localhost:4001/ -H 'content-type: application/json' --data '{"query":"query GetUser($id: ID!){ user(id:$id){ id name email } }","variables":{"id":"1"}}' | sed -n '1,200p'
+[?2004lbash: curl: command not found
+[?2004hroot@deb5bf14c7d1:/app# curl -sS -X POST http://localhost:4001/ -H 'content-type: application/json' --data '{"query":"query GetUserWithItems($id: ID!,$limit:Int,$offset:Int){ user(id:$id){ id name transactions(limit:$limit,offset:$offset){ items{ id userId amount type description date } } } }","variables":{"id":"1","limit":5,"offset":0}}' | node tests/transform.js
+[?2004lbash: curl: command not found
+Failed to parse GraphQL response: Unexpected end of JSON input
+[?2004hroot@deb5bf14c7d1:/app# sed -n '1,200p' tests/test.sh
+[?2004l#!/usr/bin/env bash
+set -euo pipefail
+
+# Start mock REST API
+node src/mock_app.js > /tmp/mock_rest.log 2>&1 &
+MOCK_PID=$!
+
+# Ensure cleanup on exit
+cleanup() {
+  kill ${MOCK_PID} >/dev/null 2>&1 || true
+  kill ${GQL_PID:-0} >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+
+# Wait for mock REST to be ready
+for i in {1..50}; do
+  if curl -sSf http://localhost:3001/api/users >/dev/null 2>&1; then
+    break
+  fi
+  sleep 0.2
+  if [ "$i" -eq 50 ]; then
+    echo "Mock REST API failed to start" >&2
+    exit 1
+  fi
+done
+
+# Start GraphQL server
+API_URL="http://localhost:3001" node src/server.js > /tmp/graphql.log 2>&1 &
+GQL_PID=$!
+
+# Wait for GraphQL server to be ready
+for i in {1..50}; do
+  if curl -sSf -X POST http://localhost:4001/ -H 'content-type: application/json' --data '{"query":"query{__typename}"}' >/dev/null 2>&1; then
+    break
+  fi
+  sleep 0.2
+  if [ "$i" -eq 50 ]; then
+    echo "GraphQL server failed to start" >&2
+    exit 1
+  fi
+done
+
+# Execute the query; fetch nested transactions to provide items in output
+read -r -d '' QUERY <<'Q'
+query GetUserWithItems($id: ID!, $limit: Int, $offset: Int){
+  user(id: $id){
+    id
+    name
+    transactions(limit: $limit, offset: $offset){
+      items{ id userId amount type description date }
+    }
+  }
+}
+Q
+
+BODY=$(jq -nc --arg q "$QUERY" --arg id "1" --argjson limit 5 --argjson offset 0 '{query:$q, variables:{id:$id, limit:$limit, offset:$offset}}' 2>/dev/null || true)
+if [ -z "$BODY" ]; then
+  # Fallback if jq is unavailable
+  BODY='{"query":'"$(printf %s "$QUERY" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))' 2>/dev/null || node -e 'let d="";process.stdin.on("data",c=>d+=c);process.stdin.on("end",()=>console.log(JSON.stringify(d)))')"',"variables":{"id":"1","limit":5,"offset":0}}'
+fi
+
+RESP=$(curl -sS -X POST http://localhost:4001/ \
+  -H 'content-type: application/json' \
+  --data "$BODY")
+
+# Transform to required output structure
+if command -v jq >/dev/null 2>&1; then
+  echo "$RESP" | jq -r '{id: (.data.user.id|tostring), name: .data.user.name, items: .data.user.transactions.items}'
+else
+  echo "$RESP" | node tests/transform.js
+fi
+[?2004hroot@deb5bf14c7d1:/app# cat > tests/wait.js << 'EOF'
+[?2004l[?2004h> import axios from 'axios';
+[?2004l[?2004h> const url = process.argv[2];
+[?2004l[?2004h> if (!url) {
+[?2004l[?2004h>   console.error('Usage: node tests/wait.js <url>');
+[?2004l[?2004h>   process.exit(2);
+[?2004l[?2004h> }
+[?2004l[?2004h> axios.get(url).then(() => process.exit(0)).catch(() => process.exit(1));
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@deb5bf14c7d1:/app# cat > tests/run_query.js << 'EOF'
+[?2004l[?2004h> import axios from 'axios';
+[?2004l[?2004h> import fs from 'fs';
+[?2004l[?2004h> const url = process.argv[2] || 'http://localhost:4001/';
+[?2004l[?2004h> const queryFile = process.argv[3];
+[?2004l[?2004h> const vars = process.argv[4] ? JSON.parse(process.argv[4]) : {};
+[?2004l[?2004h> if (!queryFile || !fs.existsSync(queryFile)) {
+[?2004l[?2004h>   console.error('Usage: node tests/run_query.js <url> <queryFile> [variablesJson]');
+[?2004l[?2004h>   process.exit(2);
+[?2004l[?2004h> }
+[?2004l[?2004h> const query = fs.readFileSync(queryFile, 'utf8');
+[?2004l[?2004h> try {
+[?2004l[?2004h>   const resp = await axios.post(url, { query, variables: vars }, { headers: { 'content-type': 'application/json' } });
+[?2004l[?2004h>   console.log(JSON.stringify(resp.data));
+[?2004l[?2004h> } catch (e) {
+[?2004l[?2004h>   if (e.response) {
+[?2004l[?2004h>     console.error(JSON.stringify(e.response.data));
+[?2004l[?2004h>   } else {
+[?2004l[?2004h>     console.error(String(e));
+[?2004l[?2004h>   }
+[?2004l[?2004h>   process.exit(1);
+[?2004l[?2004h> }
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@deb5bf14c7d1:/app# cat > tests/query.graphql << 'EOF'
+[?2004l[?2004h> query GetUserWithItems($id: ID!, $limit: Int, $offset: Int){
+[?2004l[?2004h>   user(id: $id){
+[?2004l[?2004h>     id
+[?2004l[?2004h>     name
+[?2004l[?2004h>     transactions(limit: $limit, offset: $offset){
+[?2004l[?2004h>       items{ id userId amount type description date }
+[?2004l[?2004h>     }
+[?2004l[?2004h>   }
+[?2004l[?2004h> }
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@deb5bf14c7d1:/app# applypatch << 'PATCH'
+[?2004l[?2004h> *** Begin Patch
+[?2004l[?2004h> *** Update File: tests/test.sh
+[?2004l[?2004h> @@
+[?2004l[?2004h> -# Wait for mock REST to be ready
+[?2004l[?2004h> -for i in {1..50}; do
+[?2004l[?2004h> -  if curl -sSf http://localhost:3001/api/users >/dev/null 2>&1; then
+[?2004l[?2004h> -    break
+[?2004l[?2004h> -  fi
+[?2004l[?2004h> -  sleep 0.2
+[?2004l[?2004h> -  if [ "$i" -eq 50 ]; then
+[?2004l[?2004h> -    echo "Mock REST API failed to start" >&2
+[?2004l[?2004h> -    exit 1
+[?2004l[?2004h> -  fi
+[?2004l[?2004h> -done
+[?2004l[?2004h> +# Wait for mock REST to be ready (without curl)
+[?2004l[?2004h> +for i in {1..50}; do
+[?2004l[?2004h> +  if node tests/wait.js http://localhost:3001/api/users >/dev/null 2>&1; then
+[?2004l[?2004h> +    break
+[?2004l[?2004h> +  fi
+[?2004l[?2004h> +  sleep 0.2
+[?2004l[?2004h> +  if [ "$i" -eq 50 ]; then
+[?2004l[?2004h> +    echo "Mock REST API failed to start" >&2
+[?2004l[?2004h> +    exit 1
+[?2004l[?2004h> +  fi
+[?2004l[?2004h> +done
+[?2004l[?2004h> @@
+[?2004l[?2004h> -# Wait for GraphQL server to be ready
+[?2004l[?2004h> -for i in {1..50}; do
+[?2004l[?2004h> -  if curl -sSf -X POST http://localhost:4001/ -H 'content-type: application/json' --data '{"query":"query{__typename}"}' >/dev/null 2>&1; then
+[?2004l[?2004h> -    break
+[?2004l[?2004h> -  fi
+[?2004l[?2004h> -  sleep 0.2
+[?2004l[?2004h> -  if [ "$i" -eq 50 ]; then
+[?2004l[?2004h> -    echo "GraphQL server failed to start" >&2
+[?2004l[?2004h> -    exit 1
+[?2004l[?2004h> -  fi
+[?2004l[?2004h> -done
+[?2004l[?2004h> +# Wait for GraphQL server to be ready
+[?2004l[?2004h> +for i in {1..50}; do
+[?2004l[?2004h> +  if node tests/run_query.js http://localhost:4001/ <(echo 'query{__typename}') >/dev/null 2>&1; then
+[?2004l[?2004h> +    break
+[?2004l[?2004h> +  fi
+[?2004l[?2004h> +  sleep 0.2
+[?2004l[?2004h> +  if [ "$i" -eq 50 ]; then
+[?2004l[?2004h> +    echo "GraphQL server failed to start" >&2
+[?2004l[?2004h> +    exit 1
+[?2004l[?2004h> +  fi
+[?2004l[?2004h> +done
+[?2004l[?2004h> @@
+[?2004l[?2004h> -BODY=$(jq -nc --arg q "$QUERY" --arg id "1" --argjson limit 5 --argjson offset 0 '{query:$q, variables:{id:$id, limit:$limit, offset:$offset}}' 2>/dev/null || true)
+[?2004l[?2004h> -if [ -z "$BODY" ]; then
+[?2004l[?2004h> -  # Fallback if jq is unavailable
+[?2004l[?2004h> -  BODY='{"query":'"$(printf %s "$QUERY" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))' 2>/dev/null || node -e 'let d="";process.stdin.on("data",c=>d+=c);process.stdin.on("end",()=>console.log(JSON.stringify(d)))')"',"variables":{"id":"1","limit":5,"offset":0}}'
+[?2004l[?2004h> -fi
+[?2004l[?2004h> -
+[?2004l[?2004h> -RESP=$(curl -sS -X POST http://localhost:4001/ \
+[?2004l[?2004h> -  -H 'content-type: application/json' \
+[?2004l[?2004h> -  --data "$BODY")
+[?2004l[?2004h> -
+[?2004l[?2004h> -# Transform to required output structure
+[?2004l[?2004h> -if command -v jq >/dev/null 2>&1; then
+[?2004l[?2004h> -  echo "$RESP" | jq -r '{id: (.data.user.id|tostring), name: .data.user.name, items: .data.user.transactions.items}'
+[?2004l[?2004h> -else
+[?2004l[?2004h> -  echo "$RESP" | node tests/transform.js
+[?2004l[?2004h> -fi
+[?2004l[?2004h> +# Run the query using node (no curl/jq required)
+[?2004l[?2004h> +echo "$QUERY" > /tmp/query.gql
+[?2004l[?2004h> +RESP=$(node tests/run_query.js http://localhost:4001/ /tmp/query.gql '{"id":"1","limit":5,"offset":0}')
+[?2004l[?2004h> +echo "$RESP" | node tests/transform.js
+[?2004l[?2004h> *** End Patch
+[?2004l[?2004h> PATCH
+[?2004lbash: applypatch: command not found
+[?2004hroot@deb5bf14c7d1:/app# bash tests/test.sh
+[?2004lMock REST API failed to start
+Terminated
+[?2004hroot@deb5bf14c7d1:/app# cat > tests/test.sh << 'EOF'
+[?2004l[?2004h> #!/usr/bin/env bash
+[?2004l[?2004h> set -euo pipefail
+[?2004l[?2004h> 
+[?2004l[?2004h> # Start mock REST API
+[?2004l[?2004h> node src/mock_app.js > /tmp/mock_rest.log 2>&1 &
+[?2004l[?2004h> MOCK_PID=$!
+[?2004l[?2004h> 
+[?2004l[?2004h> # Ensure cleanup on exit
+[?2004l[?2004h> cleanup() {
+[?2004l[?2004h>   kill ${MOCK_PID} >/dev/null 2>&1 || true
+[?2004l[?2004h>   kill ${GQL_PID:-0} >/dev/null 2>&1 || true
+[?2004l[?2004h> }
+[?2004l[?2004h> trap cleanup EXIT
+[?2004l[?2004h> 
+[?2004l[?2004h> # Wait for mock REST to be ready (without curl)
+[?2004l[?2004h> for i in {1..50}; do
+[?2004l[?2004h>   if node tests/wait.js http://localhost:3001/api/users >/dev/null 2>&1; then
+[?2004l[?2004h>     break
+[?2004l[?2004h>   fi
+[?2004l[?2004h>   sleep 0.2
+[?2004l[?2004h>   if [ "$i" -eq 50 ]; then
+[?2004l[?2004h>     echo "Mock REST API failed to start" >&2
+[?2004l[?2004h>     exit 1
+[?2004l[?2004h>   fi
+[?2004l[?2004h> done
+[?2004l[?2004h> 
+[?2004l[?2004h> # Start GraphQL server
+[?2004l[?2004h> API_URL="http://localhost:3001" node src/server.js > /tmp/graphql.log 2>&1 &
+[?2004l[?2004h> GQL_PID=$!
+[?2004l[?2004h> 
+[?2004l[?2004h> # Wait for GraphQL server to be ready (no curl)
+[?2004l[?2004h> printf 'query{__typename}\n' > /tmp/ping.gql
+[?2004l[?2004h> for i in {1..50}; do
+[?2004l[?2004h>   if node tests/run_query.js http://localhost:4001/ /tmp/ping.gql '{}' >/dev/null 2>&1; then
+[?2004l[?2004h>     break
+[?2004l[?2004h>   fi
+[?2004l[?2004h>   sleep 0.2
+[?2004l[?2004h>   if [ "$i" -eq 50 ]; then
+[?2004l[?2004h>     echo "GraphQL server failed to start" >&2
+[?2004l[?2004h>     exit 1
+[?2004l[?2004h>   fi
+[?2004l[?2004h> done
+[?2004l[?2004h> 
+[?2004l[?2004h> # Run the query using node (no curl/jq required)
+[?2004l[?2004h> RESP=$(node tests/run_query.js http://localhost:4001/ tests/query.graphql '{"id":"1","limit":5,"offset":0}')
+[?2004l[?2004h> echo "$RESP" | node tests/transform.js
+[?2004l[?2004h> EOF
+[?2004l[?2004hroot@deb5bf14c7d1:/app# chmod +x tests/test.sh
+[?2004l[?2004hroot@deb5bf14c7d1:/app# bash tests/test.sh
+[?2004l{
+  "id": "1",
+  "name": "John Ham",
+  "items": [
+    {
+      "id": "1",
+      "userId": "1",
+      "amount": 6000,
+      "type": "income",
+      "description": "Salary from work",
+      "date": "2025-01-15"
+    },
+    {
+      "id": "3",
+      "userId": "1",
+      "amount": 400,
+      "type": "expense",
+      "description": "Utilities",
+      "date": "2024-01-17"
+    },
+    {
+      "id": "8",
+      "userId": "1",
+      "amount": 400,
+      "type": "expense",
+      "description": "Utilities",
+      "date": "2022-01-17"
+    },
+    {
+      "id": "16",
+      "userId": "1",
+      "amount": 199,
+      "type": "expense",
+      "description": "Utilities",
+      "date": "2024-01-17"
+    }
+  ]
+}
+[?2004hroot@deb5bf14c7d1:/app# 
