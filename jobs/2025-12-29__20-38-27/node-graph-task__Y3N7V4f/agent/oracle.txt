@@ -1,8 +1,0 @@
-+ echo 'Harbor script started'
-Harbor script started
-+ set -euo pipefail
-+ echo 'Running Node.js solution'
-Running Node.js solution
-+ API_URL=http://localhost:3001
-+ echo 'Task completed successfully'
-Task completed successfully

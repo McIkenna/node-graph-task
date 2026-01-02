@@ -1,33 +1,20 @@
 import DataLoader from 'dataloader';
-import axios from 'axios';
 import { internal_server_error, not_found } from './errorhandler.js';
-import dotenv from "dotenv";
-dotenv.config();
+import {users, transactions} from './mock_app.js'
 
-
-const apiClient = axios.create({
-  baseURL: process.env.API_URL || "http://localhost:3001"
-});
 
 // DataLoader factory functions
 export const createUserLoader = () => {
   return new DataLoader(async (userIds) => {
     try {
-      const responses = await Promise.all(
-        userIds.map(id => 
-          apiClient.get(`/api/users/${id}`)
-            .catch(err => ({ error: err, id }))
-        )
-      );
-      
-      return responses.map((res, idx) => {
-        if (res.error) {
-          throw internal_server_error(`Error loading user ${userIds[idx]}:`);
-        }
-        return res.data;
+      return userIds.map(id => {
+        const user = users.find(u => u.id === id);
+        if (!user) throw not_found(`User ${id} not found`);
+        return user;
       });
-    } catch (error) {
-      throw internal_server_error(`'Error creating user`);
+
+    } catch {
+      throw not_found(`User not found`);
     }
   });
 };
@@ -35,18 +22,10 @@ export const createUserLoader = () => {
 export const createTransactionLoader = () => {
   return new DataLoader(async (transactionIds) => {
     try {
-      const responses = await Promise.all(
-        transactionIds.map(id =>
-          apiClient.get(`/api/transactions/${id}`)
-            .catch(err => ({ error: err, id }))
-        )
-      );
-      
-      return responses.map((res, idx) => {
-        if (res.error) {
-          throw internal_server_error(`Error loading transaction ${transactionIds[idx]}:`);
-        }
-        return res.data;
+      return transactionIds.map((id) => {
+        const transaction = transactions.find(t => t.id === id);
+        if (!transaction) throw not_found(`Transaction ${id} not found`);
+        return transaction;
       });
     } catch (error) {
       throw internal_server_error('Error creating transaction');
@@ -55,28 +34,36 @@ export const createTransactionLoader = () => {
 };
 
 // Function to fetch users
-export const fetchUsers = async (limit=10, offset=0) => {
+export const fetchUsers = async (limit, offset) => {
   try {
-    const params = { limit, offset };
-    const response = await apiClient.get('/api/users/', {
-      params
-    });
-    return response.data;
+    let sliced 
+    if(limit || offset) sliced = users.slice(offset, offset + limit);
+    else{
+      sliced = users;
+    }
+    return sliced;
   } catch (error) {
     throw not_found('Unable to fetch users')
-    
+
   }
 };
 
-export const fetchTransactions = async (userId = null, limit=10, offset=0) => {
+export const fetchTransactions = async (userId = null, limit, offset) => {
   try {
-    const params = { limit, offset };
-    if (userId) params.userId = userId;
+    let result;
+    if (userId) {
+          result = transactions.filter(t => t.userId === userId);
+          if(limit || offset) result = result.slice(offset, offset + limit);
+    }
+    else{
+       result = transactions;
+       if(limit || offset) result = result.slice(offset, offset + limit);
+        
+    }
     
-    const response = await apiClient.get('/api/transactions/', { params });
-    return response.data;
+    return result;
   } catch (error) {
-    throw not_found('Unable to fetch transactions')
+    throw not_found('No transactions found')
   }
 };
 

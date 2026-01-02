@@ -1,6 +1,11 @@
 services:
   graph-mock-api:
     image: ${MAIN_IMAGE_NAME_API}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f ${API_URL}/health || curl -f http://localhost:3001/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
     build:
       context: ..
       dockerfile: environment/Dockerfile  # Fixed: specify path from context
@@ -12,11 +17,16 @@ services:
       OPENAI_BASE_URL: ${OPENAI_BASE_URL}
     networks:
       - graphql-network
-    command: node ./src/mock_app.js
+    command: node ./src/api_server.js
     restart: unless-stopped
 
   node-graph-task:
     image: ${MAIN_IMAGE_NAME}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f -X POST -H 'Content-Type: application/json' -d '{\"query\":\"{ __typename }\"}' http://localhost:4001/graphql || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
     build:
       context: ..
       dockerfile: environment/Dockerfile  # Fixed: specify path from context

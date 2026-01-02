@@ -16,7 +16,7 @@ export const resolvers = {
       }
     },
     
-    users: async (_, { limit=10, offset=0}) => {
+    users: async (_, { limit, offset}) => {
       try {
         return await fetchUsers(limit, offset);
       } catch (error) {
@@ -36,15 +36,21 @@ export const resolvers = {
       }
     },
     
-    transactions: async (_, { userId, limit=10, offset=0 }) => {
+    transactions: async (_, { userId, limit, offset }) => {
       try {
-        if (!userId || !userId.trim()) {
-          throw bad_request('userId cannot be empty');
-        }
      
-        const allTransactions = await fetchTransactions(userId, limit + 1, offset);
-        const hasMore = allTransactions.length > limit;
-        const items = hasMore ? allTransactions.slice(0, limit) : allTransactions;
+        const allTransactions = await fetchTransactions(userId);
+        let hasMore;
+        let items;
+        if(limit || offset){
+          
+           items = allTransactions.slice(offset, offset + limit);
+           hasMore = items.length == allTransactions.length ? false : true
+        }
+        else{
+          hasMore = false;
+          items = allTransactions;
+        }
         
         return {
           items,
@@ -78,20 +84,28 @@ export const resolvers = {
   },
   
   User: {
-    transactions: async (parent, { limit=10, offset=0}) => {
+    transactions: async (parent, { limit, offset}) => {
       try {
         if (!parent.id || !parent.id.trim()) {
           throw bad_request('parent.id cannot be empty');
         }
-        
-        const allTransactions = await fetchTransactions(parent.id, limit+1, offset);
-        const hasMore = allTransactions && allTransactions.length > limit ? true : false;
-        const items = hasMore ? allTransactions.slice(0, limit) : allTransactions;
-        const counts = items.length;
+
+        const allTransactions = await fetchTransactions(parent.id);
+        let hasMore;
+        let items;
+        if(limit || offset){
+          
+           items = allTransactions.slice(offset, offset + limit);
+           hasMore = items.length == allTransactions.length ? false : true
+        }
+        else{
+          hasMore = false;
+          items = allTransactions;
+        }
         
         return {
           items,
-          total: counts,
+          total: items.length,
           hasMore
         };
       } catch (error) {
@@ -116,13 +130,6 @@ export const resolvers = {
         };
       } catch (error) {
         throw internal_server_error(`Error calculating from user summary for user ${parent.id}:`);
-        // return {
-        //   userId: parent.id,
-        //   totalIncome: 0,
-        //   totalExpense: 0,
-        //   balance: 0,
-        //   transactionCount: 0
-        // };
       }
     }
   },
@@ -137,4 +144,3 @@ export const resolvers = {
     }
   }
 }
-

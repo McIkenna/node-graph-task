@@ -1,11 +1,7 @@
-import express from 'express';
 
-import { not_found } from './errorhandler.js';
-
-const app = express();
 // Mock user
 
-const users = [
+export const users = [
   { id: '1', name: 'John Ham', email: 'jonham@gmail.com' },
   { id: '2', name: 'Kelvin Hart', email: 'kelvinhart@gmail.com' },
   { id: '3', name: 'Colin Ferrel', email: 'cf@gmail.com' },
@@ -14,7 +10,7 @@ const users = [
 ];
 
 // Mock transactions
-const transactions = [
+export const transactions = [
   { id: '1', userId: '1', amount: 6000, type: 'income', description: 'Salary from work', date: '2025-01-15' },
   { id: '2', userId: '5', amount: 340, type: 'expense', description: 'Groceries', date: '2025-01-16' },
   { id: '3', userId: '1', amount: 400, type: 'expense', description: 'Utilities', date: '2024-01-17' },
@@ -33,38 +29,3 @@ const transactions = [
   { id: '16', userId: '1', amount: 199, type: 'expense', description: 'Utilities', date: '2024-01-17' },
   { id: '17', userId: '2', amount: 500, type: 'income', description: 'Freelance', date: '2024-09-10' }
 ];
-
-// Middleware
-app.use(express.json());
-
-// Users endpoints
-app.get('/api/users', (req, res) => {
-  const { limit = 10, offset = 0 } = req.query;
-  const result = users.slice(Number(offset), Number(offset) + Number(limit));
-  res.json(result);
-});
-
-app.get('/api/users/:id', (req, res) => {
-  const user = users.find(u => u.id === req.params.id);
-  res.json(user);
-});
-
-// Transactions endpoints
-app.get('/api/transactions', (req, res) => {
-  const { userId, limit = 10, offset = 0 } = req.query;
-  let result = userId 
-    ? transactions.filter(t => t.userId === userId)
-    : transactions;
-  
-  result = result.slice(Number(offset), Number(offset) + Number(limit));
-  res.json(result);
-});
-
-app.get('/api/transactions/:id', (req, res) => {
-  const transaction = transactions.find(t => t.id === req.params.id);
-  res.json(transaction);
-});
-
-app.listen(3001, () => {
-  console.log('Mock REST API running on http://localhost:3001');
-});

@@ -1,3657 +1,0 @@
-[?2004hroot@0dba24f6a0e2:/app# asciinema rec --stdin /logs/agent/recording.cast
-[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
-[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
-[?2004hroot@0dba24f6a0e2:/app# clear
-[?2004l[H[J[3J[?2004hroot@0dba24f6a0e2:/app# mkdir -p src environment
-[?2004l[?2004hroot@0dba24f6a0e2:/app# cat > package.json << 'EOF'
-[?2004l[?2004h> {
-[?2004l[?2004h>   "name": "apollo-graphql-rest-integration",
-[?2004l[?2004h>   "version": "1.0.0",
-[?2004l[?2004h>   "description": "Apollo GraphQL server integrating REST APIs with DataLoader, pagination, and error handling",
-[?2004l[?2004h>   "type": "module",
-[?2004l[?2004h>   "main": "src/server.js",
-[?2004l[?2004h>   "scripts": {
-[?2004l[?2004h>     "start": "node src/server.js",
-[?2004l[?2004h>     "start:mock": "node src/mock_app.js"
-[?2004l[?2004h>   },
-[?2004l[?2004h>   "dependencies": {
-[?2004l[?2004h>     "@apollo/server": "^4.11.1",
-[?2004l[?2004h>     "axios": "^1.7.7",
-[?2004l[?2004h>     "cors": "^2.8.5",
-[?2004l[?2004h>     "dataloader": "^2.2.2",
-[?2004l[?2004h>     "express": "^4.21.1",
-[?2004l[?2004h>     "graphql": "^16.9.0",
-[?2004l[?2004h>     "body-parser": "^1.20.2"
-[?2004l[?2004h>   }
-[?2004l[?2004h> }
-[?2004l[?2004h> EOF
-[?2004l[?2004hroot@0dba24f6a0e2:/app# cat > src/errorhandler.js << 'EOF'
-[?2004l[?2004h> import { GraphQLError } from 'graphql';
-[?2004l[?2004h> 
-[?2004l[?2004h> export const not_found = (message) => new GraphQLError(message, {
-[?2004l[?2004h>   extensions: { code: 'NOT_FOUND' }
-[?2004l[?2004h> });
-[?2004l[?2004h> 
-[?2004l[?2004h> export const bad_request = (message) => new GraphQLError(message, {
-[?2004l[?2004h>   extensions: { code: 'BAD_REQUEST' }
-[?2004l[?2004h> });
-[?2004l[?2004h> 
-[?2004l[?2004h> export const internal_server_error = (message) => new GraphQLError(message, {
-[?2004l[?2004h>   extensions: { code: 'INTERNAL_SERVER_ERROR' }
-[?2004l[?2004h> });
-[?2004l[?2004h> 
-[?2004l[?2004h> export const formatGraphQLError = (formattedError, error) => {
-[?2004l[?2004h>   // If an error already has a code, pass through
-[?2004l[?2004h>   const code = formattedError?.extensions?.code;
-[?2004l[?2004h>   if (code) return formattedError;
-[?2004l[?2004h>   return new GraphQLError(formattedError.message || 'Internal Server Error', {
-[?2004l[?2004h>     extensions: { code: 'INTERNAL_SERVER_ERROR' }
-[?2004l[?2004h>   });
-[?2004l[?2004h> };
-[?2004l[?2004h> EOF
-[?2004l[?2004hroot@0dba24f6a0e2:/app# cat > src/mock_app.js << 'EOF'
-[?2004l[?2004h> import express from 'express';
-[?2004l[?2004h> import cors from 'cors';
-[?2004l[?2004h> import bodyParser from 'body-parser';
-[?2004l[?2004h> 
-[?2004l[?2004h> const app = express();
-[?2004l[?2004h> app.use(cors());
-[?2004l[?2004h> app.use(bodyParser.json());
-[?2004l[?2004h> 
-[?2004l[?2004h> // In-memory mock data
-[?2004l[?2004h> const users = [
-[?2004l[?2004h>   { id: '1', name: 'Alice Johnson', email: 'alice@example.com' },
-[?2004l[?2004h>   { id: '2', name: 'Bob Smith', email: 'bob@example.com' },
-[?2004l[?2004h>   { id: '3', name: 'Charlie Brown', email: 'charlie@example.com' }
-[?2004l[?2004h> ];
-[?2004l[?2004h> 
-[?2004l[?2004h> // Generate some transactions for demo
-[?2004l[?2004h> const transactions = [];
-[?2004l[?2004h> let tid = 1;
-[?2004l[?2004h> function addTx(userId, amount, type, description, date) {
-[?2004l[?2004h>   transactions.push({
-[?2004l[?2004h>     id: String(tid++),
-[?2004l[?2004h>     userId: String(userId),
-[?2004l[?2004h>     amount: Number(amount),
-[?2004l[?2004h>     type,
-[?2004l[?2004h>     description,
-[?2004l[?2004h>     date
-[?2004l[?2004h>   });
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> const now = new Date();
-[?2004l[?2004h> addTx(1, 1500, 'income', 'Salary', new Date(now.getTime() - 86400000 * 10).toISOString());
-[?2004l[?2004h> addTx(1, -50, 'expense', 'Groceries', new Date(now.getTime() - 86400000 * 9).toISOString());
-[?2004l[?2004h> addTx(1, -20, 'expense', 'Transport', new Date(now.getTime() - 86400000 * 8).toISOString());
-[?2004l[?2004h> addTx(1, 200, 'income', 'Freelance', new Date(now.getTime() - 86400000 * 7).toISOString());
-[?2004l[?2004h> addTx(2, -100, 'expense', 'Utilities', new Date(now.getTime() - 86400000 * 5).toISOString());
-[?2004l[?2004h> addTx(2, 1200, 'income', 'Salary', new Date(now.getTime() - 86400000 * 4).toISOString());
-[?2004l[?2004h> addTx(3, -30, 'expense', 'Snacks', new Date(now.getTime() - 86400000 * 3).toISOString());
-[?2004l[?2004h> addTx(3, 500, 'income', 'Gift', new Date(now.getTime() - 86400000 * 2).toISOString());
-[?2004l[?2004h> addTx(1, -15, 'expense', 'Coffee', new Date(now.getTime() - 86400000 * 1).toISOString());
-[?2004l[?2004h> addTx(1, -40, 'expense', 'Books', new Date(now.getTime() - 86400000 * 0.5).toISOString());
-[?2004l[?2004h> 
-[?2004l[?2004h> // Health endpoint
-[?2004l[?2004h> app.get('/health', (req, res) => {
-[?2004l[?2004h>   res.json({ status: 'ok', service: 'mock-api' });
-[?2004l[?2004h> });
-[?2004l[?2004h> 
-[?2004l[?2004h> // GET /api/users?limit&offset
-[?2004l[?2004h> app.get('/api/users', (req, res) => {
-[?2004l[?2004h>   const limit = Math.max(0, parseInt(req.query.limit ?? '100', 10));
-[?2004l[?2004h>   const offset = Math.max(0, parseInt(req.query.offset ?? '0', 10));
-[?2004l[?2004h>   const slice = users.slice(offset, offset + limit);
-[?2004l[?2004h>   res.json(slice);
-[?2004l[?2004h> });
-[?2004l[?2004h> 
-[?2004l[?2004h> // GET /api/users/:id
-[?2004l[?2004h> app.get('/api/users/:id', (req, res) => {
-[?2004l[?2004h>   const user = users.find(u => u.id === String(req.params.id));
-[?2004l[?2004h>   if (!user) return res.status(404).json({ error: 'User not found' });
-[?2004l[?2004h>   res.json(user);
-[?2004l[?2004h> });
-[?2004l[?2004h> 
-[?2004l[?2004h> // GET /api/transactions?userId&limit&offset
-[?2004l[?2004h> app.get('/api/transactions', (req, res) => {
-[?2004l[?2004h>   let list = transactions;
-[?2004l[?2004h>   const { userId } = req.query;
-[?2004l[?2004h>   if (userId) list = list.filter(t => t.userId === String(userId));
-[?2004l[?2004h>   const limit = Math.max(0, parseInt(req.query.limit ?? '100', 10));
-[?2004l[?2004h>   const offset = Math.max(0, parseInt(req.query.offset ?? '0', 10));
-[?2004l[?2004h>   const slice = list.slice(offset, offset + limit);
-[?2004l[?2004h>   res.json(slice);
-[?2004l[?2004h> });
-[?2004l[?2004h> 
-[?2004l[?2004h> // GET /api/transactions/:id
-[?2004l[?2004h> app.get('/api/transactions/:id', (req, res) => {
-[?2004l[?2004h>   const tx = transactions.find(t => t.id === String(req.params.id));
-[?2004l[?2004h>   if (!tx) return res.status(404).json({ error: 'Transaction not found' });
-[?2004l[?2004h>   res.json(tx);
-[?2004l[?2004h> });
-[?2004l[?2004h> 
-[?2004l[?2004h> const PORT = process.env.MOCK_PORT || 3001;
-[?2004l[?2004h> app.listen(PORT, () => {
-[?2004l[?2004h>   console.log(`Mock REST API listening on :${PORT}`);
-[?2004l[?2004h> });
-[?2004l[?2004h> EOF
-[?2004l[?2004hroot@0dba24f6a0e2:/app# cat > src/server.js << 'EOF'
-[?2004l[?2004h> import express from 'express';
-[?2004l[?2004h> import cors from 'cors';
-[?2004l[?2004h> import bodyParser from 'body-parser';
-[?2004l[?2004h> import axios from 'axios';
-[?2004l[?2004h> import DataLoader from 'dataloader';
-[?2004l[?2004h> import { ApolloServer } from '@apollo/server';
-[?2004l[?2004h> import { expressMiddleware } from '@apollo/server/express4';
-[?2004l[?2004h> import { GraphQLError } from 'graphql';
-[?2004l[?2004h> import { not_found, bad_request, internal_server_error, formatGraphQLError } from './errorhandler.js';
-[?2004limit: l, [?2004h> 
-[?2004l[?2004h> const USERS_API = process.env.USERS_API || 'http://localhost:3001/api/users';
-[?2004l[?2004h> const TRANSACTIONS_API = process.env.TRANSACTIONS_API || 'http://localhost:3001/api/transactions';
-[?2004l[?2004h> 
-[?2004l[?2004h> const typeDefs = `#graphql
-[?2004l[?2004h>   type User {
-[?2004l[?2004h>     id: ID!
-[?2004l[?2004h>     name: String!
-[?2004l[?2004h>     email: String!
-[?2004l[?2004h>     transactions(limit: Int, offset: Int): TransactionConnection!
-[?2004lro[?2004h>     summary: Summary!
-[?2004l[?2004h>   }
-[?2004l[?2004h> 
-[?2004l[?2004h>   type Transaction {
-[?2004l[?2004h>     id: ID!
-[?2004l[?2004h>     userId: ID!
-[?2004l[?2004h>     amount: Float!
-[?2004l[?2004h>     type: String!
-[?2004l[?2004h>     description: String
-[?2004l[?2004h>     date: String!
-[?2004l[?2004h>     user: User
-[?2004lateI[?2004h>   }
-[?2004l[?2004h> 
-[?2004ld(id,[?2004h>   type TransactionConnection {
-[?2004l[?2004h>     items: [Transaction!]!
-[?2004l[?2004h>     total: Int!
-[?2004l[?2004h>     hasMore: Boolean!
-[?2004l[?2004h>   }
-[?2004l[?2004h> 
-[?2004l[?2004h>   type Summary {
-[?2004l[?2004h>     userId: ID!
-[?2004lId);
-        if (result instanceof Error) throw not_found(re[?2004h>     totalIncome: Float!
-[?2004l[?2004h>     totalExpense: Float!
-[?2004l[?2004h>     balance: Float!
-[?2004l[?2004h>     transactionCount: Int!
-[?2004l[?2004h>   }
-[?2004l[?2004h> 
-[?2004l[?2004h>   type Query {
-[?2004l[?2004h>     user(id: ID!): User
-[?2004l[?2004h>     users(limit: Int, offset: Int): [User!]!
-[?2004l[?2004h>     transaction(id: ID!): Transaction
-[?2004l[?2004h>     transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!
-[?2004l[?2004h>     summary(userId: ID!): Summary
-[?2004l[?2004h>   }
-[?2004l[?2004h> `;
-[?2004l[?2004h> 
-[?2004l[?2004h> // Helper axios instance (no base URL since we hit two services)
-[?2004l[?2004h> const http = axios.create({ timeout: 5000 });
-[?2004l[?2004h> 
-[?2004l[?2004h> // Fetch helpers
-[?2004l[?2004h> async function fetchUser(id) {
-[?2004l[?2004h>   try {
-[?2004l[?2004h>     const resp = await http.get(`${USERS_API}/${id}`);
-[?2004l[?2004h>     return resp.data;
-[?2004l[?2004h>   } catch (err) {
-[?2004l[?2004h>     if (err.response && err.response.status === 404) return new Error(`User with id ${id} not found`);
-[?2004l[?2004h>     return new Error(`Failed to fetch user ${id}`);
-[?2004l[?2004h>   }
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> async function fetchTransaction(id) {
-[?2004l[?2004h>   try {
-[?2004l[?2004h>     const resp = await http.get(`${TRANSACTIONS_API}/${id}`);
-[?2004l[?2004h>     return resp.data;
-[?2004l[?2004h>   } catch (err) {
-[?2004l[?2004h>     if (err.response && err.response.status === 404) return new Error(`Transaction with id ${id} not found`);
-[?2004l[?2004h>     return new Error(`Failed to fetch transaction ${id}`);
-[?2004l[?2004h>   }
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> async function listUsers(limit = 100, offset = 0) {
-[?2004l[?2004h>   const params = { limit, offset };
-[?2004l[?2004h>   const resp = await http.get(USERS_API, { params });
-[?2004l[?2004h>   return resp.data;
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> async function listTransactions({ userId, limit = 100, offset = 0 }) {
-[?2004l[?2004h>   const params = { limit, offset };
-[?2004l[?2004h>   if (userId) params.userId = userId;
-[?2004l[?2004h>   const resp = await http.get(TRANSACTIONS_API, { params });
-[?2004l[?2004h>   return resp.data;
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> // DataLoaders (per-request)
-[?2004l[?2004h> function createUserLoader() {
-[?2004l[?2004h>   return new DataLoader(async (ids) => {
-[?2004l[?2004h>     // Batch load by concurrent single fetches; return Error objects for 404 or failures
-[?2004l[?2004h>     const promises = ids.map(id => fetchUser(id));
-[?2004l[?2004h>     const results = await Promise.all(promises);
-[?2004l[?2004h>     return results;
-[?2004l[?2004h>   }, { cache: true });
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> function createTransactionLoader() {
-[?2004l[?2004h>   return new DataLoader(async (ids) => {
-[?2004l[?2004h>     const promises = ids.map(id => fetchTransaction(id));
-[?2004l[?2004h>     const results = await Promise.all(promises);
-[?2004l[?2004h>     return results;
-[?2004l[?2004h>   }, { cache: true });
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> // Input validators
-[?2004l[?2004h> function validateId(id, fieldName = 'id') {
-[?2004l[?2004h>   if (id === undefined || id === null) throw bad_request(`${fieldName} is required`);
-[?2004l[?2004h>   if (typeof id !== 'string' && typeof id !== 'number') throw bad_request(`${fieldName} must be a string or number`);
-[?2004l[?2004h>   const s = String(id).trim();
-[?2004l[?2004h>   if (s.length === 0) throw bad_request(`${fieldName} cannot be empty`);
-[?2004l[?2004h>   return s;
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> function validatePagination(limit, offset) {
-[?2004l[?2004h>   let l = limit === undefined ? 10 : Number(limit);
-[?2004l[?2004h>   let o = offset === undefined ? 0 : Number(offset);
-[?2004l[?2004h>   if (Number.isNaN(l) || l < 0) throw bad_request('limit must be a non-negative number');
-[?2004l[?2004h>   if (Number.isNaN(o) || o < 0) throw bad_request('offset must be a non-negative number');
-[?2004l[?2004h>   // Cap to reasonable values to avoid abuse
-[?2004l[?2004h>   l = Math.min(l, 1000);
-[?2004l[?2004h>   return { limit: l, offset: o };
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> const resolvers = {
-[?2004l[?2004h>   Query: {
-[?2004l[?2004h>     user: async (_, { id }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const userId = validateId(id, 'id');
-[?2004l[?2004h>         const result = await ctx.loaders.userLoader.load(userId);
-[?2004l[?2004h>         if (result instanceof Error) throw not_found(result.message);
-[?2004l[?2004h>         return result;
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.user error:', err);
-[?2004l[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to resolve user');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     users: async (_, { limit, offset }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const { limit: l, offset: o } = validatePagination(limit, offset);
-[?2004l[?2004h>         const items = await listUsers(l, o);
-[?2004l[?2004h>         // Prime cache
-[?2004l[?2004h>         items.forEach(u => ctx.loaders.userLoader.clear(u.id).prime(u.id, u));
-[?2004l[?2004h>         return items;
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.users error:', err);
-[?2004l[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to list users');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     transaction: async (_, { id }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const txId = validateId(id, 'id');
-[?2004l[?2004h>         const result = await ctx.loaders.transactionLoader.load(txId);
-[?2004l[?2004h>         if (result instanceof Error) throw not_found(result.message);
-[?2004l[?2004h>         return result;
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.transaction error:', err);
-[?2004l res.json({ status: 'ok', servi[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to resolve transaction');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     transactions: async (_, { userId, limit, offset }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         if (userId !== undefined && userId !== null) validateId(userId, 'userId');
-[?2004l[?2004h>         const { limit: l0, offset: o } = validatePagination(limit, offset);
-[?2004l[?2004h>         const l = l0 || 10;
-[?2004l[?2004h>         const all = await listTransactions({ userId, limit: l + 1, offset: o });
-[?2004l[?2004h>         const hasMore = all.length > l;
-[?2004l[?2004h>         const items = hasMore ? all.slice(0, l) : all;
-[?2004l[?2004h>         // Prime transaction cache
-[?2004l[?2004h>         items.forEach(t => ctx.loaders.transactionLoader.clear(t.id).prime(t.id, t));
-[?2004l[?2004h>         // If userId present and small list, optionally prime user cache
-[?2004l[?2004h>         items.forEach(t => {
-[?2004l[?2004h>           if (t.userId) ctx.loaders.userLoader.clear(t.userId);
-[?2004l[?2004h>         });
-[?2004l[?2004h>         return { items, total: items.length + (hasMore ? 1 : 0), hasMore };
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.transactions error:', err);
-[?2004l[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to list transactions');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     summary: async (_, { userId }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const uid = validateId(userId, 'userId');
-[?2004l[?2004h>         const u = await ctx.loaders.userLoader.load(uid);
-[?2004l[?2004h>         if (u instanceof Error) throw not_found(u.message);
-[?2004l[?2004h>         // fetch all transactions for user (paged)
-[?2004l[?2004h>         const pageSize = 200;
-[?2004l[?2004h>         let offset = 0;
-[?2004l[?2004h>         let all = [];
-[?2004l[?2004h>         while (true) {
-[?2004l[?2004h>           const page = await listTransactions({ userId: uid, limit: pageSize, offset });
-[?2004l[?2004h>           all = all.concat(page);
-[?2004l[?2004h>           if (page.length < pageSize) break;
-[?2004l[?2004h>           offset += pageSize;
-[?2004l[?2004h>           if (offset > 10000) break; // safety
-[?2004l[?2004h>         }
-[?2004l[?2004h>         let totalIncome = 0;
-[?2004l[?2004h>         let totalExpense = 0;
-[?2004l[?2004h>         for (const t of all) {
-[?2004l[?2004h>           if (t.type === 'income') totalIncome += Number(t.amount);
-[?2004l[?2004h>           else if (t.type === 'expense') totalExpense += Math.abs(Number(t.amount));
-[?2004l[?2004h>           else {
-[?2004l[?2004h>             // Fallback: use sign
-[?2004l[?2004h>             if (Number(t.amount) >= 0) totalIncome += Number(t.amount);
-[?2004l[?2004h>             else totalExpense += Math.abs(Number(t.amount));
-[?2004l[?2004h>           }
-[?2004l[?2004h>         }
-[?2004l[?2004h>         const balance = totalIncome - totalExpense;
-[?2004l[?2004h>         return { userId: uid, totalIncome, totalExpense, balance, transactionCount: all.length };
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.summary error:', err);
-[?2004l[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to compute summary');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>   },
-[?2004l[?2004h>   User: {
-[?2004l[?2004h>     transactions: async (parent, { limit, offset }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const { limit: l0, offset: o } = validatePagination(limit, offset);
-[?2004l[?2004h>         const l = l0 || 10;
-[?2004l[?2004h>         const all = await listTransactions({ userId: parent.id, limit: l + 1, offset: o });
-[?2004l[?2004h>         const hasMore = all.length > l;
-[?2004l[?2004h>         const items = hasMore ? all.slice(0, l) : all;
-[?2004l[?2004h>         items.forEach(t => ctx.loaders.transactionLoader.clear(t.id).prime(t.id, t));
-[?2004l[?2004h>         return { items, total: items.length + (hasMore ? 1 : 0), hasMore };
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('User.transactions error:', err);
-[?2004l[?2004h>         return { items: [], total: 0, hasMore: false };
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     summary: async (parent, args, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         // Reuse Query.summary logic
-[?2004l[?2004h>         const res = await resolvers.Query.summary(null, { userId: parent.id }, ctx);
-[?2004l[?2004h>         return res;
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('User.summary error:', err);
-[?2004l[?2004h>         return null;
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>   },
-[?2004l[?2004h>   Transaction: {
-[?2004l[?2004h>     user: async (parent, args, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const u = await ctx.loaders.userLoader.load(parent.userId);
-[?2004l[?2004h>         if (u instanceof Error) return null;
-[?2004l[?2004h>         return u;
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Transaction.user error:', err);
-[?2004l[?2004h>         return null;
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>   }
-[?2004l[?2004h> };
-[?2004l[?2004h> 
-[?2004l[?2004h> async function start() {
-[?2004l[?2004h>   const app = express();
-[?2004l[?2004h>   app.use(cors());
-[?2004l[?2004h>   app.use(bodyParser.json());
-[?2004l[?2004h> 
-[?2004l[?2004h>   app.get('/health', (req, res) => {
-[?2004l[?2004h>     res.json({ status: 'ok', service: 'graphql-server' });
-[?2004l[?2004h>   });
-[?2004l[?2004h> 
-[?2004l[?2004h>   const server = new ApolloServer({
-[?2004l[?2004h>     typeDefs,
-[?2004l[?2004h>     resolvers,
-[?2004l[?2004h>     formatError: formatGraphQLError
-[?2004l[?2004h>   });
-[?2004l[?2004h> 
-[?2004l[?2004h>   await server.start();
-[?2004l[?2004h> 
-[?2004l[?2004h>   app.use('/graphql', expressMiddleware(server, {
-[?2004l[?2004h>     context: async () => {
-[?2004l[?2004h>       return {
-[?2004l[?2004h>         loaders: {
-[?2004l[?2004h>           userLoader: createUserLoader(),
-[?2004l[?2004h>           transactionLoader: createTransactionLoader()
-[?2004l[?2004h>         }
-[?2004l[?2004h>       };
-[?2004l[?2004h>     }
-[?2004l[?2004h>   }));
-[?2004l[?2004h> 
-[?2004l[?2004h>   // Simple landing on /
-[?2004l[?2004h>   app.get('/', (req, res) => {
-[?2004l[?2004h>     res.send('Apollo GraphQL Server is running. Visit /graphql for IDE.');
-[?2004l[?2004h>   });
-[?2004l[?2004h> 
-[?2004l[?2004h>   const PORT = process.env.PORT || 4001;
-[?2004l[?2004h>   app.listen(PORT, () => {
-[?2004l[?2004h>     console.log(`GraphQL server listening on :${PORT}`);
-[?2004l[?2004h>     console.log(`USERS_API=${USERS_API}`);
-[?2004l[?2004h>     console.log(`TRANSACTIONS_API=${TRANSACTIONS_API}`);
-[?2004l[?2004h>   });
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> start().catch(err => {
-[?2004l[?2004h>   console.error('Failed to start server:', err);
-[?2004l[?2004h>   process.exit(1);
-[?2004l[?2004h> });
-[?2004l[?2004h> EOF
-[?2004l[?2004hroot@0dba24f6a0e2:/app# cat > environment/Dockerfile << 'EOF'
-[?2004l[?2004h> FROM node:20-alpine
-[?2004l[?2004h> 
-[?2004l[?2004h> RUN apk add --no-cache tmux asciinema wget
-[?2004l[?2004h> 
-[?2004l[?2004h> WORKDIR /app
-[?2004l[?2004h> COPY package*.json ./
-[?2004l[?2004h> RUN npm ci --omit=dev
-[?2004l[?2004h> COPY . .
-[?2004l[?2004h> 
-[?2004l[?2004h> EXPOSE 4001 3001
-[?2004l[?2004h> # Default to GraphQL server; can be overridden in docker-compose for mock service
-[?2004l[?2004h> CMD ["node", "src/server.js"]
-[?2004l[?2004h> EOF
-[?2004l[?2004hroot@0dba24f6a0e2:/app# cat > environment/docker-compose.yml << 'EOF'
-[?2004l[?2004h> version: '3.8'
-[?2004l[?2004h> services:
-[?2004l[?2004h>   graph-mock-api:
-[?2004l[?2004h>     build:
-[?2004l[?2004h>       context: ..
-[?2004l[?2004h>       dockerfile: environment/Dockerfile
-[?2004l[?2004h>     image: graph-mock-api:latest
-[?2004l[?2004h>     container_name: graph-mock-api
-[?2004l[?2004h>     command: ["node", "src/mock_app.js"]
-[?2004l[?2004h>     environment:
-[?2004l[?2004h>       - NODE_ENV=dev
-[?2004l[?2004h>       - MOCK_PORT=3001
-[?2004l[?2004h>     ports:
-[?2004l[?2004h>       - "3001:3001"
-[?2004l[?2004h>     healthcheck:
-[?2004l[?2004h>       test: ["CMD-SHELL", "wget -qO- http://localhost:3001/health >/dev/null 2>&1 || exit 1"]
-[?2004l[?2004h>       interval: 5s
-[?2004l[?2004h>       timeout: 3s
-[?2004l[?2004h>       retries: 20
-[?2004l[?2004h>     deploy:
-[?2004l[?2004h>       resources:
-[?2004l[?2004h>         limits:
-[?2004l[?2004h>           cpus: '2.0'
-[?2004l[?2004h>           memory: 2g
-[?2004l[?2004h>     mem_limit: 2g
-[?2004l[?2004h> 
-[?2004l[?2004h>   graphql-server:
-[?2004l[?2004h>     build:
-[?2004l[?2004h>       context: ..
-[?2004l[?2004h>       dockerfile: environment/Dockerfile
-[?2004l[?2004h>     image: graphql-server:latest
-[?2004l[?2004h>     container_name: graphql-server
-[?2004l[?2004h>     command: ["node", "src/server.js"]
-[?2004l[?2004h>     environment:
-[?2004l[?2004h>       - NODE_ENV=dev
-[?2004l[?2004h>       - USERS_API=http://graph-mock-api:3001/api/users
-[?2004l[?2004h>       - TRANSACTIONS_API=http://graph-mock-api:3001/api/transactions
-[?2004l[?2004h>       - PORT=4001
-[?2004l[?2004h>     ports:
-[?2004l[?2004h>       - "4001:4001"
-[?2004l[?2004h>     depends_on:
-[?2004l[?2004h>       graph-mock-api:
-[?2004l[?2004h>         condition: service_healthy
-[?2004l[?2004h>     healthcheck:
-[?2004l[?2004h>       test: ["CMD-SHELL", "wget -qO- http://localhost:4001/health >/dev/null 2>&1 || exit 1"]
-[?2004l[?2004h>       interval: 5s
-[?2004l[?2004h>       timeout: 3s
-[?2004l[?2004h>       retries: 20
-[?2004l[?2004h>     deploy:
-[?2004l[?2004h>       resources:
-[?2004l[?2004h>         limits:
-[?2004l[?2004h>           cpus: '2.0'
-[?2004l[?2004h>           memory: 2g
-[?2004l[?2004h>     mem_limit: 2g
-[?2004l[?2004h> EOF
-[?2004l[?2004hroot@0dba24f6a0e2:/app# node -v
-[?2004lv20.19.6
-[?2004hroot@0dba24f6a0e2:/app# npm ci --omit=dev
-[?2004l[1G[0K⠙[1G[0K⠹[1G[0K⠸[1G[0K⠼[1G[0K⠴[1G[0K⠦[1G[0K⠧[1G[0K⠇[1G[0K⠏[1G[0K⠋[1G[0K⠙[1G[0K⠹[1G[0K⠸[1G[0K⠼[1G[0K⠴[1G[0K⠦[1G[0K⠧[1G[0K⠇[1G[0K⠏[1G[0K⠋[1G[0K⠙[1G[0K⠹[1G[0K⠸[1G[0K⠼[1G[0K⠴[1G[0K⠦[1G[0K⠧[1G[0K⠇[1G[0K⠏[1G[0K⠋[1G[0K⠙[1G[0K⠹[1G[0K⠸[1G[0K⠼[1G[0K⠴[1G[0K⠦[1G[0K⠧[1G[0K⠇[1G[0K⠏[1G[0K⠋[1G[0K⠙[1G[0K⠹[1G[0K⠸[1G[0K⠼[1G[0K⠴[1G[0K⠦[1G[0K⠧[1G[0K⠇[1G[0K⠏[1G[0K⠋[1G[0K⠙[1G[0K⠹[1G[0K⠸[1G[0K⠼[1G[0K⠴[1G[0K⠦node src/mock_app.js &
-[1G[0K⠧[1G[0K⠇[1G[0K⠏[1G[0K⠋sleep 0.5 && curl -s http://localhost:3001/health
-[1G[0K⠙[1G[0K⠹[1G[0K[1mnpm[22m [33mwarn[39m [94mdeprecated[39m @apollo/server-gateway-interface@1.1.1: @apollo/server-gateway-interface v1 is part of Apollo Server v4, which is deprecated and will transition to end-of-life on January 26, 2026. As long as you are already using a non-EOL version of Node.js, upgrading to v2 should take only a few minutes. See https://www.apollographql.com/docs/apollo-server/previous-versions for details.
-[1G[0K⠹[1G[0K⠸[1G[0K⠼[1G[0K⠴[1G[0K⠦[1G[0K⠧[1G[0K⠇[1G[0K⠏[1G[0K⠋NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/server.js &
-[1G[0K⠙[1G[0K[1mnpm[22m [33mwarn[39m [94mdeprecated[39m @apollo/server@4.12.2: Apollo Server v4 is deprecated and will transition to end-of-life on January 26, 2026. As long as you are already using a non-EOL version of Node.js, upgrading to v5 should take only a few minutes. See https://www.apollographql.com/docs/apollo-server/previous-versions for details.
-[1G[0K⠙[1G[0K⠹[1G[0K
-added 157 packages, and audited 158 packages in 8s
-[1G[0K⠹[1G[0K
-[1G[0K⠹[1G[0K28 packages are looking for funding
-[1G[0K⠹[1G[0K  run `npm fund` for details
-[1G[0K⠹[1G[0K
-found [32m[1m0[22m[39m vulnerabilities
-[1G[0K⠹[1G[0K[?2004hroot@0dba24f6a0e2:/app# node src/mock_app.js &
-[?2004l[1] 3232
-[?2004hroot@0dba24f6a0e2:/app# sleep 0.5 && curl -s http://localhost:3001/health
-[?2004lMock REST API listening on :3001
-bash: curl: command not found
-[?2004hroot@0dba24f6a0e2:/app# NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/server.js &
-[?2004l[2] 3245
-[?2004hroot@0dba24f6a0e2:/app# sleep 0.8 && curl -s -X POST http://localhost:4001/graphql -H 'Content-Type: application/json' -d '{"query":"{ users { id name } }"}'
-[?2004lGraphQL server listening on :4001
-USERS_API=http://localhost:3001/api/users
-TRANSACTIONS_API=http://localhost:3001/api/transactions
-bash: curl: command not found
-[?2004hroot@0dba24f6a0e2:/app# cat > src/server.js << 'EOF'
-[?2004l[?2004h> import express from 'express';
-[?2004l[?2004h> import cors from 'cors';
-[?2004l[?2004h> import bodyParser from 'body-parser';
-[?2004l[?2004h> import axios from 'axios';
-[?2004l[?2004h> import DataLoader from 'dataloader';
-[?2004l[?2004h> import { ApolloServer } from '@apollo/server';
-[?2004l[?2004h> import { expressMiddleware } from '@apollo/server/express4';
-[?2004l[?2004h> import { GraphQLError } from 'graphql';
-[?2004l[?2004h> import { not_found, bad_request, internal_server_error, formatGraphQLError } from './errorhandler.js';
-[?2004l[?2004h> 
-[?2004l[?2004h> const USERS_API = process.env.USERS_API || 'http://localhost:3001/api/users';
-[?2004l[?2004h> const TRANSACTIONS_API = process.env.TRANSACTIONS_API || 'http://localhost:3001/api/transactions';
-[?2004l[?2004h> 
-[?2004l[?2004h> const typeDefs = `#graphql
-[?2004l[?2004h>   type User {
-[?2004l[?2004h>     id: ID!
-[?2004l[?2004h>     name: String!
-[?2004l[?2004h>     email: String!
-[?2004l[?2004h>     transactions(limit: Int, offset: Int): TransactionConnection!
-[?2004l[?2004h>     summary: Summary!
-[?2004l[?2004h>   }
-[?2004l[?2004h> 
-[?2004l[?2004h>   type Transaction {
-[?2004l[?2004h>     id: ID!
-[?2004lceof GraphQLError) throw err;
-        throw internal_server_error('Failed to list users');
-      }
-    },
-    transaction: async (_, { id[?2004h>     userId: ID!
-[?2004l[?2004h>     amount: Float!
-[?2004l[?2004h>     type: String!
-[?2004l[?2004h>     description: String
-[?2004l);
-        [?2004h>     date: String!
-[?2004l[?2004h>     user: User
-[?2004l[?2004h>   }
-[?2004l[?2004h> 
-[?2004l[?2004h>   type TransactionConnection {
-[?2004l[?2004h>     items: [Transaction!]!
-[?2004l[?2004h>     total: Int!
-[?2004l[?2004h>     hasMore: Boolean!
-[?2004l[?2004h>   }
-[?2004l[?2004h> 
-[?2004l[?2004h>   type Summary {
-[?2004l[?2004h>     userId: ID!
-[?2004l[?2004h>     totalIncome: Float!
-[?2004l[?2004h>     totalExpense: Float!
-[?2004l[?2004h>     balance: Float!
-[?2004l'Query.transaction error:', err);
-       [?2004h>     transactionCount: Int!
-[?2004l[?2004h>   }
-[?2004l[?2004h> 
-[?2004l[?2004h>   type Query {
-[?2004l[?2004h>     user(id: ID!): User
-[?2004l[?2004h>     users(limit: Int, offset: Int): [User!]!
-[?2004l[?2004h>     transaction(id: ID!): Transaction
-[?2004l[?2004h>     transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!
-[?2004l[?2004h>     summary(userId: ID!): Summary
-[?2004l[?2004h>   }
-[?2004l[?2004h> `;
-[?2004l[?2004h> 
-[?2004l[?2004h> // Helper axios instance
-[?2004l[?2004h> const http = axios.create({ timeout: 5000 });
-[?2004l[?2004h> 
-[?2004l[?2004h> // Fetch helpers
-[?2004l[?2004h> async function fetchUser(id) {
-[?2004l[?2004h>   try {
-[?2004l[?2004h>     const resp = await http.get(`${USERS_API}/${id}`);
-[?2004l[?2004h>     return resp.data;
-[?2004let);
-        const l = l0 || 10;
-        const all = await listTransactions({ userId, limit: l + 1, offset: o });
-    [?2004h>   } catch (err) {
-[?2004l[?2004h>     if (err.response && err.response.status === 404) return new Error(`User with id ${id} not found`);
-[?2004l[?2004h>     return new Error(`Failed to fetch user ${id}`);
-[?2004l[?2004h>   }
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> async function fetchTransaction(id) {
-[?2004l[?2004h>   try {
-[?2004l[?2004h>     const resp = await http.get(`${TRANSACTIONS_API}/${id}`);
-[?2004l[?2004h>     return resp.data;
-[?2004l[?2004h>   } catch (err) {
-[?2004l[?2004h>     if (err.response && err.response.status === 404) return new Error(`Transaction with id ${id} not found`);
-[?2004l[?2004h>     return new Error(`Failed to fetch transaction ${id}`);
-[?2004l[?2004h>   }
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> async function listUsers(limit = 100, offset = 0) {
-[?2004l[?2004h>   const params = { limit, offset };
-[?2004l[?2004h>   const resp = await http.get(USERS_API, { params });
-[?2004l[?2004h>   return resp.data;
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> async function listTransactions({ userId, limit = 100, offset = 0 }) {
-[?2004l[?2004h>   const params = { limit, offset };
-[?2004l[?2004h>   if (userId) params.userId = userId;
-[?2004l[?2004h>   const resp = await http.get(TRANSACTIONS_API, { params });
-[?2004l[?2004h>   return resp.data;
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> // DataLoaders (per-request)
-[?2004l[?2004h> function createUserLoader() {
-[?2004l[?2004h>   return new DataLoader(async (ids) => {
-[?2004l[?2004h>     console.log('[DataLoader] userLoader batch:', ids.map(String));
-[?2004l[?2004h>     const promises = ids.map(id => fetchUser(id));
-[?2004lotalExpense = 0;
-        for (const t o[?2004h>     const results = await Promise.all(promises);
-[?2004l[?2004h>     return results;
-[?2004l[?2004h>   }, { cache: true });
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> function createTransactionLoader() {
-[?2004l[?2004h>   return new DataLoader(async (ids) => {
-[?2004l[?2004h>     console.log('[DataLoader] transactionLoader batch:', ids.map(String));
-[?2004l[?2004h>     const promises = ids.map(id => fetchTransaction(id));
-[?2004l[?2004h>     const results = await Promise.all(promises);
-[?2004l[?2004h>     return results;
-[?2004l[?2004h>   }, { cache: true });
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> // Input validators
-[?2004l[?2004h> function validateId(id, fieldName = 'id') {
-[?2004l[?2004h>   if (id === undefined || id === null) throw bad_request(`${fieldName} is required`);
-[?2004l[?2004h>   if (typeof id !== 'string' && typeof id !== 'number') throw bad_request(`${fieldName} must be a string or number`);
-[?2004l[?2004h>   const s = String(id).trim();
-[?2004l[?2004h>   if (s.length === 0) throw bad_request(`${fieldName} cannot be empty`);
-[?2004ly error:', err);
-        if (err instanceof GraphQLError) throw err;
-        throw internal_server_error('Failed to compute summary');
-      }
-    }
-  },
-  User: {
-    transactions: async (parent, { limit, offset }, ctx) => {
-      [?2004h>   return s;
-[?2004l[?2004h> }
-[?2004l  [?2004h> 
-[?2004l[?2004h> function validatePagination(limit, offset) {
-[?2004l[?2004h>   let l = limit === undefined ? 10 : Number(limit);
-[?2004l[?2004h>   let o = offset === undefined ? 0 : Number(offset);
-[?2004l[?2004h>   if (Number.isNaN(l) || l < 0) throw bad_request('limit must be a non-negative number');
-[?2004l[?2004h>   if (Number.isNaN(o) || o < 0) throw bad_request('offset must be a non-negative number');
-[?2004l[?2004h>   l = Math.min(l, 1000);
-[?2004l[?2004h>   return { limit: l, offset: o };
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> const resolvers = {
-[?2004l[?2004h>   Query: {
-[?2004l[?2004h>     user: async (_, { id }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const userId = validateId(id, 'id');
-[?2004l[?2004h>         const result = await ctx.loaders.userLoader.load(userId);
-[?2004l[?2004h>         if (result instanceof Error) throw not_found(result.message);
-[?2004l[?2004h>         return result;
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.user error:', err);
-[?2004l[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to resolve user');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     users: async (_, { limit, offset }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const { limit: l, offset: o } = validatePagination(limit, offset);
-[?2004l[?2004h>         const items = await listUsers(l, o);
-[?2004l[?2004h>         items.forEach(u => ctx.loaders.userLoader.clear(u.id).prime(u.id, u));
-[?2004l[?2004h>         return items;
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.users error:', err);
-[?2004l[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to list users');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     transaction: async (_, { id }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const txId = validateId(id, 'id');
-[?2004l[?2004h>         const result = await ctx.loaders.transactionLoader.load(txId);
-[?2004l[?2004h>         if (result instanceof Error) throw not_found(result.message);
-[?2004l[?2004h>         return result;
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.transaction error:', err);
-[?2004l[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to resolve transaction');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     transactions: async (_, { userId, limit, offset }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         if (userId !== undefined && userId !== null) validateId(userId, 'userId');
-[?2004l[?2004h>         const { limit: l0, offset: o } = validatePagination(limit, offset);
-[?2004l[?2004h>         const l = l0 || 10;
-[?2004l[?2004h>         const all = await listTransactions({ userId, limit: l + 1, offset: o });
-[?2004l[?2004h>         const hasMore = all.length > l;
-[?2004l[?2004h>         const items = hasMore ? all.slice(0, l) : all;
-[?2004l[?2004h>         items.forEach(t => ctx.loaders.transactionLoader.clear(t.id).prime(t.id, t));
-[?2004l[?2004h>         return { items, total: items.length + (hasMore ? 1 : 0), hasMore };
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.transactions error:', err);
-[?2004l[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to list transactions');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     summary: async (_, { userId }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const uid = validateId(userId, 'userId');
-[?2004l[?2004h>         const u = await ctx.loaders.userLoader.load(uid);
-[?2004l[?2004h>         if (u instanceof Error) throw not_found(u.message);
-[?2004l[?2004h>         const pageSize = 200;
-[?2004l[?2004h>         let offset = 0;
-[?2004l[?2004h>         let all = [];
-[?2004l[?2004h>         while (true) {
-[?2004l[?2004h>           const page = await listTransactions({ userId: uid, limit: pageSize, offset });
-[?2004l[?2004h>           all = all.concat(page);
-[?2004l[?2004h>           if (page.length < pageSize) break;
-[?2004l[?2004h>           offset += pageSize;
-[?2004l[?2004h>           if (offset > 10000) break;
-[?2004l[?2004h>         }
-[?2004l[?2004h>         let totalIncome = 0;
-[?2004l[?2004h>         let totalExpense = 0;
-[?2004l[?2004h>         for (const t of all) {
-[?2004l[?2004h>           if (t.type === 'income') totalIncome += Number(t.amount);
-[?2004l[?2004h>           else if (t.type === 'expense') totalExpense += Math.abs(Number(t.amount));
-[?2004l[?2004h>           else {
-[?2004l[?2004h>             if (Number(t.amount) >= 0) totalIncome += Number(t.amount);
-[?2004l[?2004h>             else totalExpense += Math.abs(Number(t.amount));
-[?2004l[?2004h>           }
-[?2004l[?2004h>         }
-[?2004l[?2004h>         const balance = totalIncome - totalExpense;
-[?2004l[?2004h>         return { userId: uid, totalIncome, totalExpense, balance, transactionCount: all.length };
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.summary error:', err);
-[?2004l[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to compute summary');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>   },
-[?2004l[?2004h>   User: {
-[?2004l[?2004h>     transactions: async (parent, { limit, offset }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const { limit: l0, offset: o } = validatePagination(limit, offset);
-[?2004l[?2004h>         const l = l0 || 10;
-[?2004l[?2004h>         const all = await listTransactions({ userId: parent.id, limit: l + 1, offset: o });
-[?2004l[?2004h>         const hasMore = all.length > l;
-[?2004l[?2004h>         const items = hasMore ? all.slice(0, l) : all;
-[?2004l[?2004h>         items.forEach(t => ctx.loaders.transactionLoader.clear(t.id).prime(t.id, t));
-[?2004l[?2004h>         return { items, total: items.length + (hasMore ? 1 : 0), hasMore };
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('User.transactions error:', err);
-[?2004l[?2004h>         return { items: [], total: 0, hasMore: false };
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     summary: async (parent, args, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const res = await resolvers.Query.summary(null, { userId: parent.id }, ctx);
-[?2004l[?2004h>         return res;
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('User.summary error:', err);
-[?2004l[?2004h>         return null;
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>   },
-[?2004l[?2004h>   Transaction: {
-[?2004l[?2004h>     user: async (parent, args, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const u = await ctx.loaders.userLoader.load(parent.userId);
-[?2004l[?2004h>         if (u instanceof Error) return null;
-[?2004l[?2004h>         return u;
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Transaction.user error:', err);
-[?2004l[?2004h>         return null;
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>   }
-[?2004l[?2004h> };
-[?2004l[?2004h> 
-[?2004l[?2004h> async function start() {
-[?2004l[?2004h>   const app = express();
-[?2004l[?2004h>   app.use(cors());
-[?2004l[?2004h>   app.use(bodyParser.json());
-[?2004l[?2004h> 
-[?2004l[?2004h>   app.get('/health', (req, res) => {
-[?2004l[?2004h>     res.json({ status: 'ok', service: 'graphql-server' });
-[?2004l[?2004h>   });
-[?2004l[?2004h> 
-[?2004l[?2004h>   const server = new ApolloServer({
-[?2004l[?2004h>     typeDefs,
-[?2004l[?2004h>     resolvers,
-[?2004l[?2004h>     formatError: formatGraphQLError
-[?2004l[?2004h>   });
-[?2004l[?2004h> 
-[?2004l[?2004h>   await server.start();
-[?2004l[?2004h> 
-[?2004l[?2004h>   app.use('/graphql', expressMiddleware(server, {
-[?2004l[?2004h>     context: async () => {
-[?2004l[?2004h>       return {
-[?2004l[?2004h>         loaders: {
-[?2004l[?2004h>           userLoader: createUserLoader(),
-[?2004l[?2004h>           transactionLoader: createTransactionLoader()
-[?2004l[?2004h>         }
-[?2004l[?2004h>       };
-[?2004l[?2004h>     }
-[?2004l[?2004h>   }));
-[?2004l[?2004h> 
-[?2004l[?2004h>   app.get('/', (req, res) => {
-[?2004l[?2004h>     res.send('Apollo GraphQL Server is running. Visit /graphql for IDE.');
-[?2004l[?2004h>   });
-[?2004l[?2004h> 
-[?2004l[?2004h>   const PORT = process.env.PORT || 4001;
-[?2004l[?2004h>   app.listen(PORT, () => {
-[?2004l[?2004h>     console.log(`GraphQL server listening on :${PORT}`);
-[?2004l[?2004h>     console.log(`USERS_API=${USERS_API}`);
-[?2004l[?2004h>     console.log(`TRANSACTIONS_API=${TRANSACTIONS_API}`);
-[?2004l[?2004h>   });
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> start().catch(err => {
-[?2004l[?2004h>   console.error('Failed to start server:', err);
-[?2004l[?2004h>   process.exit(1);
-[?2004l[?2004h> });
-[?2004l[?2004h> EOF
-[?2004l[?2004hroot@0dba24f6a0e2:/app# kill 3232 3245 >/dev/null 2>&1 || true
-[?2004l[?2004hroot@0dba24f6a0e2:/app# node src/mock_app.js &
-node src/mock_app.js &
-[?2004l[3] 3295
-[1]   Terminated              node src/mock_app.js
-[2]   Terminated              NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/server.js
-[?2004hroot@0dba24f6a0e2:/app# Mock REST API listening on :3001
-NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/server.js &
-[?2004l[4] 3312
-[?2004hroot@0dba24f6a0e2:/app# GraphQL server listening on :4001
-USERS_API=http://localhost:3001/api/users
-TRANSACTIONS_API=http://localhost:3001/api/transactions
-node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ user(id:"1"){ id name email } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r));}).catch(e=>{console.error(e); process.exit(1);});"
-[?2004l[DataLoader] userLoader batch: [ [32m'1'[39m ]
-{"data":{"user":{"id":"1","name":"Alice Johnson","email":"alice@example.com"}}}
-[?2004hroot@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ user(id:"1"){ name transactions(limit:3){ items{ amount type } hasMore } } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r));}).catch(e=>{console.error(e); process.exit(1);});"
-[?2004l[DataLoader] userLoader batch: [ [32m'1'[39m ]
-{"data":{"user":{"name":"Alice Johnson","transactions":{"items":[{"amount":1500,"type":"income"},{"amount":-50,"type":"expense"},{"amount":-20,"type":"expense"}],"hasMore":true}}}}
-[?2004hroot@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ summary(userId:"1"){ totalIncome totalExpense balance } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r));}).catch(e=>{console.error(e); process.exit(1);});"
-[?2004l[DataLoader] userLoader batch: [ [32m'1'[39m ]
-{"data":{"summary":{"totalIncome":1700,"totalExpense":125,"balance":1575}}}
-[?2004hroot@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ user(id:"99999"){ name } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r));}).catch(e=>{console.error(e); process.exit(1);});"
-[?2004l[DataLoader] userLoader batch: [ [32m'99999'[39m ]
-Query.user error: Error: User with id 99999 not found
-    at fetchUser [90m(file:///app/[39msrc/server.js:65:61[90m)[39m
-[90m    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)[39m
-    at async Promise.all (index 0)
-    at async DataLoader.cache [as _batchLoadFn] [90m(file:///app/[39msrc/server.js:98:21[90m)[39m
-{"errors":[{"message":"Failed to resolve user","locations":[{"line":1,"column":8}],"path":["user"],"extensions":{"code":"INTERNAL_SERVER_ERROR","stacktrace":["GraphQLError: Failed to resolve user","    at internal_server_error (file:///app/src/errorhandler.js:11:51)","    at Object.user (file:///app/src/server.js:141:15)","    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)"]}}],"data":{"user":null}}
-[?2004hroot@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ transactions(limit:2, offset:0){ items{ id } hasMore } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r));}).catch(e=>{console.error(e); process.exit(1);});"
-[?2004l{"data":{"transactions":{"items":[{"id":"1"},{"id":"2"}],"hasMore":true}}}
-[?2004hroot@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ a:user(id:"1"){ id name } b:transaction(id:"1"){ id user{ id name } } c:transaction(id:"2"){ id user{ id name } } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r));}).catch(e=>{console.error(e); process.exit(1);});"
-[?2004l[DataLoader] userLoader batch: [ [32m'1'[39m ]
-[DataLoader] transactionLoader batch: [ [32m'1'[39m, [32m'2'[39m ]
-{"data":{"a":{"id":"1","name":"Alice Johnson"},"b":{"id":"1","user":{"id":"1","name":"Alice Johnson"}},"c":{"id":"2","user":{"id":"1","name":"Alice Johnson"}}}}
-[?2004hroot@0dba24f6a0e2:/app# cat > src/server.js << 'EOF'
-[?2004l  hasMore: Boolean!
-  }
-
-  type Summary {
-    userId: ID!
-    totalIncome: Float!
-    totalExpense: Float!
-    balance: Float!
-    transactionCount: Int!
-  }
-
-  type Query {
-    user(id: ID!): User
-    users(limit: Int, offset: Int): [User!]!
-    transaction(id: ID!): Transaction
-    transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!
-    summary(userId: ID!): Summary
-  }
-`;
-
-// Axios instance
-const http = axios.create({ timeout: 5000 });
-
-// REST helpers
-async function fetchUser(id) {
-  try {
-    const resp = await http.get(`${USERS_API}/${id}`);
-    return resp.data;
-  } catch (err) {
-    if (err.response && err.response.status === 404) return new Error(`User with id ${id} not found`);
-    return new Error(`Failed to fetch user ${id}`);
-  }
-}
-
-async function fetchTransaction(id) {
-  try {
-    const resp = await http.get(`${TRANSACTIONS_API}/${id}`);
-    return resp.data;
-  } catch (err) {
-    if (err.response && err.response.status === 404) return new Error(`Transaction with id ${id} n[?2004h> import express from 'express';
-[?2004l[?2004h> import cors from 'cors';
-[?2004l[?2004h> import bodyParser from 'body-parser';
-[?2004l[?2004h> import axios from 'axios';
-[?2004l[?2004h> import DataLoader from 'dataloader';
-[?2004l[?2004h> import { ApolloServer } from '@apollo/server';
-[?2004l[?2004h> import { expressMiddleware } from '@apollo/server/express4';
-[?2004l[?2004h> import { GraphQLError } from 'graphql';
-[?2004l[?2004h> import { not_found, bad_request, internal_server_error, formatGraphQLError } from './errorhandler.js';
-[?2004lelpers
-function validateId(id, fieldName = 'id') {
-  if (id === undefined || id === null) throw bad_request(`${fieldName} is required`);
-  if (typeof id !== 'string' && typeof id !== 'number') throw bad_request(`${fieldName} must be a string or number`);
-  const s = String(id).trim();
-  if (s.length === 0) throw bad_request(`${fieldName} cannot be empty`);
-  return s;
-}
-
-function validatePagination(limit, offset) {
-  let l = limit === undefined ? 10 : Number(limit);
-  let o = offset === undefined ? 0 : Number(offset);
-  if (Number.isNaN(l) || l < 0) throw bad_request('limit must be a non-negative number');
-  if (Number.isNaN(o) || o < 0) throw bad_request('offset must be a non-negative number');
-  l = Math.min(l, 1000);
-  return { limit: l, offset: o };
-}
-
-// Make DataLoader return value-or-error without rejecting the load promise
-const safeLoad = async (loader, key) => {
-  try {
-    const v = await loader.load(key);
-    return v;
-  } catch (e) {
-    return e; // capture Error from DataLoader and treat as value for mapping
-  }
-};
-
-const resolvers = {
-  Query: {
-    user: async (_, { id }, ctx) => {
-      try {
-        const userId = validateId(id, 'id');
-        const result = await safeLoad(ctx.loaders.userLoader, userId);
-        if (result instanceof Error) throw not_found(result.message);
-        return result;
-      } catch (err) {
-        console.error('Query.user error:', err);
-        if (err instanceof GraphQLError) throw err;
- [?2004h> 
-[?2004l[?2004h> const USERS_API = process.env.USERS_API || 'http://localhost:3001/api/users';
-[?2004l[?2004h> const TRANSACTIONS_API = process.env.TRANSACTIONS_API || 'http://localhost:3001/api/transactions';
-[?2004l[?2004h> 
-[?2004l[?2004h> const typeDefs = `#graphql
-[?2004l[?2004h>   type User {
-[?2004l[?2004h>     id: ID!
-[?2004l[?2004h>     name: String!
-[?2004l[?2004h>     email: String!
-[?2004l[?2004h>     transactions(limit: Int, offset: Int): TransactionConnection!
-[?2004l[?2004h>     summary: Summary!
-[?2004l[?2004h>   }
-[?2004l[?2004h> 
-[?2004l[?2004h>   type Transaction {
-[?2004l[?2004h>     id: ID!
-[?2004l[?2004h>     userId: ID!
-[?2004l[?2004h>     amount: Float!
-[?2004l[?2004h>     type: String!
-[?2004l[?2004h>     description: String
-[?2004l[?2004h>     date: String!
-[?2004l[?2004h>     user: User
-[?2004l[?2004h>   }
-[?2004l[?2004h> 
-[?2004l[?2004h>   type TransactionConnection {
-[?2004l[?2004h>     items: [Transaction!]!
-[?2004l[?2004h>     total: Int!
-[?2004l[?2004h>     hasMore: Boolean!
-[?2004l[?2004h>   }
-[?2004l[?2004h> 
-[?2004l[?2004h>   type Summary {
-[?2004l[?2004h>     userId: ID!
-[?2004l[?2004h>     totalIncome: Float!
-[?2004l[?2004h>     totalExpense: Float!
-[?2004l[?2004h>     balance: Float!
-[?2004ld(id, 'id');
-        const result = await safeLoad(ctx.loaders.tra[?2004h>     transactionCount: Int!
-[?2004loader, txId);
-    [?2004h>   }
-[?2004l[?2004h> 
-[?2004l[?2004h>   type Query {
-[?2004l[?2004h>     user(id: ID!): User
-[?2004l[?2004h>     users(limit: Int, offset: Int): [User!]!
-[?2004l[?2004h>     transaction(id: ID!): Transaction
-[?2004l[?2004h>     transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!
-[?2004l[?2004h>     summary(userId: ID!): Summary
-[?2004l[?2004h>   }
-[?2004l[?2004h> `;
-[?2004l[?2004h> 
-[?2004l[?2004h> // Axios instance
-[?2004l[?2004h> const http = axios.create({ timeout: 5000 });
-[?2004l[?2004h> 
-[?2004l[?2004h> // REST helpers
-[?2004l[?2004h> async function fetchUser(id) {
-[?2004l[?2004h>   try {
-[?2004l[?2004h>     const resp = await http.get(`${USERS_API}/${id}`);
-[?2004l[?2004h>     return resp.data;
-[?2004l[?2004h>   } catch (err) {
-[?2004l[?2004h>     if (err.response && err.response.status === 404) return new Error(`User with id ${id} not found`);
-[?2004l[?2004h>     return new Error(`Failed to fetch user ${id}`);
-[?2004l[?2004h>   }
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> async function fetchTransaction(id) {
-[?2004l[?2004h>   try {
-[?2004l[?2004h>     const resp = await http.get(`${TRANSACTIONS_API}/${id}`);
-[?2004l[?2004h>     return resp.data;
-[?2004l[?2004h>   } catch (err) {
-[?2004l[?2004h>     if (err.response && err.response.status === 404) return new Error(`Transaction with id ${id} not found`);
-[?2004l[?2004h>     return new Error(`Failed to fetch transaction ${id}`);
-[?2004l[?2004h>   }
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> async function listUsers(limit = 100, offset = 0) {
-[?2004l[?2004h>   const params = { limit, offset };
-[?2004l[?2004h>   const resp = await http.get(USERS_API, { params });
-[?2004l[?2004h>   return resp.data;
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> async function listTransactions({ userId, limit = 100, offset = 0 }) {
-[?2004l[?2004h>   const params = { limit, offset };
-[?2004l[?2004h>   if (userId) params.userId = userId;
-[?2004l[?2004h>   const resp = await http.get(TRANSACTIONS_API, { params });
-[?2004l[?2004h>   return resp.data;
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> // DataLoaders
-[?2004l[?2004h> function createUserLoader() {
-[?2004l[?2004h>   return new DataLoader(async (ids) => {
-[?2004l[?2004h>     console.log('[DataLoader] userLoader batch:', ids.map(String));
-[?2004l[?2004h>     const results = await Promise.all(ids.map((id) => fetchUser(id)));
-[?2004l[?2004h>     return results;
-[?2004l[?2004h>   }, { cache: true });
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> function createTransactionLoader() {
-[?2004l[?2004h>   return new DataLoader(async (ids) => {
-[?2004l[?2004h>     console.log('[DataLoader] transactionLoader batch:', ids.map(String));
-[?2004l[?2004h>     const results = await Promise.all(ids.map((id) => fetchTransaction(id)));
-[?2004l[?2004h>     return results;
-[?2004l[?2004h>   }, { cache: true });
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> // Helpers
-[?2004l) totalIncome += Number(t.amount);
-          else if (t.type === 'expense') totalExp[?2004h> function validateId(id, fieldName = 'id') {
-[?2004l[?2004h>   if (id === undefined || id === null) throw bad_request(`${fieldName} is required`);
-[?2004l[?2004h>   if (typeof id !== 'string' && typeof id !== 'number') throw bad_request(`${fieldName} must be a string or number`);
-[?2004l[?2004h>   const s = String(id).trim();
-[?2004l[?2004h>   if (s.length === 0) throw bad_request(`${fieldName} cannot be empty`);
-[?2004l[?2004h>   return s;
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> function validatePagination(limit, offset) {
-[?2004l[?2004h>   let l = limit === undefined ? 10 : Number(limit);
-[?2004ly error:', err);
-        if (err instanceof Graph[?2004h>   let o = offset === undefined ? 0 : Number(offset);
-[?2004l[?2004h>   if (Number.isNaN(l) || l < 0) throw bad_request('limit must be a non-negative number');
-[?2004l[?2004h>   if (Number.isNaN(o) || o < 0) throw bad_request('offset must be a non-negative number');
-[?2004l[?2004h>   l = Math.min(l, 1000);
-[?2004l[?2004h>   return { limit: l, offset: o };
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> // Make DataLoader return value-or-error without rejecting the load promise
-[?2004l[?2004h> const safeLoad = async (loader, key) => {
-[?2004l      const hasMore = all.l[?2004h>   try {
-[?2004l[?2004h>     const v = await loader.load(key);
-[?2004l[?2004h>     return v;
-[?2004l[?2004h>   } catch (e) {
-[?2004l all;
-        it[?2004h>     return e; // capture Error from DataLoader and treat as value for mapping
-[?2004le(t.id, t));
-  [?2004h>   }
-[?2004l[?2004h> };
-[?2004l[?2004h> 
-[?2004l  re[?2004h> const resolvers = {
-[?2004l:[?2004h>   Query: {
-[?2004l[?2004h>     user: async (_, { id }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const userId = validateId(id, 'id');
-[?2004l[?2004h>         const result = await safeLoad(ctx.loaders.userLoader, userId);
-[?2004l[?2004h>         if (result instanceof Error) throw not_found(result.message);
-[?2004l=> {
-      tr[?2004h>         return result;
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.user error:', err);
-[?2004lt.id }, ctx);
-     [?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to resolve user');
-[?2004l[?2004h>       }
-[?2004l}
-    }
-[?2004h>     },
-[?2004l[?2004h>     users: async (_, { limit, offset }, ctx) => {
-[?2004lrent, args, ctx)[?2004h>       try {
-[?2004l => {
-      [?2004h>         const { limit: l, offset: o } = validatePagination(limit, offset);
-[?2004l[?2004h>         const items = await listUsers(l, o);
-[?2004l[?2004h>         items.forEach(u => ctx.loaders.userLoader.clear(u.id).prime(u.id, u));
-[?2004l[?2004h>         return items;
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.users error:', err);
-[?2004l[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to list users');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     transaction: async (_, { id }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const txId = validateId(id, 'id');
-[?2004l[?2004h>         const result = await safeLoad(ctx.loaders.transactionLoader, txId);
-[?2004l[?2004h>         if (result instanceof Error) throw not_found(result.message);
-[?2004lware(server, {
-    context: async [?2004h>         return result;
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.transaction error:', err);
-[?2004l[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to resolve transaction');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     transactions: async (_, { userId, limit, offset }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         if (userId !== undefined && userId !== null) validateId(userId, 'userId');
-[?2004l[?2004h>         const { limit: l0, offset: o } = validatePagination(limit, offset);
-[?2004l[?2004h>         const l = l0 || 10;
-[?2004l[?2004h>         const all = await listTransactions({ userId, limit: l + 1, offset: o });
-[?2004l[?2004h>         const hasMore = all.length > l;
-[?2004l[?2004h>         const items = hasMore ? all.slice(0, l) : all;
-[?2004l[?2004h>         items.forEach(t => ctx.loaders.transactionLoader.clear(t.id).prime(t.id, t));
-[?2004l[?2004h>         return { items, total: items.length + (hasMore ? 1 : 0), hasMore };
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.transactions error:', err);
-[?2004l[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to list transactions');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     summary: async (_, { userId }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const uid = validateId(userId, 'userId');
-[?2004l[?2004h>         const u = await safeLoad(ctx.loaders.userLoader, uid);
-[?2004l[?2004h>         if (u instanceof Error) throw not_found(u.message);
-[?2004l[?2004h>         const pageSize = 200;
-[?2004l[?2004h>         let offset = 0;
-[?2004l[?2004h>         let all = [];
-[?2004l[?2004h>         while (true) {
-[?2004l[?2004h>           const page = await listTransactions({ userId: uid, limit: pageSize, offset });
-[?2004l[?2004h>           all = all.concat(page);
-[?2004l[?2004h>           if (page.length < pageSize) break;
-[?2004l[?2004h>           offset += pageSize;
-[?2004l[?2004h>           if (offset > 10000) break;
-[?2004l[?2004h>         }
-[?2004l[?2004h>         let totalIncome = 0;
-[?2004l[?2004h>         let totalExpense = 0;
-[?2004l[?2004h>         for (const t of all) {
-[?2004l[?2004h>           if (t.type === 'income') totalIncome += Number(t.amount);
-[?2004l[?2004h>           else if (t.type === 'expense') totalExpense += Math.abs(Number(t.amount));
-[?2004l[?2004h>           else {
-[?2004l[?2004h>             if (Number(t.amount) >= 0) totalIncome += Number(t.amount);
-[?2004l[?2004h>             else totalExpense += Math.abs(Number(t.amount));
-[?2004l[?2004h>           }
-[?2004l[?2004h>         }
-[?2004l[?2004h>         const balance = totalIncome - totalExpense;
-[?2004l[?2004h>         return { userId: uid, totalIncome, totalExpense, balance, transactionCount: all.length };
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.summary error:', err);
-[?2004l[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to compute summary');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>   },
-[?2004l[?2004h>   User: {
-[?2004l[?2004h>     transactions: async (parent, { limit, offset }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const { limit: l0, offset: o } = validatePagination(limit, offset);
-[?2004l[?2004h>         const l = l0 || 10;
-[?2004l[?2004h>         const all = await listTransactions({ userId: parent.id, limit: l + 1, offset: o });
-[?2004l[?2004h>         const hasMore = all.length > l;
-[?2004l[?2004h>         const items = hasMore ? all.slice(0, l) : all;
-[?2004l[?2004h>         items.forEach(t => ctx.loaders.transactionLoader.clear(t.id).prime(t.id, t));
-[?2004l[?2004h>         return { items, total: items.length + (hasMore ? 1 : 0), hasMore };
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('User.transactions error:', err);
-[?2004l[?2004h>         return { items: [], total: 0, hasMore: false };
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     summary: async (parent, args, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const res = await resolvers.Query.summary(null, { userId: parent.id }, ctx);
-[?2004l[?2004h>         return res;
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('User.summary error:', err);
-[?2004l[?2004h>         return null;
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>   },
-[?2004l[?2004h>   Transaction: {
-[?2004l[?2004h>     user: async (parent, args, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const u = await safeLoad(ctx.loaders.userLoader, parent.userId);
-[?2004l[?2004h>         if (u instanceof Error) return null;
-[?2004l[?2004h>         return u;
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Transaction.user error:', err);
-[?2004l[?2004h>         return null;
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>   }
-[?2004l[?2004h> };
-[?2004l[?2004h> 
-[?2004l[?2004h> async function start() {
-[?2004l[?2004h>   const app = express();
-[?2004l[?2004h>   app.use(cors());
-[?2004l[?2004h>   app.use(bodyParser.json());
-[?2004l[?2004h> 
-[?2004l[?2004h>   app.get('/health', (req, res) => {
-[?2004l[?2004h>     res.json({ status: 'ok', service: 'graphql-server' });
-[?2004l[?2004h>   });
-[?2004l[?2004h> 
-[?2004l[?2004h>   const server = new ApolloServer({
-[?2004l[?2004h>     typeDefs,
-[?2004l[?2004h>     resolvers,
-[?2004l[?2004h>     formatError: formatGraphQLError
-[?2004l[?2004h>   });
-[?2004l[?2004h> 
-[?2004l[?2004h>   await server.start();
-[?2004l[?2004h> 
-[?2004l[?2004h>   app.use('/graphql', expressMiddleware(server, {
-[?2004l[?2004h>     context: async () => {
-[?2004l[?2004h>       return {
-[?2004l[?2004h>         loaders: {
-[?2004l[?2004h>           userLoader: createUserLoader(),
-[?2004l[?2004h>           transactionLoader: createTransactionLoader()
-[?2004l[?2004h>         }
-[?2004l[?2004h>       };
-[?2004l[?2004h>     }
-[?2004l[?2004h>   }));
-[?2004l[?2004h> 
-[?2004l[?2004h>   app.get('/', (req, res) => {
-[?2004l[?2004h>     res.send('Apollo GraphQL Server is running. Visit /graphql for IDE.');
-[?2004l[?2004h>   });
-[?2004l[?2004h> 
-[?2004l[?2004h>   const PORT = process.env.PORT || 4001;
-[?2004l[?2004h>   app.listen(PORT, () => {
-[?2004l[?2004h>     console.log(`GraphQL server listening on :${PORT}`);
-[?2004l[?2004h>     console.log(`USERS_API=${USERS_API}`);
-[?2004l[?2004h>     console.log(`TRANSACTIONS_API=${TRANSACTIONS_API}`);
-[?2004l[?2004h>   });
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> start().catch(err => {
-[?2004l[?2004h>   console.error('Failed to start server:', err);
-[?2004l[?2004h>   process.exit(1);
-[?2004l[?2004h> });
-[?2004l[?2004h> EOF
-[?2004l[?2004hroot@0dba24f6a0e2:/app# pkill -f 'src/mock_app.js' >/dev/null 2>&1 || true; pkill -f 'src/server.js' >/dev/null 2>&1 || true
-[?2004l[?2004hroot@0dba24f6a0e2:/app# node src/mock_app.js &
-[?2004l[5] 3458
-[?2004hroot@0dba24f6a0e2:/app# node:events:502
-      throw er; // Unhandled 'error' event
-      ^
-
-Error: listen EADDRINUSE: address already in use :::3001
-[90m    at Server.setupListenHandle [as _listen2] (node:net:1908:16)[39m
-[90m    at listenInCluster (node:net:1965:12)[39m
-[90m    at Server.listen (node:net:2067:7)[39m
-    at Function.listen [90m(/app/[39mnode_modules/[4mexpress[24m/lib/application.js:635:24[90m)[39m
-    at [90mfile:///app/[39msrc/mock_app.js:81:5
-[90m    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)[39m
-[90m    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)[39m
-[90m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)[39m
-Emitted 'error' event on Server instance at:
-[90m    at emitErrorNT (node:net:1944:8)[39m
-[90m    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)[39m {
-  code: [32m'EADDRINUSE'[39m,
-  errno: [33m-98[39m,
-  syscall: [32m'listen'[39m,
-  address: [32m'::'[39m,
-  port: [33m3001[39m
-}
-
-Node.js v20.19.6
-NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/server.js &
-[?2004l[6] 3475
-[5]   Exit 1                  node src/mock_app.js
-[?2004hroot@0dba24f6a0e2:/app# node:events:502
-      throw er; // Unhandled 'error' event
-      ^
-
-Error: listen EADDRINUSE: address already in use :::4001
-[90m    at Server.setupListenHandle [as _listen2] (node:net:1908:16)[39m
-[90m    at listenInCluster (node:net:1965:12)[39m
-[90m    at Server.listen (node:net:2067:7)[39m
-    at Function.listen [90m(/app/[39mnode_modules/[4mexpress[24m/lib/application.js:635:24[90m)[39m
-    at start [90m(file:///app/[39msrc/server.js:298:7[90m)[39m
-Emitted 'error' event on Server instance at:
-[90m    at emitErrorNT (node:net:1944:8)[39m
-[90m    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)[39m {
-  code: [32m'EADDRINUSE'[39m,
-  errno: [33m-98[39m,
-  syscall: [32m'listen'[39m,
-  address: [32m'::'[39m,
-  port: [33m4001[39m
-}
-
-Node.js v20.19.6
-node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ user(id:"99999"){ name } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e); process.exit(1);});"
-[?2004l[DataLoader] userLoader batch: [ [32m'99999'[39m ]
-Query.user error: Error: User with id 99999 not found
-    at fetchUser [90m(file:///app/[39msrc/server.js:65:61[90m)[39m
-[90m    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)[39m
-    at async Promise.all (index 0)
-    at async DataLoader.cache [as _batchLoadFn] [90m(file:///app/[39msrc/server.js:98:21[90m)[39m
-{
-  "errors": [
-    {
-      "message": "Failed to resolve user",
-      "locations": [
-        {
-          "line": 1,
-          "column": 8
-        }
-      ],
-      "path": [
-        "user"
-      ],
-      "extensions": {
-        "code": "INTERNAL_SERVER_ERROR",
-        "stacktrace": [
-          "GraphQLError: Failed to resolve user",
-          "    at internal_server_error (file:///app/src/errorhandler.js:11:51)",
-          "    at Object.user (file:///app/src/server.js:141:15)",
-          "    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)"
-        ]
-      }
-    }
-  ],
-  "data": {
-    "user": null
-  }
-}
-[6]+  Exit 1                  NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/server.js
-[?2004hroot@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ user(id:"1"){ name transactions(limit:3){ items{ amount type } hasMore } } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e); process.exit(1);});"
-[?2004l[DataLoader] userLoader batch: [ [32m'1'[39m ]
-{
-  "data": {
-    "user": {
-      "name": "Alice Johnson",
-      "transactions": {
-        "items": [
-          {
-            "amount": 1500,
-            "type": "income"
-          },
-          {
-            "amount": -50,
-            "type": "expense"
-          },
-          {
-            "amount": -20,
-            "type": "expense"
-          }
-        ],
-        "hasMore": true
-      }
-    }
-  }
-}
-[?2004hroot@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ transactions(limit:2, offset:0){ items{ id } hasMore } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e); process.exit(1);});"
-[?2004l{
-  "data": {
-    "transactions": {
-      "items": [
-        {
-          "id": "1"
-        },
-        {
-          "id": "2"
-        }
-      ],
-      "hasMore": true
-    }
-  }
-}
-[?2004hroot@0dba24f6a0e2:/app# cat > src/server.js << 'EOF'
-[?2004l[?2004h> import express from 'express';
-[?2004l[?2004h> import cors from 'cors';
-[?2004l[?2004h> import bodyParser from 'body-parser';
-[?2004l[?2004h> import axios from 'axios';
-[?2004l[?2004h> import DataLoader from 'dataloader';
-[?2004l[?2004h> import { ApolloServer } from '@apollo/server';
-[?2004l[?2004h> import { expressMiddleware } from '@apollo/server/express4';
-[?2004l  hasMore: Boolean!
-  }
-
-  type Summary {
-    userId: ID!
-    totalIncome: Float!
-    totalExpense: Float!
-    balance: Float!
-    transactionCount: Int!
-  }
-
-  type Query {
-    user(id: ID!): User
-    users(limit: Int, offset: Int): [User!]!
-    transaction(id: ID!): Transaction
-    transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!
-    summary(userId: ID!): Summary
-  }
-`;
-
-// Axios instance
-const http = axios.create({ timeout: 5000 });
-
-// REST helpers
-async function fetchUser(id) {
-  try {
-    const resp = await http.get(`${USERS_API}/${id}`);
-    return resp.data;
-  } catch (err) {
-    if (err.response && err.response.status === 404) return new Error(`User with id ${id} not found`);
-    return new Error(`Failed to fetch user ${id}`);
-  }
-}
-
-async function fetchTransaction(id) {
-  try {
-    const resp = await http.get(`${TRANSACTIONS_API}/${id}`);
-    return resp.data;
-  } catch (err) {
-    if (err.response && err.response.status === 404) return new Error(`Transaction with id ${id} not found`);
-    return new Error(`Failed to fetch transaction ${id}`);
-  }
-}
-
-async function listUsers(limit = 100, offset = 0) {
-  const params = { limit, offset };
-  const resp = await http.get(USERS_API, { params });
-  return resp.data;
-}
-
-async function listTransactions({ userId, limit = 100, offset = 0 }) {
-  const params = { limit, offset };
-  if (userId) params.userId = userId;
-  const resp = await http.get(TRANSACTIONS_API, { params });
-  return resp.data;
-}
-
-// DataLoaders (per-request)
-function createUserLoader() {
-  return new DataLoader(async (ids) => {
-    console.log('[DataLoader] userLoader batch:', ids.map(String));
-    const results = await Promise.all(ids.map(id => fetchUser(id)));
-    return results;
-  }, { cache: true });
-}
-
-function createTransactionLoader() {
-  return new DataLoader(async (ids) => {
-    console.log('[DataLoader] transactionLoader batch:', ids.map(String));
-    const results = await Promise.all(ids.map(id => fetchTransaction(id)));
-    return results;
-  }, { cache: true });
-}
-
-// Validators
-function validateId(id, fieldName = 'id') {
-  if (id === undefined || id === null) throw bad_request(`${fieldName} is required`);
-  if (typeof id !== 'string' && typeof id !== 'number') throw bad_request(`${fieldName} must be a string or number`);
-  const s = String(id).trim();
-  if (s.length === 0) throw bad_request(`${fieldName} cannot be empty`);
-  return s;
-}
-
-function validatePagination(limit, offset) {
-  let l = limit === undefined ? 10 : Number(limit);
-  let o = offset === undefined ? 0 : Number(offset);
-  if (Number.isNaN(l) || l < 0) throw bad_request('limit must be a non-negative number');
-  if (Number.isNaN(o) || o < 0) throw bad_request('offset must be a non-negative number');
-  l = Math.min(l, 1000);
-  return { limit: l, offset: o };
-}
-
-// Wrap DataLoader.load to capture Error rejections
-const safeLoad = async (loader, key) => {
-  try {
-    const v = await loader.load(key);
-    return v;
-  } catch (e) {
-    return e; // return Error as value for mapping
-  }
-};
-
-const resolvers[?2004h> import { GraphQLError } from 'graphql';
-[?2004l[?2004h> import { not_found, bad_request, internal_server_error, formatGraphQLError } from './errorhandler.js';
-[?2004l[?2004h> 
-[?2004l[?2004h> const USERS_API = process.env.USERS_API || 'http://localhost:3001/api/users';
-[?2004l[?2004h> const TRANSACTIONS_API = process.env.TRANSACTIONS_API || 'http://localhost:3001/api/transactions';
-[?2004l[?2004h> 
-[?2004l[?2004h> const typeDefs = `#graphql
-[?2004l[?2004h>   type User {
-[?2004l[?2004h>     id: ID!
-[?2004l[?2004h>     name: String!
-[?2004l[?2004h>     email: String!
-[?2004l[?2004h>     transactions(limit: Int, offset: Int): TransactionConnection!
-[?2004l[?2004h>     summary: Summary!
-[?2004l[?2004h>   }
-[?2004l[?2004h> 
-[?2004l[?2004h>   type Transaction {
-[?2004l[?2004h>     id: ID!
-[?2004l[?2004h>     userId: ID!
-[?2004l[?2004h>     amount: Float!
-[?2004l[?2004h>     type: String!
-[?2004l[?2004h>     description: String
-[?2004l[?2004h>     date: String!
-[?2004l[?2004h>     user: User
-[?2004l[?2004h>   }
-[?2004l[?2004h> 
-[?2004l[?2004h>   type TransactionConnection {
-[?2004l[?2004h>     items: [Transaction!]!
-[?2004l[?2004h>     total: Int!
-[?2004l[?2004h>     hasMore: Boolean!
-[?2004l[?2004h>   }
-[?2004l[?2004h> 
-[?2004l[?2004h>   type Summary {
-[?2004l[?2004h>     userId: ID!
-[?2004l[?2004h>     totalIncome: Float!
-[?2004l[?2004h>     totalExpense: Float!
-[?2004l[?2004h>     balance: Float!
-[?2004l[?2004h>     transactionCount: Int!
-[?2004l[?2004h>   }
-[?2004l[?2004h> 
-[?2004l[?2004h>   type Query {
-[?2004l[?2004h>     user(id: ID!): User
-[?2004l[?2004h>     users(limit: Int, offset: Int): [User!]!
-[?2004l[?2004h>     transaction(id: ID!): Transaction
-[?2004l[?2004h>     transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!
-[?2004l[?2004h>     summary(userId: ID!): Summary
-[?2004l[?2004h>   }
-[?2004l[?2004h> `;
-[?2004l[?2004h> 
-[?2004l[?2004h> // Axios instance
-[?2004l[?2004h> const http = axios.create({ timeout: 5000 });
-[?2004l[?2004h> 
-[?2004l[?2004h> // REST helpers
-[?2004l[?2004h> async function fetchUser(id) {
-[?2004l[?2004h>   try {
-[?2004lId !== u[?2004h>     const resp = await http.get(`${USERS_API}/${id}`);
-[?2004l[?2004h>     return resp.data;
-[?2004l[?2004h>   } catch (err) {
-[?2004l[?2004h>     if (err.response && err.response.status === 404) return new Error(`User with id ${id} not found`);
-[?2004l[?2004h>     return new Error(`Failed to fetch user ${id}`);
-[?2004lId, limit: l + 1, offset: o });
-      [?2004h>   }
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> async function fetchTransaction(id) {
-[?2004l[?2004h>   try {
-[?2004l[?2004h>     const resp = await http.get(`${TRANSACTIONS_API}/${id}`);
-[?2004l[?2004h>     return resp.data;
-[?2004l[?2004h>   } catch (err) {
-[?2004l[?2004h>     if (err.response && err.response.status === 404) return new Error(`Transaction with id ${id} not found`);
-[?2004l[?2004h>     return new Error(`Failed to fetch transaction ${id}`);
-[?2004l[?2004h>   }
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> async function listUsers(limit = 100, offset = 0) {
-[?2004l[?2004h>   const params = { limit, offset };
-[?2004l[?2004h>   const resp = await http.get(USERS_API, { params });
-[?2004l[?2004h>   return resp.data;
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> async function listTransactions({ userId, limit = 100, offset = 0 }) {
-[?2004l[?2004h>   const params = { limit, offset };
-[?2004l[?2004h>   if (userId) params.userId = userId;
-[?2004l[?2004h>   const resp = await http.get(TRANSACTIONS_API, { params });
-[?2004l[?2004h>   return resp.data;
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> // DataLoaders (per-request)
-[?2004l[?2004h> function createUserLoader() {
-[?2004l[?2004h>   return new DataLoader(async (ids) => {
-[?2004l[?2004h>     console.log('[DataLoader] userLoader batch:', ids.map(String));
-[?2004l[?2004h>     const results = await Promise.all(ids.map(id => fetchUser(id)));
-[?2004l[?2004h>     return results;
-[?2004l[?2004h>   }, { cache: true });
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> function createTransactionLoader() {
-[?2004l[?2004h>   return new DataLoader(async (ids) => {
-[?2004l[?2004h>     console.log('[DataLoader] transactionLoader batch:', ids.map(String));
-[?2004l[?2004h>     const results = await Promise.all(ids.map(id => fetchTransaction(id)));
-[?2004l[?2004h>     return results;
-[?2004l[?2004h>   }, { cache: true });
-[?2004l[?2004h> }
-[?2004le[?2004h> 
-[?2004l[?2004h> // Validators
-[?2004l[?2004h> function validateId(id, fieldName = 'id') {
-[?2004l[?2004h>   if (id === undefined || id === null) throw bad_request(`${fieldName} is required`);
-[?2004l[?2004h>   if (typeof id !== 'string' && typeof id !== 'number') throw bad_request(`${fieldName} must be a string or number`);
-[?2004l[?2004h>   const s = String(id).trim();
-[?2004luid, totalIncome, totalExpense,[?2004h>   if (s.length === 0) throw bad_request(`${fieldName} cannot be empty`);
-[?2004l[?2004h>   return s;
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> function validatePagination(limit, offset) {
-[?2004l[?2004h>   let l = limit === undefined ? 10 : Number(limit);
-[?2004l[?2004h>   let o = offset === undefined ? 0 : Number(offset);
-[?2004l[?2004h>   if (Number.isNaN(l) || l < 0) throw bad_request('limit must be a non-negative number');
-[?2004l[?2004h>   if (Number.isNaN(o) || o < 0) throw bad_request('offset must be a non-negative number');
-[?2004l[?2004h>   l = Math.min(l, 1000);
-[?2004l[?2004h>   return { limit: l, offset: o };
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> // Wrap DataLoader.load to capture Error rejections
-[?2004l[?2004h> const safeLoad = async (loader, key) => {
-[?2004l[?2004h>   try {
-[?2004l[?2004h>     const v = await loader.load(key);
-[?2004l[?2004h>     return v;
-[?2004l[?2004h>   } catch (e) {
-[?2004l[?2004h>     return e; // return Error as value for mapping
-[?2004l[?2004h>   }
-[?2004l[?2004h> };
-[?2004l[?2004h> 
-[?2004l[?2004h> const resolvers = {
-[?2004l[?2004h>   Query: {
-[?2004l[?2004h>     user: async (_, { id }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const userId = validateId(id, 'id');
-[?2004l[?2004h>         const result = await safeLoad(ctx.loaders.userLoader, userId);
-[?2004l[?2004h>         if (result instanceof Error) throw not_found(result.message);
-[?2004l[?2004h>         return result;
-[?2004l[?2004h>       } catch (err) {
-[?2004lresolv[?2004h>         console.error('Query.user error:', err);
-[?2004l[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to resolve user');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     users: async (_, { limit, offset }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const { limit: l, offset: o } = validatePagination(limit, offset);
-[?2004l[?2004h>         const items = await listUsers(l, o);
-[?2004l[?2004h>         items.forEach(u => ctx.loaders.userLoader.clear(u.id).prime(u.id, u));
-[?2004l[?2004h>         return items;
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.users error:', err);
-[?2004l[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to list users');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     transaction: async (_, { id }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004ltus: 'ok', service: 'graphql-server' });
-  });
-
-  const server = new Apo[?2004h>         const txId = validateId(id, 'id');
-[?2004l[?2004h>         const result = await safeLoad(ctx.loaders.transactionLoader, txId);
-[?2004l[?2004h>         if (result instanceof Error) throw not_found(result.message);
-[?2004l[?2004h>         return result;
-[?2004l, {
-    context: async () => ({
-      loaders: {
-        [?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.transaction error:', err);
-[?2004l[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to resolve transaction');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     transactions: async (_, { userId, limit, offset }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         if (userId !== undefined && userId !== null) validateId(userId, 'userId');
-[?2004l[?2004h>         const { limit: l0, offset: o } = validatePagination(limit, offset);
-[?2004l[?2004h>         const l = l0 || 10;
-[?2004lI=${USERS_API}`);
-    console.log(`TRANSACTIONS_API=${TRANSACTIONS_API}`);
-  });
-}
-
-start().catch(err => {
- [?2004h>         const all = await listTransactions({ userId, limit: l + 1, offset: o });
-[?2004l[?2004h>         const hasMore = all.length > l;
-[?2004l[?2004h>         const items = hasMore ? all.slice(0, l) : all;
-[?2004l[?2004h>         items.forEach(t => ctx.loaders.transactionLoader.clear(t.id).prime(t.id, t));
-[?2004l[?2004h>         return { items, total: items.length + (hasMore ? 1 : 0), hasMore };
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.transactions error:', err);
-[?2004l[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to list transactions');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     summary: async (_, { userId }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const uid = validateId(userId, 'userId');
-[?2004l[?2004h>         const u = await safeLoad(ctx.loaders.userLoader, uid);
-[?2004l[?2004h>         if (u instanceof Error) throw not_found(u.message);
-[?2004l[?2004h>         const pageSize = 200;
-[?2004l[?2004h>         let offset = 0;
-[?2004l[?2004h>         let all = [];
-[?2004l[?2004h>         while (true) {
-[?2004l[?2004h>           const page = await listTransactions({ userId: uid, limit: pageSize, offset });
-[?2004l[?2004h>           all = all.concat(page);
-[?2004l[?2004h>           if (page.length < pageSize) break;
-[?2004l[?2004h>           offset += pageSize;
-[?2004l[?2004h>           if (offset > 10000) break; // safety cap
-[?2004l[?2004h>         }
-[?2004l[?2004h>         let totalIncome = 0;
-[?2004l[?2004h>         let totalExpense = 0;
-[?2004l[?2004h>         for (const t of all) {
-[?2004l[?2004h>           if (t.type === 'income') totalIncome += Number(t.amount);
-[?2004l[?2004h>           else if (t.type === 'expense') totalExpense += Math.abs(Number(t.amount));
-[?2004l[?2004h>           else {
-[?2004l[?2004h>             if (Number(t.amount) >= 0) totalIncome += Number(t.amount);
-[?2004l[?2004h>             else totalExpense += Math.abs(Number(t.amount));
-[?2004l[?2004h>           }
-[?2004l[?2004h>         }
-[?2004l[?2004h>         const balance = totalIncome - totalExpense;
-[?2004l[?2004h>         return { userId: uid, totalIncome, totalExpense, balance, transactionCount: all.length };
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.summary error:', err);
-[?2004l[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to compute summary');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>   },
-[?2004l[?2004h>   User: {
-[?2004l[?2004h>     transactions: async (parent, { limit, offset }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const { limit: l0, offset: o } = validatePagination(limit, offset);
-[?2004l[?2004h>         const l = l0 || 10;
-[?2004l[?2004h>         const all = await listTransactions({ userId: parent.id, limit: l + 1, offset: o });
-[?2004l[?2004h>         const hasMore = all.length > l;
-[?2004l[?2004h>         const items = hasMore ? all.slice(0, l) : all;
-[?2004l[?2004h>         items.forEach(t => ctx.loaders.transactionLoader.clear(t.id).prime(t.id, t));
-[?2004l[?2004h>         return { items, total: items.length + (hasMore ? 1 : 0), hasMore };
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('User.transactions error:', err);
-[?2004l[?2004h>         return { items: [], total: 0, hasMore: false };
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     summary: async (parent, args, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         return await resolvers.Query.summary(null, { userId: parent.id }, ctx);
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('User.summary error:', err);
-[?2004l[?2004h>         return null;
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>   },
-[?2004l[?2004h>   Transaction: {
-[?2004l[?2004h>     user: async (parent, args, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const u = await safeLoad(ctx.loaders.userLoader, parent.userId);
-[?2004l[?2004h>         if (u instanceof Error) return null;
-[?2004l[?2004h>         return u;
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Transaction.user error:', err);
-[?2004l[?2004h>         return null;
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>   }
-[?2004l[?2004h> };
-[?2004l[?2004h> 
-[?2004l[?2004h> async function start() {
-[?2004l[?2004h>   const app = express();
-[?2004l[?2004h>   app.use(cors());
-[?2004l[?2004h>   app.use(bodyParser.json());
-[?2004l[?2004h> 
-[?2004l[?2004h>   app.get('/health', (req, res) => {
-[?2004l[?2004h>     res.json({ status: 'ok', service: 'graphql-server' });
-[?2004l[?2004h>   });
-[?2004l[?2004h> 
-[?2004l[?2004h>   const server = new ApolloServer({
-[?2004l[?2004h>     typeDefs,
-[?2004l[?2004h>     resolvers,
-[?2004l[?2004h>     formatError: formatGraphQLError
-[?2004l[?2004h>   });
-[?2004l[?2004h> 
-[?2004l[?2004h>   await server.start();
-[?2004l[?2004h> 
-[?2004l[?2004h>   app.use('/graphql', expressMiddleware(server, {
-[?2004l[?2004h>     context: async () => ({
-[?2004l[?2004h>       loaders: {
-[?2004l[?2004h>         userLoader: createUserLoader(),
-[?2004l[?2004h>         transactionLoader: createTransactionLoader()
-[?2004l[?2004h>       }
-[?2004l[?2004h>     })
-[?2004l[?2004h>   }));
-[?2004l[?2004h> 
-[?2004l[?2004h>   app.get('/', (req, res) => {
-[?2004l[?2004h>     res.send('Apollo GraphQL Server is running. Visit /graphql for IDE.');
-[?2004l[?2004h>   });
-[?2004l[?2004h> 
-[?2004l[?2004h>   const PORT = process.env.PORT || 4001;
-[?2004l[?2004h>   app.listen(PORT, () => {
-[?2004l[?2004h>     console.log(`GraphQL server listening on :${PORT}`);
-[?2004l[?2004h>     console.log(`USERS_API=${USERS_API}`);
-[?2004l[?2004h>     console.log(`TRANSACTIONS_API=${TRANSACTIONS_API}`);
-[?2004l[?2004h>   });
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> start().catch(err => {
-[?2004l[?2004h>   console.error('Failed to start server:', err);
-[?2004l[?2004h>   process.exit(1);
-[?2004l[?2004h> });
-[?2004l[?2004h> EOF
-[?2004l[?2004hroot@0dba24f6a0e2:/app# ps -ef | grep -E 'node .*src/(mock_app|server)\.js' | grep -v grep
-[?2004lbash: ps: command not found
-[?2004hroot@0dba24f6a0e2:/app# pkill -f 'node .*src/mock_app.js' >/dev/null 2>&1 || true; pkill -f 'node .*src/server.js' >/dev/null 2>&1 || true
-[?2004l[?2004hroot@0dba24f6a0e2:/app# ss -ltnp | grep -E ':3001|:4001' || true
-[?2004lbash: ss: command not found
-[?2004hroot@0dba24f6a0e2:/app# node src/mock_app.js &
-[?2004l[5] 3587
-[?2004hroot@0dba24f6a0e2:/app# node:events:502
-      throw er; // Unhandled 'error' event
-      ^
-
-Error: listen EADDRINUSE: address already in use :::3001
-[90m    at Server.setupListenHandle [as _listen2] (node:net:1908:16)[39m
-[90m    at listenInCluster (node:net:1965:12)[39m
-[90m    at Server.listen (node:net:2067:7)[39m
-    at Function.listen [90m(/app/[39mnode_modules/[4mexpress[24m/lib/application.js:635:24[90m)[39m
-    at [90mfile:///app/[39msrc/mock_app.js:81:5
-[90m    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)[39m
-[90m    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)[39m
-[90m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)[39m
-Emitted 'error' event on Server instance at:
-[90m    at emitErrorNT (node:net:1944:8)[39m
-[90m    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)[39m {
-  code: [32m'EADDRINUSE'[39m,
-  errno: [33m-98[39m,
-  syscall: [32m'listen'[39m,
-  address: [32m'::'[39m,
-  port: [33m3001[39m
-}
-
-Node.js v20.19.6
-NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/server.js &
-[?2004l[6] 3604
-[5]   Exit 1                  node src/mock_app.js
-[?2004hroot@0dba24f6a0e2:/app# node:events:502
-      throw er; // Unhandled 'error' event
-      ^
-
-Error: listen EADDRINUSE: address already in use :::4001
-[90m    at Server.setupListenHandle [as _listen2] (node:net:1908:16)[39m
-[90m    at listenInCluster (node:net:1965:12)[39m
-[90m    at Server.listen (node:net:2067:7)[39m
-    at Function.listen [90m(/app/[39mnode_modules/[4mexpress[24m/lib/application.js:635:24[90m)[39m
-    at start [90m(file:///app/[39msrc/server.js:295:7[90m)[39m
-Emitted 'error' event on Server instance at:
-[90m    at emitErrorNT (node:net:1944:8)[39m
-[90m    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)[39m {
-  code: [32m'EADDRINUSE'[39m,
-  errno: [33m-98[39m,
-  syscall: [32m'listen'[39m,
-  address: [32m'::'[39m,
-  port: [33m4001[39m
-}
-
-Node.js v20.19.6
-node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ user(id:\"99999\"){ name } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e); process.exit(1);});"
-[?2004l[DataLoader] userLoader batch: [ [32m'99999'[39m ]
-Query.user error: Error: User with id 99999 not found
-    at fetchUser [90m(file:///app/[39msrc/server.js:65:61[90m)[39m
-[90m    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)[39m
-    at async Promise.all (index 0)
-    at async DataLoader.cache [as _batchLoadFn] [90m(file:///app/[39msrc/server.js:98:21[90m)[39m
-{
-  "errors": [
-    {
-      "message": "Failed to resolve user",
-      "locations": [
-        {
-          "line": 1,
-          "column": 8
-        }
-      ],
-      "path": [
-        "user"
-      ],
-      "extensions": {
-        "code": "INTERNAL_SERVER_ERROR",
-        "stacktrace": [
-          "GraphQLError: Failed to resolve user",
-          "    at internal_server_error (file:///app/src/errorhandler.js:11:51)",
-          "    at Object.user (file:///app/src/server.js:141:15)",
-          "    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)"
-        ]
-      }
-    }
-  ],
-  "data": {
-    "user": null
-  }
-}
-[6]+  Exit 1                  NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/server.js
-[?2004hroot@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ user(id:\"1\"){ id name email } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e); process.exit(1);});" M[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[K"
-[?2004l[DataLoader] userLoader batch: [ [32m'1'[39m ]
-{
-  "data": {
-    "user": {
-      "id": "1",
-      "name": "Alice Johnson",
-      "email": "alice@example.com"
-    }
-  }
-}
-[?2004hroot@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ user(id:\"1\"){ name transactions(limit:3){ items{ amount type } hasMore } } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e); process.exit(1);});"
-[?2004l[DataLoader] userLoader batch: [ [32m'1'[39m ]
-{
-  "data": {
-    "user": {
-      "name": "Alice Johnson",
-      "transactions": {
-        "items": [
-          {
-            "amount": 1500,
-            "type": "income"
-          },
-          {
-            "amount": -50,
-            "type": "expense"
-          },
-          {
-            "amount": -20,
-            "type": "expense"
-          }
-        ],
-        "hasMore": true
-      }
-    }
-  }
-}
-[?2004hroot@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ transactions(limit:2, offset:0){ items{ id } hasMore } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e); process.exit(1);});"
-[?2004l{
-  "data": {
-    "transactions": {
-      "items": [
-        {
-          "id": "1"
-        },
-        {
-          "id": "2"
-        }
-      ],
-      "hasMore": true
-    }
-  }
-}
-[?2004hroot@0dba24f6a0e2:/app# nl -ba src/server.js | sed -n '1,220p'
-[?2004l     1	import express from 'express';
-     2	import cors from 'cors';
-     3	import bodyParser from 'body-parser';
-     4	import axios from 'axios';
-     5	import DataLoader from 'dataloader';
-     6	import { ApolloServer } from '@apollo/server';
-     7	import { expressMiddleware } from '@apollo/server/express4';
-     8	import { GraphQLError } from 'graphql';
-     9	import { not_found, bad_request, internal_server_error, formatGraphQLError } from './errorhandler.js';
-    10	
-    11	const USERS_API = process.env.USERS_API || 'http://localhost:3001/api/users';
-    12	const TRANSACTIONS_API = process.env.TRANSACTIONS_API || 'http://localhost:3001/api/transactions';
-    13	
-    14	const typeDefs = `#graphql
-    15	  type User {
-    16	    id: ID!
-    17	    name: String!
-    18	    email: String!
-    19	    transactions(limit: Int, offset: Int): TransactionConnection!
-    20	    summary: Summary!
-    21	  }
-    22	
-    23	  type Transaction {
-    24	    id: ID!
-    25	    userId: ID!
-    26	    amount: Float!
-    27	    type: String!
-    28	    description: String
-    29	    date: String!
-    30	    user: User
-    31	  }
-    32	
-    33	  type TransactionConnection {
-    34	    items: [Transaction!]!
-    35	    total: Int!
-    36	    hasMore: Boolean!
-    37	  }
-    38	
-    39	  type Summary {
-    40	    userId: ID!
-    41	    totalIncome: Float!
-    42	    totalExpense: Float!
-    43	    balance: Float!
-    44	    transactionCount: Int!
-    45	  }
-    46	
-    47	  type Query {
-    48	    user(id: ID!): User
-    49	    users(limit: Int, offset: Int): [User!]!
-    50	    transaction(id: ID!): Transaction
-    51	    transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!
-    52	    summary(userId: ID!): Summary
-    53	  }
-    54	`;
-    55	
-    56	// Axios instance
-    57	const http = axios.create({ timeout: 5000 });
-    58	
-    59	// REST helpers
-    60	async function fetchUser(id) {
-    61	  try {
-    62	    const resp = await http.get(`${USERS_API}/${id}`);
-    63	    return resp.data;
-    64	  } catch (err) {
-    65	    if (err.response && err.response.status === 404) return new Error(`User with id ${id} not found`);
-    66	    return new Error(`Failed to fetch user ${id}`);
-    67	  }
-    68	}
-    69	
-    70	async function fetchTransaction(id) {
-    71	  try {
-    72	    const resp = await http.get(`${TRANSACTIONS_API}/${id}`);
-    73	    return resp.data;
-    74	  } catch (err) {
-    75	    if (err.response && err.response.status === 404) return new Error(`Transaction with id ${id} not found`);
-    76	    return new Error(`Failed to fetch transaction ${id}`);
-    77	  }
-    78	}
-    79	
-    80	async function listUsers(limit = 100, offset = 0) {
-    81	  const params = { limit, offset };
-    82	  const resp = await http.get(USERS_API, { params });
-    83	  return resp.data;
-    84	}
-    85	
-    86	async function listTransactions({ userId, limit = 100, offset = 0 }) {
-    87	  const params = { limit, offset };
-    88	  if (userId) params.userId = userId;
-    89	  const resp = await http.get(TRANSACTIONS_API, { params });
-    90	  return resp.data;
-    91	}
-    92	
-    93	// DataLoaders (per-request)
-    94	function createUserLoader() {
-    95	  return new DataLoader(async (ids) => {
-    96	    console.log('[DataLoader] userLoader batch:', ids.map(String));
-    97	    const results = await Promise.all(ids.map(id => fetchUser(id)));
-    98	    return results;
-    99	  }, { cache: true });
-   100	}
-   101	
-   102	function createTransactionLoader() {
-   103	  return new DataLoader(async (ids) => {
-   104	    console.log('[DataLoader] transactionLoader batch:', ids.map(String));
-   105	    const results = await Promise.all(ids.map(id => fetchTransaction(id)));
-   106	    return results;
-   107	  }, { cache: true });
-   108	}
-   109	
-   110	// Validators
-   111	function validateId(id, fieldName = 'id') {
-   112	  if (id === undefined || id === null) throw bad_request(`${fieldName} is required`);
-   113	  if (typeof id !== 'string' && typeof id !== 'number') throw bad_request(`${fieldName} must be a string or number`);
-   114	  const s = String(id).trim();
-   115	  if (s.length === 0) throw bad_request(`${fieldName} cannot be empty`);
-   116	  return s;
-   117	}
-   118	
-   119	function validatePagination(limit, offset) {
-   120	  let l = limit === undefined ? 10 : Number(limit);
-   121	  let o = offset === undefined ? 0 : Number(offset);
-   122	  if (Number.isNaN(l) || l < 0) throw bad_request('limit must be a non-negative number');
-   123	  if (Number.isNaN(o) || o < 0) throw bad_request('offset must be a non-negative number');
-   124	  l = Math.min(l, 1000);
-   125	  return { limit: l, offset: o };
-   126	}
-   127	
-   128	// Wrap DataLoader.load to capture Error rejections
-   129	const safeLoad = async (loader, key) => {
-   130	  try {
-   131	    const v = await loader.load(key);
-   132	    return v;
-   133	  } catch (e) {
-   134	    return e; // return Error as value for mapping
-   135	  }
-   136	};
-   137	
-   138	const resolvers = {
-   139	  Query: {
-   140	    user: async (_, { id }, ctx) => {
-   141	      try {
-   142	        const userId = validateId(id, 'id');
-   143	        const result = await safeLoad(ctx.loaders.userLoader, userId);
-   144	        if (result instanceof Error) throw not_found(result.message);
-   145	        return result;
-   146	      } catch (err) {
-   147	        console.error('Query.user error:', err);
-   148	        if (err instanceof GraphQLError) throw err;
-   149	        throw internal_server_error('Failed to resolve user');
-   150	      }
-   151	    },
-   152	    users: async (_, { limit, offset }, ctx) => {
-   153	      try {
-   154	        const { limit: l, offset: o } = validatePagination(limit, offset);
-   155	        const items = await listUsers(l, o);
-   156	        items.forEach(u => ctx.loaders.userLoader.clear(u.id).prime(u.id, u));
-   157	        return items;
-   158	      } catch (err) {
-   159	        console.error('Query.users error:', err);
-   160	        if (err instanceof GraphQLError) throw err;
-   161	        throw internal_server_error('Failed to list users');
-   162	      }
-   163	    },
-   164	    transaction: async (_, { id }, ctx) => {
-   165	      try {
-   166	        const txId = validateId(id, 'id');
-   167	        const result = await safeLoad(ctx.loaders.transactionLoader, txId);
-   168	        if (result instanceof Error) throw not_found(result.message);
-   169	        return result;
-   170	      } catch (err) {
-   171	        console.error('Query.transaction error:', err);
-   172	        if (err instanceof GraphQLError) throw err;
-   173	        throw internal_server_error('Failed to resolve transaction');
-   174	      }
-   175	    },
-   176	    transactions: async (_, { userId, limit, offset }, ctx) => {
-   177	      try {
-   178	        if (userId !== undefined && userId !== null) validateId(userId, 'userId');
-   179	        const { limit: l0, offset: o } = validatePagination(limit, offset);
-   180	        const l = l0 || 10;
-   181	        const all = await listTransactions({ userId, limit: l + 1, offset: o });
-   182	        const hasMore = all.length > l;
-   183	        const items = hasMore ? all.slice(0, l) : all;
-   184	        items.forEach(t => ctx.loaders.transactionLoader.clear(t.id).prime(t.id, t));
-   185	        return { items, total: items.length + (hasMore ? 1 : 0), hasMore };
-   186	      } catch (err) {
-   187	        console.error('Query.transactions error:', err);
-   188	        if (err instanceof GraphQLError) throw err;
-   189	        throw internal_server_error('Failed to list transactions');
-   190	      }
-   191	    },
-   192	    summary: async (_, { userId }, ctx) => {
-   193	      try {
-   194	        const uid = validateId(userId, 'userId');
-   195	        const u = await safeLoad(ctx.loaders.userLoader, uid);
-   196	        if (u instanceof Error) throw not_found(u.message);
-   197	        const pageSize = 200;
-   198	        let offset = 0;
-   199	        let all = [];
-   200	        while (true) {
-   201	          const page = await listTransactions({ userId: uid, limit: pageSize, offset });
-   202	          all = all.concat(page);
-   203	          if (page.length < pageSize) break;
-   204	          offset += pageSize;
-   205	          if (offset > 10000) break; // safety cap
-   206	        }
-   207	        let totalIncome = 0;
-   208	        let totalExpense = 0;
-   209	        for (const t of all) {
-   210	          if (t.type === 'income') totalIncome += Number(t.amount);
-   211	          else if (t.type === 'expense') totalExpense += Math.abs(Number(t.amount));
-   212	          else {
-   213	            if (Number(t.amount) >= 0) totalIncome += Number(t.amount);
-   214	            else totalExpense += Math.abs(Number(t.amount));
-   215	          }
-   216	        }
-   217	        const balance = totalIncome - totalExpense;
-   218	        return { userId: uid, totalIncome, totalExpense, balance, transactionCount: all.length };
-   219	      } catch (err) {
-   220	        console.error('Query.summary error:', err);
-[?2004hroot@0dba24f6a0e2:/app# sed -i "s/const result = await ctx\.loaders\.userLoader\.load(userId);/const result = await ctx.loaders.userLoader.load(userId).catch(e => e);/" src/server.js
-[?2004l[?2004hroot@0dba24f6a0e2:/app# sed -i "s/const result = await ctx\.loaders\.transactionLoader\.load(txId);/const result = await ctx.loaders.transactionLoader.load(txId).catch(e => e);/" src/server.js
-[?2004l[?2004hroot@0dba24f6a0e2:/app# sed -i "s/const u = await ctx\.loaders\.userLoader\.load(uid);/const u = await ctx.loaders.userLoader.load(uid).catch(e => e);/" src/server.js
-[?2004l[?2004hroot@0dba24f6a0e2:/app# sed -i "s/const u = await ctx\.loaders\.userLoader\.load(parent\.userId);/const u = await ctx.loaders.userLoader.load(parent.userId).catch(e => e);/" src/server.js
-[?2004l[?2004hroot@0dba24f6a0e2:/app# nl -ba src/server.js | sed -n '1,220p'
-[?2004l     1	import express from 'express';
-     2	import cors from 'cors';
-     3	import bodyParser from 'body-parser';
-     4	import axios from 'axios';
-     5	import DataLoader from 'dataloader';
-     6	import { ApolloServer } from '@apollo/server';
-     7	import { expressMiddleware } from '@apollo/server/express4';
-     8	import { GraphQLError } from 'graphql';
-     9	import { not_found, bad_request, internal_server_error, formatGraphQLError } from './errorhandler.js';
-    10	
-    11	const USERS_API = process.env.USERS_API || 'http://localhost:3001/api/users';
-    12	const TRANSACTIONS_API = process.env.TRANSACTIONS_API || 'http://localhost:3001/api/transactions';
-    13	
-    14	const typeDefs = `#graphql
-    15	  type User {
-    16	    id: ID!
-    17	    name: String!
-    18	    email: String!
-    19	    transactions(limit: Int, offset: Int): TransactionConnection!
-    20	    summary: Summary!
-    21	  }
-    22	
-    23	  type Transaction {
-    24	    id: ID!
-    25	    userId: ID!
-    26	    amount: Float!
-    27	    type: String!
-    28	    description: String
-    29	    date: String!
-    30	    user: User
-    31	  }
-    32	
-    33	  type TransactionConnection {
-    34	    items: [Transaction!]!
-    35	    total: Int!
-    36	    hasMore: Boolean!
-    37	  }
-    38	
-    39	  type Summary {
-    40	    userId: ID!
-    41	    totalIncome: Float!
-    42	    totalExpense: Float!
-    43	    balance: Float!
-    44	    transactionCount: Int!
-    45	  }
-    46	
-    47	  type Query {
-    48	    user(id: ID!): User
-    49	    users(limit: Int, offset: Int): [User!]!
-    50	    transaction(id: ID!): Transaction
-    51	    transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!
-    52	    summary(userId: ID!): Summary
-    53	  }
-    54	`;
-    55	
-    56	// Axios instance
-    57	const http = axios.create({ timeout: 5000 });
-    58	
-    59	// REST helpers
-    60	async function fetchUser(id) {
-    61	  try {
-    62	    const resp = await http.get(`${USERS_API}/${id}`);
-    63	    return resp.data;
-    64	  } catch (err) {
-    65	    if (err.response && err.response.status === 404) return new Error(`User with id ${id} not found`);
-    66	    return new Error(`Failed to fetch user ${id}`);
-    67	  }
-    68	}
-    69	
-    70	async function fetchTransaction(id) {
-    71	  try {
-    72	    const resp = await http.get(`${TRANSACTIONS_API}/${id}`);
-    73	    return resp.data;
-    74	  } catch (err) {
-    75	    if (err.response && err.response.status === 404) return new Error(`Transaction with id ${id} not found`);
-    76	    return new Error(`Failed to fetch transaction ${id}`);
-    77	  }
-    78	}
-    79	
-    80	async function listUsers(limit = 100, offset = 0) {
-    81	  const params = { limit, offset };
-    82	  const resp = await http.get(USERS_API, { params });
-    83	  return resp.data;
-    84	}
-    85	
-    86	async function listTransactions({ userId, limit = 100, offset = 0 }) {
-    87	  const params = { limit, offset };
-    88	  if (userId) params.userId = userId;
-    89	  const resp = await http.get(TRANSACTIONS_API, { params });
-    90	  return resp.data;
-    91	}
-    92	
-    93	// DataLoaders (per-request)
-    94	function createUserLoader() {
-    95	  return new DataLoader(async (ids) => {
-    96	    console.log('[DataLoader] userLoader batch:', ids.map(String));
-    97	    const results = await Promise.all(ids.map(id => fetchUser(id)));
-    98	    return results;
-    99	  }, { cache: true });
-   100	}
-   101	
-   102	function createTransactionLoader() {
-   103	  return new DataLoader(async (ids) => {
-   104	    console.log('[DataLoader] transactionLoader batch:', ids.map(String));
-   105	    const results = await Promise.all(ids.map(id => fetchTransaction(id)));
-   106	    return results;
-   107	  }, { cache: true });
-   108	}
-   109	
-   110	// Validators
-   111	function validateId(id, fieldName = 'id') {
-   112	  if (id === undefined || id === null) throw bad_request(`${fieldName} is required`);
-   113	  if (typeof id !== 'string' && typeof id !== 'number') throw bad_request(`${fieldName} must be a string or number`);
-   114	  const s = String(id).trim();
-   115	  if (s.length === 0) throw bad_request(`${fieldName} cannot be empty`);
-   116	  return s;
-   117	}
-   118	
-   119	function validatePagination(limit, offset) {
-   120	  let l = limit === undefined ? 10 : Number(limit);
-   121	  let o = offset === undefined ? 0 : Number(offset);
-   122	  if (Number.isNaN(l) || l < 0) throw bad_request('limit must be a non-negative number');
-   123	  if (Number.isNaN(o) || o < 0) throw bad_request('offset must be a non-negative number');
-   124	  l = Math.min(l, 1000);
-   125	  return { limit: l, offset: o };
-   126	}
-   127	
-   128	// Wrap DataLoader.load to capture Error rejections
-   129	const safeLoad = async (loader, key) => {
-   130	  try {
-   131	    const v = await loader.load(key);
-   132	    return v;
-   133	  } catch (e) {
-   134	    return e; // return Error as value for mapping
-   135	  }
-   136	};
-   137	
-   138	const resolvers = {
-   139	  Query: {
-   140	    user: async (_, { id }, ctx) => {
-   141	      try {
-   142	        const userId = validateId(id, 'id');
-   143	        const result = await safeLoad(ctx.loaders.userLoader, userId);
-   144	        if (result instanceof Error) throw not_found(result.message);
-   145	        return result;
-   146	      } catch (err) {
-   147	        console.error('Query.user error:', err);
-   148	        if (err instanceof GraphQLError) throw err;
-   149	        throw internal_server_error('Failed to resolve user');
-   150	      }
-   151	    },
-   152	    users: async (_, { limit, offset }, ctx) => {
-   153	      try {
-   154	        const { limit: l, offset: o } = validatePagination(limit, offset);
-   155	        const items = await listUsers(l, o);
-   156	        items.forEach(u => ctx.loaders.userLoader.clear(u.id).prime(u.id, u));
-   157	        return items;
-   158	      } catch (err) {
-   159	        console.error('Query.users error:', err);
-   160	        if (err instanceof GraphQLError) throw err;
-   161	        throw internal_server_error('Failed to list users');
-   162	      }
-   163	    },
-   164	    transaction: async (_, { id }, ctx) => {
-   165	      try {
-   166	        const txId = validateId(id, 'id');
-   167	        const result = await safeLoad(ctx.loaders.transactionLoader, txId);
-   168	        if (result instanceof Error) throw not_found(result.message);
-   169	        return result;
-   170	      } catch (err) {
-   171	        console.error('Query.transaction error:', err);
-   172	        if (err instanceof GraphQLError) throw err;
-   173	        throw internal_server_error('Failed to resolve transaction');
-   174	      }
-   175	    },
-   176	    transactions: async (_, { userId, limit, offset }, ctx) => {
-   177	      try {
-   178	        if (userId !== undefined && userId !== null) validateId(userId, 'userId');
-   179	        const { limit: l0, offset: o } = validatePagination(limit, offset);
-   180	        const l = l0 || 10;
-   181	        const all = await listTransactions({ userId, limit: l + 1, offset: o });
-   182	        const hasMore = all.length > l;
-   183	        const items = hasMore ? all.slice(0, l) : all;
-   184	        items.forEach(t => ctx.loaders.transactionLoader.clear(t.id).prime(t.id, t));
-   185	        return { items, total: items.length + (hasMore ? 1 : 0), hasMore };
-   186	      } catch (err) {
-   187	        console.error('Query.transactions error:', err);
-   188	        if (err instanceof GraphQLError) throw err;
-   189	        throw internal_server_error('Failed to list transactions');
-   190	      }
-   191	    },
-   192	    summary: async (_, { userId }, ctx) => {
-   193	      try {
-   194	        const uid = validateId(userId, 'userId');
-   195	        const u = await safeLoad(ctx.loaders.userLoader, uid);
-   196	        if (u instanceof Error) throw not_found(u.message);
-   197	        const pageSize = 200;
-   198	        let offset = 0;
-   199	        let all = [];
-   200	        while (true) {
-   201	          const page = await listTransactions({ userId: uid, limit: pageSize, offset });
-   202	          all = all.concat(page);
-   203	          if (page.length < pageSize) break;
-   204	          offset += pageSize;
-   205	          if (offset > 10000) break; // safety cap
-   206	        }
-   207	        let totalIncome = 0;
-   208	        let totalExpense = 0;
-   209	        for (const t of all) {
-   210	          if (t.type === 'income') totalIncome += Number(t.amount);
-   211	          else if (t.type === 'expense') totalExpense += Math.abs(Number(t.amount));
-   212	          else {
-   213	            if (Number(t.amount) >= 0) totalIncome += Number(t.amount);
-   214	            else totalExpense += Math.abs(Number(t.amount));
-   215	          }
-   216	        }
-   217	        const balance = totalIncome - totalExpense;
-   218	        return { userId: uid, totalIncome, totalExpense, balance, transactionCount: all.length };
-   219	      } catch (err) {
-   220	        console.error('Query.summary error:', err);
-[?2004hroot@0dba24f6a0e2:/app# ps -ef | grep -E 'node .*src/(mock_app|server)\.js' | grep -v grep || true
-[?2004lbash: ps: command not found
-[?2004hroot@0dba24f6a0e2:/app# ss -ltnp | grep -E ':3001|:4001' || true
-[?2004lbash: ss: command not found
-[?2004hroot@0dba24f6a0e2:/app# pkill -f 'src/mock_app.js' >/dev/null 2>&1 || true; pkill -f 'src/server.js' >/dev/null 2>&1 || true
-[?2004l[?2004hroot@0dba24f6a0e2:/app# ss -ltnp | grep -E ':3001|:4001' || true
-[?2004lbash: ss: command not found
-[?2004hroot@0dba24f6a0e2:/app# node src/mock_app.js &
-[?2004l[5] 3775
-[?2004hroot@0dba24f6a0e2:/app# node:events:502
-      throw er; // Unhandled 'error' event
-      ^
-
-Error: listen EADDRINUSE: address already in use :::3001
-[90m    at Server.setupListenHandle [as _listen2] (node:net:1908:16)[39m
-[90m    at listenInCluster (node:net:1965:12)[39m
-[90m    at Server.listen (node:net:2067:7)[39m
-    at Function.listen [90m(/app/[39mnode_modules/[4mexpress[24m/lib/application.js:635:24[90m)[39m
-    at [90mfile:///app/[39msrc/mock_app.js:81:5
-[90m    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)[39m
-[90m    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)[39m
-[90m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)[39m
-Emitted 'error' event on Server instance at:
-[90m    at emitErrorNT (node:net:1944:8)[39m
-[90m    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)[39m {
-  code: [32m'EADDRINUSE'[39m,
-  errno: [33m-98[39m,
-  syscall: [32m'listen'[39m,
-  address: [32m'::'[39m,
-  port: [33m3001[39m
-}
-
-Node.js v20.19.6
-NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/server.js &
-[?2004l[6] 3792
-[5]   Exit 1                  node src/mock_app.js
-[?2004hroot@0dba24f6a0e2:/app# node:events:502
-      throw er; // Unhandled 'error' event
-      ^
-
-Error: listen EADDRINUSE: address already in use :::4001
-[90m    at Server.setupListenHandle [as _listen2] (node:net:1908:16)[39m
-[90m    at listenInCluster (node:net:1965:12)[39m
-[90m    at Server.listen (node:net:2067:7)[39m
-    at Function.listen [90m(/app/[39mnode_modules/[4mexpress[24m/lib/application.js:635:24[90m)[39m
-    at start [90m(file:///app/[39msrc/server.js:295:7[90m)[39m
-Emitted 'error' event on Server instance at:
-[90m    at emitErrorNT (node:net:1944:8)[39m
-[90m    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)[39m {
-  code: [32m'EADDRINUSE'[39m,
-  errno: [33m-98[39m,
-  syscall: [32m'listen'[39m,
-  address: [32m'::'[39m,
-  port: [33m4001[39m
-}
-
-Node.js v20.19.6
-node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ user(id:\"99999\"){ name } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e); process.exit(1);});"
-[?2004l[DataLoader] userLoader batch: [ [32m'99999'[39m ]
-Query.user error: Error: User with id 99999 not found
-    at fetchUser [90m(file:///app/[39msrc/server.js:65:61[90m)[39m
-[90m    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)[39m
-    at async Promise.all (index 0)
-    at async DataLoader.cache [as _batchLoadFn] [90m(file:///app/[39msrc/server.js:98:21[90m)[39m
-{
-  "errors": [
-    {
-      "message": "Failed to resolve user",
-      "locations": [
-        {
-          "line": 1,
-          "column": 8
-        }
-      ],
-      "path": [
-        "user"
-      ],
-      "extensions": {
-        "code": "INTERNAL_SERVER_ERROR",
-        "stacktrace": [
-          "GraphQLError: Failed to resolve user",
-          "    at internal_server_error (file:///app/src/errorhandler.js:11:51)",
-          "    at Object.user (file:///app/src/server.js:141:15)",
-          "    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)"
-        ]
-      }
-    }
-  ],
-  "data": {
-    "user": null
-  }
-}
-[6]+  Exit 1                  NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/server.js
-[?2004hroot@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ user(id:\"1\"){ name transactions(limit:3){ items{ amount type } hasMore } } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e); process.exit(1);});"
-[?2004l[DataLoader] userLoader batch: [ [32m'1'[39m ]
-{
-  "data": {
-    "user": {
-      "name": "Alice Johnson",
-      "transactions": {
-        "items": [
-          {
-            "amount": 1500,
-            "type": "income"
-          },
-          {
-            "amount": -50,
-            "type": "expense"
-          },
-          {
-            "amount": -20,
-            "type": "expense"
-          }
-        ],
-        "hasMore": true
-      }
-    }
-  }
-}
-[?2004hroot@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ transactions(limit:2, offset:0){ items{ id } hasMore } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e); process.exit(1);});"
-[?2004l{
-  "data": {
-    "transactions": {
-      "items": [
-        {
-          "id": "1"
-        },
-        {
-          "id": "2"
-        }
-      ],
-      "hasMore": true
-    }
-  }
-}
-[?2004hroot@0dba24f6a0e2:/app# grep -n "load(.*userId)" -n src/server.js || true
-[?2004l[?2004hroot@0dba24f6a0e2:/app# sed -i "s/await ctx\.loaders\.userLoader\.load(userId);/await ctx.loaders.userLoader.load(userId).catch(e => e);/" src/server.js
-[?2004l[?2004hroot@0dba24f6a0e2:/app# sed -i "s/await ctx\.loaders\.transactionLoader\.load(txId);/await ctx.loaders.transactionLoader.load(txId).catch(e => e);/" src/server.js
-[?2004l[?2004hroot@0dba24f6a0e2:/app# sed -i "s/await ctx\.loaders\.userLoader\.load(uid);/await ctx.loaders.userLoader.load(uid).catch(e => e);/" src/server.js
-[?2004l[?2004hroot@0dba24f6a0e2:/app# sed -i "s/await ctx\.loaders\.userLoader\.load(parent\.userId);/await ctx.loaders.userLoader.load(parent.userId).catch(e => e);/" src/server.js
-[?2004l[?2004hroot@0dba24f6a0e2:/app# nl -ba src/server.js | sed -n '1,220p'
-[?2004l     1	import express from 'express';
-     2	import cors from 'cors';
-     3	import bodyParser from 'body-parser';
-     4	import axios from 'axios';
-     5	import DataLoader from 'dataloader';
-     6	import { ApolloServer } from '@apollo/server';
-     7	import { expressMiddleware } from '@apollo/server/express4';
-     8	import { GraphQLError } from 'graphql';
-     9	import { not_found, bad_request, internal_server_error, formatGraphQLError } from './errorhandler.js';
-    10	
-    11	const USERS_API = process.env.USERS_API || 'http://localhost:3001/api/users';
-    12	const TRANSACTIONS_API = process.env.TRANSACTIONS_API || 'http://localhost:3001/api/transactions';
-    13	
-    14	const typeDefs = `#graphql
-    15	  type User {
-    16	    id: ID!
-    17	    name: String!
-    18	    email: String!
-    19	    transactions(limit: Int, offset: Int): TransactionConnection!
-    20	    summary: Summary!
-    21	  }
-    22	
-    23	  type Transaction {
-    24	    id: ID!
-    25	    userId: ID!
-    26	    amount: Float!
-    27	    type: String!
-    28	    description: String
-    29	    date: String!
-    30	    user: User
-    31	  }
-    32	
-    33	  type TransactionConnection {
-    34	    items: [Transaction!]!
-    35	    total: Int!
-    36	    hasMore: Boolean!
-    37	  }
-    38	
-    39	  type Summary {
-    40	    userId: ID!
-    41	    totalIncome: Float!
-    42	    totalExpense: Float!
-    43	    balance: Float!
-    44	    transactionCount: Int!
-    45	  }
-    46	
-    47	  type Query {
-    48	    user(id: ID!): User
-    49	    users(limit: Int, offset: Int): [User!]!
-    50	    transaction(id: ID!): Transaction
-    51	    transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!
-    52	    summary(userId: ID!): Summary
-    53	  }
-    54	`;
-    55	
-    56	// Axios instance
-    57	const http = axios.create({ timeout: 5000 });
-    58	
-    59	// REST helpers
-    60	async function fetchUser(id) {
-    61	  try {
-    62	    const resp = await http.get(`${USERS_API}/${id}`);
-    63	    return resp.data;
-    64	  } catch (err) {
-    65	    if (err.response && err.response.status === 404) return new Error(`User with id ${id} not found`);
-    66	    return new Error(`Failed to fetch user ${id}`);
-    67	  }
-    68	}
-    69	
-    70	async function fetchTransaction(id) {
-    71	  try {
-    72	    const resp = await http.get(`${TRANSACTIONS_API}/${id}`);
-    73	    return resp.data;
-    74	  } catch (err) {
-    75	    if (err.response && err.response.status === 404) return new Error(`Transaction with id ${id} not found`);
-    76	    return new Error(`Failed to fetch transaction ${id}`);
-    77	  }
-    78	}
-    79	
-    80	async function listUsers(limit = 100, offset = 0) {
-    81	  const params = { limit, offset };
-    82	  const resp = await http.get(USERS_API, { params });
-    83	  return resp.data;
-    84	}
-    85	
-    86	async function listTransactions({ userId, limit = 100, offset = 0 }) {
-    87	  const params = { limit, offset };
-    88	  if (userId) params.userId = userId;
-    89	  const resp = await http.get(TRANSACTIONS_API, { params });
-    90	  return resp.data;
-    91	}
-    92	
-    93	// DataLoaders (per-request)
-    94	function createUserLoader() {
-    95	  return new DataLoader(async (ids) => {
-    96	    console.log('[DataLoader] userLoader batch:', ids.map(String));
-    97	    const results = await Promise.all(ids.map(id => fetchUser(id)));
-    98	    return results;
-    99	  }, { cache: true });
-   100	}
-   101	
-   102	function createTransactionLoader() {
-   103	  return new DataLoader(async (ids) => {
-   104	    console.log('[DataLoader] transactionLoader batch:', ids.map(String));
-   105	    const results = await Promise.all(ids.map(id => fetchTransaction(id)));
-   106	    return results;
-   107	  }, { cache: true });
-   108	}
-   109	
-   110	// Validators
-   111	function validateId(id, fieldName = 'id') {
-   112	  if (id === undefined || id === null) throw bad_request(`${fieldName} is required`);
-   113	  if (typeof id !== 'string' && typeof id !== 'number') throw bad_request(`${fieldName} must be a string or number`);
-   114	  const s = String(id).trim();
-   115	  if (s.length === 0) throw bad_request(`${fieldName} cannot be empty`);
-   116	  return s;
-   117	}
-   118	
-   119	function validatePagination(limit, offset) {
-   120	  let l = limit === undefined ? 10 : Number(limit);
-   121	  let o = offset === undefined ? 0 : Number(offset);
-   122	  if (Number.isNaN(l) || l < 0) throw bad_request('limit must be a non-negative number');
-   123	  if (Number.isNaN(o) || o < 0) throw bad_request('offset must be a non-negative number');
-   124	  l = Math.min(l, 1000);
-   125	  return { limit: l, offset: o };
-   126	}
-   127	
-   128	// Wrap DataLoader.load to capture Error rejections
-   129	const safeLoad = async (loader, key) => {
-   130	  try {
-   131	    const v = await loader.load(key);
-   132	    return v;
-   133	  } catch (e) {
-   134	    return e; // return Error as value for mapping
-   135	  }
-   136	};
-   137	
-   138	const resolvers = {
-   139	  Query: {
-   140	    user: async (_, { id }, ctx) => {
-   141	      try {
-   142	        const userId = validateId(id, 'id');
-   143	        const result = await safeLoad(ctx.loaders.userLoader, userId);
-   144	        if (result instanceof Error) throw not_found(result.message);
-   145	        return result;
-   146	      } catch (err) {
-   147	        console.error('Query.user error:', err);
-   148	        if (err instanceof GraphQLError) throw err;
-   149	        throw internal_server_error('Failed to resolve user');
-   150	      }
-   151	    },
-   152	    users: async (_, { limit, offset }, ctx) => {
-   153	      try {
-   154	        const { limit: l, offset: o } = validatePagination(limit, offset);
-   155	        const items = await listUsers(l, o);
-   156	        items.forEach(u => ctx.loaders.userLoader.clear(u.id).prime(u.id, u));
-   157	        return items;
-   158	      } catch (err) {
-   159	        console.error('Query.users error:', err);
-   160	        if (err instanceof GraphQLError) throw err;
-   161	        throw internal_server_error('Failed to list users');
-   162	      }
-   163	    },
-   164	    transaction: async (_, { id }, ctx) => {
-   165	      try {
-   166	        const txId = validateId(id, 'id');
-   167	        const result = await safeLoad(ctx.loaders.transactionLoader, txId);
-   168	        if (result instanceof Error) throw not_found(result.message);
-   169	        return result;
-   170	      } catch (err) {
-   171	        console.error('Query.transaction error:', err);
-   172	        if (err instanceof GraphQLError) throw err;
-   173	        throw internal_server_error('Failed to resolve transaction');
-   174	      }
-   175	    },
-   176	    transactions: async (_, { userId, limit, offset }, ctx) => {
-   177	      try {
-   178	        if (userId !== undefined && userId !== null) validateId(userId, 'userId');
-   179	        const { limit: l0, offset: o } = validatePagination(limit, offset);
-   180	        const l = l0 || 10;
-   181	        const all = await listTransactions({ userId, limit: l + 1, offset: o });
-   182	        const hasMore = all.length > l;
-   183	        const items = hasMore ? all.slice(0, l) : all;
-   184	        items.forEach(t => ctx.loaders.transactionLoader.clear(t.id).prime(t.id, t));
-   185	        return { items, total: items.length + (hasMore ? 1 : 0), hasMore };
-   186	      } catch (err) {
-   187	        console.error('Query.transactions error:', err);
-   188	        if (err instanceof GraphQLError) throw err;
-   189	        throw internal_server_error('Failed to list transactions');
-   190	      }
-   191	    },
-   192	    summary: async (_, { userId }, ctx) => {
-   193	      try {
-   194	        const uid = validateId(userId, 'userId');
-   195	        const u = await safeLoad(ctx.loaders.userLoader, uid);
-   196	        if (u instanceof Error) throw not_found(u.message);
-   197	        const pageSize = 200;
-   198	        let offset = 0;
-   199	        let all = [];
-   200	        while (true) {
-   201	          const page = await listTransactions({ userId: uid, limit: pageSize, offset });
-   202	          all = all.concat(page);
-   203	          if (page.length < pageSize) break;
-   204	          offset += pageSize;
-   205	          if (offset > 10000) break; // safety cap
-   206	        }
-   207	        let totalIncome = 0;
-   208	        let totalExpense = 0;
-   209	        for (const t of all) {
-   210	          if (t.type === 'income') totalIncome += Number(t.amount);
-   211	          else if (t.type === 'expense') totalExpense += Math.abs(Number(t.amount));
-   212	          else {
-   213	            if (Number(t.amount) >= 0) totalIncome += Number(t.amount);
-   214	            else totalExpense += Math.abs(Number(t.amount));
-   215	          }
-   216	        }
-   217	        const balance = totalIncome - totalExpense;
-   218	        return { userId: uid, totalIncome, totalExpense, balance, transactionCount: all.length };
-   219	      } catch (err) {
-   220	        console.error('Query.summary error:', err);
-[?2004hroot@0dba24f6a0e2:/app# pkill -f 'node .*src/mock_app.js' >/dev/null 2>&1 || true; pkill -f 'node .*src/server.js' >/dev/null 2>&1 || true
-[?2004l[?2004hroot@0dba24f6a0e2:/app# ss -ltnp | grep -E ':3001|:4001' || true
-[?2004lbash: ss: command not found
-[?2004hroot@0dba24f6a0e2:/app# PID3001=$(ss -ltnp | awk '/:3001/ {print $NF}' | sed -n 's/.*pid=\([0-9]*\).*/\1/p' | head -n1); if [ -n "$PID3001" ]; then kill $PID3001; fi; PID4001=$(ss -ltnp | awk '/:4001/ {print $NF}' | sed -n 's/.*pid=\([0-9]*\).*/\1/p' | head -n1); if [ -n "$PID4001" ]; then kill $PID4001; fi
-[?2004lbash: ss: command not found
-bash: ss: command not found
-[?2004hroot@0dba24f6a0e2:/app# ss -ltnp | grep -E ':3001|:4001' || true
-[?2004lbash: ss: command not found
-[?2004hroot@0dba24f6a0e2:/app# node src/mock_app.js &
-[?2004l[5] 3958
-[?2004hroot@0dba24f6a0e2:/app# node:events:502
-      throw er; // Unhandled 'error' event
-      ^
-
-Error: listen EADDRINUSE: address already in use :::3001
-[90m    at Server.setupListenHandle [as _listen2] (node:net:1908:16)[39m
-[90m    at listenInCluster (node:net:1965:12)[39m
-[90m    at Server.listen (node:net:2067:7)[39m
-    at Function.listen [90m(/app/[39mnode_modules/[4mexpress[24m/lib/application.js:635:24[90m)[39m
-    at [90mfile:///app/[39msrc/mock_app.js:81:5
-[90m    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)[39m
-[90m    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)[39m
-[90m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)[39m
-Emitted 'error' event on Server instance at:
-[90m    at emitErrorNT (node:net:1944:8)[39m
-[90m    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)[39m {
-  code: [32m'EADDRINUSE'[39m,
-  errno: [33m-98[39m,
-  syscall: [32m'listen'[39m,
-  address: [32m'::'[39m,
-  port: [33m3001[39m
-}
-
-Node.js v20.19.6
-NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/server.js &
-[?2004l[6] 3975
-[5]   Exit 1                  node src/mock_app.js
-[?2004hroot@0dba24f6a0e2:/app# node:events:502
-      throw er; // Unhandled 'error' event
-      ^
-
-Error: listen EADDRINUSE: address already in use :::4001
-[90m    at Server.setupListenHandle [as _listen2] (node:net:1908:16)[39m
-[90m    at listenInCluster (node:net:1965:12)[39m
-[90m    at Server.listen (node:net:2067:7)[39m
-    at Function.listen [90m(/app/[39mnode_modules/[4mexpress[24m/lib/application.js:635:24[90m)[39m
-    at start [90m(file:///app/[39msrc/server.js:295:7[90m)[39m
-Emitted 'error' event on Server instance at:
-[90m    at emitErrorNT (node:net:1944:8)[39m
-[90m    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)[39m {
-  code: [32m'EADDRINUSE'[39m,
-  errno: [33m-98[39m,
-  syscall: [32m'listen'[39m,
-  address: [32m'::'[39m,
-  port: [33m4001[39m
-}
-
-Node.js v20.19.6
-node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ user(id:\"99999\"){ name } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e); process.exit(1);});"
-[?2004l[DataLoader] userLoader batch: [ [32m'99999'[39m ]
-Query.user error: Error: User with id 99999 not found
-    at fetchUser [90m(file:///app/[39msrc/server.js:65:61[90m)[39m
-[90m    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)[39m
-    at async Promise.all (index 0)
-    at async DataLoader.cache [as _batchLoadFn] [90m(file:///app/[39msrc/server.js:98:21[90m)[39m
-{
-  "errors": [
-    {
-      "message": "Failed to resolve user",
-      "locations": [
-        {
-          "line": 1,
-          "column": 8
-        }
-      ],
-      "path": [
-        "user"
-      ],
-      "extensions": {
-        "code": "INTERNAL_SERVER_ERROR",
-        "stacktrace": [
-          "GraphQLError: Failed to resolve user",
-          "    at internal_server_error (file:///app/src/errorhandler.js:11:51)",
-          "    at Object.user (file:///app/src/server.js:141:15)",
-          "    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)"
-        ]
-      }
-    }
-  ],
-  "data": {
-    "user": null
-  }
-}
-[6]+  Exit 1                  NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/server.js
-[?2004hroot@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ user(id:\"1\"){ id name email } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e); process.exit(1);});" M[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[K"
-[?2004l[DataLoader] userLoader batch: [ [32m'1'[39m ]
-{
-  "data": {
-    "user": {
-      "id": "1",
-      "name": "Alice Johnson",
-      "email": "alice@example.com"
-    }
-  }
-}
-[?2004hroot@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ user(id:\"1\"){ name transactions(limit:3){ items{ amount type } hasMore } } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e); process.exit(1);});"
-[?2004l[DataLoader] userLoader batch: [ [32m'1'[39m ]
-{
-  "data": {
-    "user": {
-      "name": "Alice Johnson",
-      "transactions": {
-        "items": [
-          {
-            "amount": 1500,
-            "type": "income"
-          },
-          {
-            "amount": -50,
-            "type": "expense"
-          },
-          {
-            "amount": -20,
-            "type": "expense"
-          }
-        ],
-        "hasMore": true
-      }
-    }
-  }
-}
-[?2004hroot@0dba24f6a0e2:/app# cat > src/server.js << 'EOF'
-[?2004l[?2004h> import express from 'express';
-[?2004l[?2004h> import cors from 'cors';
-[?2004l[?2004h> import bodyParser from 'body-parser';
-[?2004l[?2004h> import axios from 'axios';
-[?2004l[?2004h> import DataLoader from 'dataloader';
-[?2004l[?2004h> import { ApolloServer } from '@apollo/server';
-[?2004l[?2004h> import { expressMiddleware } from '@apollo/server/express4';
-[?2004l[?2004h> import { GraphQLError } from 'graphql';
-[?2004l[?2004h> import { not_found, bad_request, internal_server_error, formatGraphQLError } from './errorhandler.js';
-[?2004l[?2004h> 
-[?2004l[?2004h> const USERS_API = process.env.USERS_API || 'http://localhost:3001/api/users';
-[?2004l[?2004h> const TRANSACTIONS_API = process.env.TRANSACTIONS_API || 'http://localhost:3001/api/transactions';
-[?2004l[?2004h> 
-[?2004l;[?2004h> const typeDefs = `#graphql
-[?2004l[?2004h>   type User {
-[?2004l[?2004h>     id: ID!
-[?2004l[?2004h>     name: String!
-[?2004l[?2004h>     email: String!
-[?2004l[?2004h>     transactions(limit: Int, offset: Int): TransactionConnection!
-[?2004l[?2004h>     summary: Summary!
-[?2004l[?2004h>   }
-[?2004l[?2004h> 
-[?2004l[?2004h>   type Transaction {
-[?2004l[?2004h>     id: ID!
-[?2004l[?2004h>     userId: ID!
-[?2004l> ctx.loaders.userLoader.clear(u.id).prime(u.id, u));
-        return items;
-      } catch (err) {
-        console.error('Query.users error:', err);
-        if (e[?2004h>     amount: Float!
-[?2004l[?2004h>     type: String!
-[?2004l[?2004h>     description: String
-[?2004l[?2004h>     date: String!
-[?2004l[?2004h>     user: User
-[?2004l[?2004h>   }
-[?2004l[?2004h> 
-[?2004l[?2004h>   type TransactionConnection {
-[?2004l[?2004h>     items: [Transaction!]!
-[?2004l[?2004h>     total: Int!
-[?2004l[?2004h>     hasMore: Boolean!
-[?2004l[?2004h>   }
-[?2004l    },
-    transaction: async (_, { id }, ctx) => {
-      try {
-        const txId = valida[?2004h> 
-[?2004l[?2004h>   type Summary {
-[?2004l[?2004h>     userId: ID!
-[?2004l[?2004h>     totalIncome: Float!
-[?2004l[?2004h>     totalExpense: Float!
-[?2004l[?2004h>     balance: Float!
-[?2004l[?2004h>     transactionCount: Int!
-[?2004l[?2004h>   }
-[?2004l[?2004h> 
-[?2004l throw [?2004h>   type Query {
-[?2004l[?2004h>     user(id: ID!): User
-[?2004l[?2004h>     users(limit: Int, offset: Int): [User!]!
-[?2004l[?2004h>     transaction(id: ID!): Transaction
-[?2004l[?2004h>     transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!
-[?2004l[?2004h>     summary(userId: ID!): Summary
-[?2004l[?2004h>   }
-[?2004l[?2004h> `;
-[?2004l[?2004h> 
-[?2004l[?2004h> // Axios instance
-[?2004l[?2004h> const http = axios.create({ timeout: 5000 });
-[?2004l[?2004h> 
-[?2004l[?2004h> // REST helpers
-[?2004l[?2004h> async function fetchUser(id) {
-[?2004l[?2004h>   try {
-[?2004l[?2004h>     const resp = await http.get(`${USERS_API}/${id}`);
-[?2004l[?2004h>     return resp.data;
-[?2004l[?2004h>   } catch (err) {
-[?2004l[?2004h>     if (err.response && err.response.status === 404) return new Error(`User with id ${id} not found`);
-[?2004l[?2004h>     return new Error(`Failed to fetch user ${id}`);
-[?2004l[?2004h>   }
-[?2004l[?2004h> }
-[?2004l  const all = await listTransactions({ userId, limit: l + 1, offset: o });
-        [?2004h> 
-[?2004l[?2004h> async function fetchTransaction(id) {
-[?2004l[?2004h>   try {
-[?2004l[?2004h>     const resp = await http.get(`${TRANSACTIONS_API}/${id}`);
-[?2004l[?2004h>     return resp.data;
-[?2004l[?2004h>   } catch (err) {
-[?2004l[?2004h>     if (err.response && err.response.status === 404) return new Error(`Transaction with id ${id} not found`);
-[?2004l[?2004h>     return new Error(`Failed to fetch transaction ${id}`);
-[?2004l[?2004h>   }
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> async function listUsers(limit = 100, offset = 0) {
-[?2004l[?2004h>   const params = { limit, offset };
-[?2004l[?2004h>   const resp = await http.get(USERS_API, { params });
-[?2004l[?2004h>   return resp.data;
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> async function listTransactions({ userId, limit = 100, offset = 0 }) {
-[?2004l[?2004h>   const params = { limit, offset };
-[?2004l[?2004h>   if (userId) params.userId = userId;
-[?2004l[?2004h>   const resp = await http.get(TRANSACTIONS_API, { params });
-[?2004l_found(u.message);
-   [?2004h>   return resp.data;
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> // DataLoaders (per-request)
-[?2004l[?2004h> function createUserLoader() {
-[?2004l[?2004h>   return new DataLoader(async (ids) => {
-[?2004l[?2004h>     console.log('[DataLoader] userLoader batch:', ids.map(String));
-[?2004l[?2004h>     const results = await Promise.all(ids.map((id) => fetchUser(id)));
-[?2004l[?2004h>     return results;
-[?2004l[?2004h>   }, { cache: true });
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> function createTransactionLoader() {
-[?2004l[?2004h>   return new DataLoader(async (ids) => {
-[?2004l[?2004h>     console.log('[DataLoader] transactionLoader batch:', ids.map(String));
-[?2004l[?2004h>     const results = await Promise.all(ids.map((id) => fetchTransaction(id)));
-[?2004l[?2004h>     return results;
-[?2004lnse') total[?2004h>   }, { cache: true });
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> // Validators
-[?2004l[?2004h> function validateId(id, fieldName = 'id') {
-[?2004l[?2004h>   if (id === undefined || id === null) throw bad_request(`${fieldName} is required`);
-[?2004l[?2004h>   if (typeof id !== 'string' && typeof id !== 'number') throw bad_request(`${fieldName} must be a string or number`);
-[?2004l[?2004h>   const s = String(id).trim();
-[?2004l[?2004h>   if (s.length === 0) throw bad_request(`${fieldName} cannot be empty`);
-[?2004l       c[?2004h>   return s;
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> function validatePagination(limit, offset) {
-[?2004l[?2004h>   let l = limit === undefined ? 10 : Number(limit);
-[?2004l[?2004h>   let o = offset === undefined ? 0 : Number(offset);
-[?2004l[?2004h>   if (Number.isNaN(l) || l < 0) throw bad_request('limit must be a non-negative number');
-[?2004l[?2004h>   if (Number.isNaN(o) || o < 0) throw bad_request('offset must be a non-negative number');
-[?2004l[?2004h>   l = Math.min(l, 1000);
-[?2004l[?2004h>   return { limit: l, offset: o };
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> // Wrap DataLoader.load to capture Error rejections
-[?2004l[?2004h> const safeLoad = async (loader, key) => {
-[?2004l[?2004h>   try {
-[?2004l[?2004h>     const v = await loader.load(key);
-[?2004l(0, l) [?2004h>     return v;
-[?2004l[?2004h>   } catch (e) {
-[?2004l[?2004h>     return e; // return Error as value for mapping
-[?2004l[?2004h>   }
-[?2004l[?2004h> };
-[?2004l[?2004h> 
-[?2004l[?2004h> const resolvers = {
-[?2004l[?2004h>   Query: {
-[?2004l[?2004h>     user: async (_, { id }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const userId = validateId(id, 'id');
-[?2004l[?2004h>         const result = await safeLoad(ctx.loaders.userLoader, userId);
-[?2004l[?2004h>         if (result instanceof Error) throw not_found(result.message);
-[?2004l[?2004h>         return result;
-[?2004lser.transactions error:', err);
-        return { items: [], total: 0, hasMore: false };
-      }
-    },
-    summary: async (parent, args, ctx) => {
-      try {
-     [?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.user error:', err);
-[?2004l[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to resolve user');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     users: async (_, { limit, offset }, ctx) => {
-[?2004lers.Query.summary(null, { userId: parent.id }, ctx);
-      } catch (err) {
-        console.error('User.summary error:', err);
-        return null;
-      }
-    }
-  },
-  Transaction: {
-    user: async (parent, args, ctx) => {
-     [?2004h>       try {
-[?2004l[?2004h>         const { limit: l, offset: o } = validatePagination(limit, offset);
-[?2004l[?2004h>         const items = await listUsers(l, o);
-[?2004l   const u = await safeLoad(ctx.loaders.userLoader, parent.userId);
-        if (u instanceof Error) return null;
-       [?2004h>         items.forEach(u => ctx.loaders.userLoader.clear(u.id).prime(u.id, u));
-[?2004l[?2004h>         return items;
-[?2004lerr) {
-        console.error('Transaction.user error:', err);
-        retur[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.users error:', err);
-[?2004l[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to list users');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     transaction: async (_, { id }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const txId = validateId(id, 'id');
-[?2004l[?2004h>         const result = await safeLoad(ctx.loaders.transactionLoader, txId);
-[?2004l[?2004h>         if (result instanceof Error) throw not_found(result.message);
-[?2004l[?2004h>         return result;
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.transaction error:', err);
-[?2004lansactionLo[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to resolve transaction');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     transactions: async (_, { userId, limit, offset }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         if (userId !== undefined && userId !== null) validateId(userId, 'userId');
-[?2004lVisit /graphql for IDE.');
-  });
-
-  const PORT = process.env.PORT || 4001;
-  app.listen(PORT, () => {
-    console.log(`GraphQL server listening on :${PORT}`);
-    console.log(`USERS_API=${[?2004h>         const { limit: l0, offset: o } = validatePagination(limit, offset);
-[?2004l[?2004h>         const l = l0 || 10;
-[?2004l[?2004h>         const all = await listTransactions({ userId, limit: l + 1, offset: o });
-[?2004l[?2004h>         const hasMore = all.length > l;
-[?2004l[?2004h>         const items = hasMore ? all.slice(0, l) : all;
-[?2004l[?2004h>         items.forEach(t => ctx.loaders.transactionLoader.clear(t.id).prime(t.id, t));
-[?2004l[?2004h>         return { items, total: items.length + (hasMore ? 1 : 0), hasMore };
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.transactions error:', err);
-[?2004l[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to list transactions');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     summary: async (_, { userId }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const uid = validateId(userId, 'userId');
-[?2004l[?2004h>         const u = await safeLoad(ctx.loaders.userLoader, uid);
-[?2004l[?2004h>         if (u instanceof Error) throw not_found(u.message);
-[?2004l[?2004h>         const pageSize = 200;
-[?2004l[?2004h>         let offset = 0;
-[?2004l[?2004h>         let all = [];
-[?2004l[?2004h>         while (true) {
-[?2004l[?2004h>           const page = await listTransactions({ userId: uid, limit: pageSize, offset });
-[?2004l[?2004h>           all = all.concat(page);
-[?2004l[?2004h>           if (page.length < pageSize) break;
-[?2004l[?2004h>           offset += pageSize;
-[?2004l[?2004h>           if (offset > 10000) break; // safety cap
-[?2004l[?2004h>         }
-[?2004l[?2004h>         let totalIncome = 0;
-[?2004l[?2004h>         let totalExpense = 0;
-[?2004l[?2004h>         for (const t of all) {
-[?2004l[?2004h>           if (t.type === 'income') totalIncome += Number(t.amount);
-[?2004l[?2004h>           else if (t.type === 'expense') totalExpense += Math.abs(Number(t.amount));
-[?2004l[?2004h>           else {
-[?2004l[?2004h>             if (Number(t.amount) >= 0) totalIncome += Number(t.amount);
-[?2004l[?2004h>             else totalExpense += Math.abs(Number(t.amount));
-[?2004l[?2004h>           }
-[?2004l[?2004h>         }
-[?2004l[?2004h>         const balance = totalIncome - totalExpense;
-[?2004l[?2004h>         return { userId: uid, totalIncome, totalExpense, balance, transactionCount: all.length };
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Query.summary error:', err);
-[?2004l[?2004h>         if (err instanceof GraphQLError) throw err;
-[?2004l[?2004h>         throw internal_server_error('Failed to compute summary');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>   },
-[?2004l[?2004h>   User: {
-[?2004l[?2004h>     transactions: async (parent, { limit, offset }, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const { limit: l0, offset: o } = validatePagination(limit, offset);
-[?2004l[?2004h>         const l = l0 || 10;
-[?2004l[?2004h>         const all = await listTransactions({ userId: parent.id, limit: l + 1, offset: o });
-[?2004l[?2004h>         const hasMore = all.length > l;
-[?2004l[?2004h>         const items = hasMore ? all.slice(0, l) : all;
-[?2004l[?2004h>         items.forEach(t => ctx.loaders.transactionLoader.clear(t.id).prime(t.id, t));
-[?2004l[?2004h>         return { items, total: items.length + (hasMore ? 1 : 0), hasMore };
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('User.transactions error:', err);
-[?2004l[?2004h>         return { items: [], total: 0, hasMore: false };
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h>     summary: async (parent, args, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         return await resolvers.Query.summary(null, { userId: parent.id }, ctx);
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('User.summary error:', err);
-[?2004l[?2004h>         return null;
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>   },
-[?2004l[?2004h>   Transaction: {
-[?2004l[?2004h>     user: async (parent, args, ctx) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const u = await safeLoad(ctx.loaders.userLoader, parent.userId);
-[?2004l[?2004h>         if (u instanceof Error) return null;
-[?2004l[?2004h>         return u;
-[?2004l[?2004h>       } catch (err) {
-[?2004l[?2004h>         console.error('Transaction.user error:', err);
-[?2004l[?2004h>         return null;
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>   }
-[?2004l[?2004h> };
-[?2004l[?2004h> 
-[?2004l[?2004h> async function start() {
-[?2004l[?2004h>   const app = express();
-[?2004l[?2004h>   app.use(cors());
-[?2004l[?2004h>   app.use(bodyParser.json());
-[?2004l[?2004h> 
-[?2004l[?2004h>   app.get('/health', (req, res) => {
-[?2004l[?2004h>     res.json({ status: 'ok', service: 'graphql-server' });
-[?2004l[?2004h>   });
-[?2004l[?2004h> 
-[?2004l[?2004h>   const server = new ApolloServer({
-[?2004l[?2004h>     typeDefs,
-[?2004l[?2004h>     resolvers,
-[?2004l[?2004h>     formatError: formatGraphQLError
-[?2004l[?2004h>   });
-[?2004l[?2004h> 
-[?2004l[?2004h>   await server.start();
-[?2004l[?2004h> 
-[?2004l[?2004h>   app.use('/graphql', expressMiddleware(server, {
-[?2004l[?2004h>     context: async () => ({
-[?2004l[?2004h>       loaders: {
-[?2004l[?2004h>         userLoader: createUserLoader(),
-[?2004l[?2004h>         transactionLoader: createTransactionLoader()
-[?2004l[?2004h>       }
-[?2004l[?2004h>     })
-[?2004l[?2004h>   }));
-[?2004l[?2004h> 
-[?2004l[?2004h>   app.get('/', (req, res) => {
-[?2004l[?2004h>     res.send('Apollo GraphQL Server is running. Visit /graphql for IDE.');
-[?2004l[?2004h>   });
-[?2004l[?2004h> 
-[?2004l[?2004h>   const PORT = process.env.PORT || 4001;
-[?2004l[?2004h>   app.listen(PORT, () => {
-[?2004l[?2004h>     console.log(`GraphQL server listening on :${PORT}`);
-[?2004l[?2004h>     console.log(`USERS_API=${USERS_API}`);
-[?2004l[?2004h>     console.log(`TRANSACTIONS_API=${TRANSACTIONS_API}`);
-[?2004l[?2004h>   });
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> start().catch(err => {
-[?2004l[?2004h>   console.error('Failed to start server:', err);
-[?2004l[?2004h>   process.exit(1);
-[?2004l[?2004h> });
-[?2004l[?2004h> EOF
-[?2004l[?2004hroot@0dba24f6a0e2:/app# pkill -f 'src/mock_app.js' >/dev/null 2>&1 || true; pkill -f 'src/server.js' >/dev/null 2>&1 || true
-[?2004l[?2004hroot@0dba24f6a0e2:/app# node src/mock_app.js &
-[?2004l[5] 4076
-[?2004hroot@0dba24f6a0e2:/app# node:events:502
-      throw er; // Unhandled 'error' event
-      ^
-
-Error: listen EADDRINUSE: address already in use :::3001
-[90m    at Server.setupListenHandle [as _listen2] (node:net:1908:16)[39m
-[90m    at listenInCluster (node:net:1965:12)[39m
-[90m    at Server.listen (node:net:2067:7)[39m
-    at Function.listen [90m(/app/[39mnode_modules/[4mexpress[24m/lib/application.js:635:24[90m)[39m
-    at [90mfile:///app/[39msrc/mock_app.js:81:5
-[90m    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)[39m
-[90m    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)[39m
-[90m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)[39m
-Emitted 'error' event on Server instance at:
-[90m    at emitErrorNT (node:net:1944:8)[39m
-[90m    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)[39m {
-  code: [32m'EADDRINUSE'[39m,
-  errno: [33m-98[39m,
-  syscall: [32m'listen'[39m,
-  address: [32m'::'[39m,
-  port: [33m3001[39m
-}
-
-Node.js v20.19.6
-NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/server.js &
-[?2004l[6] 4093
-[5]   Exit 1                  node src/mock_app.js
-[?2004hroot@0dba24f6a0e2:/app# node:events:502
-      throw er; // Unhandled 'error' event
-      ^
-
-Error: listen EADDRINUSE: address already in use :::4001
-[90m    at Server.setupListenHandle [as _listen2] (node:net:1908:16)[39m
-[90m    at listenInCluster (node:net:1965:12)[39m
-[90m    at Server.listen (node:net:2067:7)[39m
-    at Function.listen [90m(/app/[39mnode_modules/[4mexpress[24m/lib/application.js:635:24[90m)[39m
-    at start [90m(file:///app/[39msrc/server.js:295:7[90m)[39m
-Emitted 'error' event on Server instance at:
-[90m    at emitErrorNT (node:net:1944:8)[39m
-[90m    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)[39m {
-  code: [32m'EADDRINUSE'[39m,
-  errno: [33m-98[39m,
-  syscall: [32m'listen'[39m,
-  address: [32m'::'[39m,
-  port: [33m4001[39m
-}
-
-Node.js v20.19.6
-node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ user(id:\"99999\"){ name } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e); process.exit(1);});"
-[?2004l[DataLoader] userLoader batch: [ [32m'99999'[39m ]
-Query.user error: Error: User with id 99999 not found
-    at fetchUser [90m(file:///app/[39msrc/server.js:65:61[90m)[39m
-[90m    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)[39m
-    at async Promise.all (index 0)
-    at async DataLoader.cache [as _batchLoadFn] [90m(file:///app/[39msrc/server.js:98:21[90m)[39m
-{
-  "errors": [
-    {
-      "message": "Failed to resolve user",
-      "locations": [
-        {
-          "line": 1,
-          "column": 8
-        }
-      ],
-      "path": [
-        "user"
-      ],
-      "extensions": {
-        "code": "INTERNAL_SERVER_ERROR",
-        "stacktrace": [
-          "GraphQLError: Failed to resolve user",
-          "    at internal_server_error (file:///app/src/errorhandler.js:11:51)",
-          "    at Object.user (file:///app/src/server.js:141:15)",
-          "    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)"
-        ]
-      }
-    }
-  ],
-  "data": {
-    "user": null
-  }
-}
-[6]+  Exit 1                  NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/server.js
-[?2004hroot@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ user(id:\"1\"){ id name email } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e); process.exit(1);});" M[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[K"
-[?2004l[DataLoader] userLoader batch: [ [32m'1'[39m ]
-{
-  "data": {
-    "user": {
-      "id": "1",
-      "name": "Alice Johnson",
-      "email": "alice@example.com"
-    }
-  }
-}
-[?2004hroot@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ a:user(id:\"1\"){ id name } b:transaction(id:\"1\"){ id user{ id name } } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e); process.exit(1);});"
-[?2004l[DataLoader] userLoader batch: [ [32m'1'[39m ]
-[DataLoader] transactionLoader batch: [ [32m'1'[39m ]
-{
-  "data": {
-    "a": {
-      "id": "1",
-      "name": "Alice Johnson"
-    },
-    "b": {
-      "id": "1",
-      "user": {
-        "id": "1",
-        "name": "Alice Johnson"
-      }
-    }
-  }
-}
-[?2004hroot@0dba24f6a0e2:/app# ss -ltnp | grep -E ':3001|:4001' || true
-[?2004lbash: ss: command not found
-[?2004hroot@0dba24f6a0e2:/app# PID3001=$(ss -ltnp | awk '/:3001/ {print $NF}' | sed -n 's/.*pid=\([0-9]*\).*/\1/p' | head -n1); if [ -n "$PID3001" ]; then kill $PID3001; fi; PID4001=$(ss -ltnp | awk '/:4001/ {print $NF}' | sed -n 's/.*pid=\([0-9]*\).*/\1/p' | head -n1); if [ -n "$PID4001" ]; then kill $PID4001; fi
-[?2004lbash: ss: command not found
-bash: ss: command not found
-[?2004hroot@0dba24f6a0e2:/app# ss -ltnp | grep -E ':3001|:4001' || true
-[?2004lbash: ss: command not found
-[?2004hroot@0dba24f6a0e2:/app# node src/mock_app.js &
-[?2004l[5] 4211
-[?2004hroot@0dba24f6a0e2:/app# node:events:502
-      throw er; // Unhandled 'error' event
-      ^
-
-Error: listen EADDRINUSE: address already in use :::3001
-[90m    at Server.setupListenHandle [as _listen2] (node:net:1908:16)[39m
-[90m    at listenInCluster (node:net:1965:12)[39m
-[90m    at Server.listen (node:net:2067:7)[39m
-    at Function.listen [90m(/app/[39mnode_modules/[4mexpress[24m/lib/application.js:635:24[90m)[39m
-    at [90mfile:///app/[39msrc/mock_app.js:81:5
-[90m    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)[39m
-[90m    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)[39m
-[90m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)[39m
-Emitted 'error' event on Server instance at:
-[90m    at emitErrorNT (node:net:1944:8)[39m
-[90m    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)[39m {
-  code: [32m'EADDRINUSE'[39m,
-  errno: [33m-98[39m,
-  syscall: [32m'listen'[39m,
-  address: [32m'::'[39m,
-  port: [33m3001[39m
-}
-
-Node.js v20.19.6
-NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/server.js &
-[?2004l[6] 4228
-[5]   Exit 1                  node src/mock_app.js
-[?2004hroot@0dba24f6a0e2:/app# node:events:502
-      throw er; // Unhandled 'error' event
-      ^
-
-Error: listen EADDRINUSE: address already in use :::4001
-[90m    at Server.setupListenHandle [as _listen2] (node:net:1908:16)[39m
-[90m    at listenInCluster (node:net:1965:12)[39m
-[90m    at Server.listen (node:net:2067:7)[39m
-    at Function.listen [90m(/app/[39mnode_modules/[4mexpress[24m/lib/application.js:635:24[90m)[39m
-    at start [90m(file:///app/[39msrc/server.js:295:7[90m)[39m
-Emitted 'error' event on Server instance at:
-[90m    at emitErrorNT (node:net:1944:8)[39m
-[90m    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)[39m {
-  code: [32m'EADDRINUSE'[39m,
-  errno: [33m-98[39m,
-  syscall: [32m'listen'[39m,
-  address: [32m'::'[39m,
-  port: [33m4001[39m
-}
-
-Node.js v20.19.6
-node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ user(id:\"99999\"){ name } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e); process.exit(1);});"
-[?2004l[DataLoader] userLoader batch: [ [32m'99999'[39m ]
-Query.user error: Error: User with id 99999 not found
-    at fetchUser [90m(file:///app/[39msrc/server.js:65:61[90m)[39m
-[90m    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)[39m
-    at async Promise.all (index 0)
-    at async DataLoader.cache [as _batchLoadFn] [90m(file:///app/[39msrc/server.js:98:21[90m)[39m
-{
-  "errors": [
-    {
-      "message": "Failed to resolve user",
-      "locations": [
-        {
-          "line": 1,
-          "column": 8
-        }
-      ],
-      "path": [
-        "user"
-      ],
-      "extensions": {
-        "code": "INTERNAL_SERVER_ERROR",
-        "stacktrace": [
-          "GraphQLError: Failed to resolve user",
-          "    at internal_server_error (file:///app/src/errorhandler.js:11:51)",
-          "    at Object.user (file:///app/src/server.js:141:15)",
-          "    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)"
-        ]
-      }
-    }
-  ],
-  "data": {
-    "user": null
-  }
-}
-[6]+  Exit 1                  NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/server.js
-[?2004hroot@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ user(id:\"1\"){ id name email } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e); process.exit(1);});" M[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[C[K"
-[?2004l[DataLoader] userLoader batch: [ [32m'1'[39m ]
-{
-  "data": {
-    "user": {
-      "id": "1",
-      "name": "Alice Johnson",
-      "email": "alice@example.com"
-    }
-  }
-}
-[?2004hroot@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query{ user(id:\"1\"){ name transactions(limit:3){ items{ amount type } hasMore } } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e); process.exit(1);});"
-[?2004l[DataLoader] userLoader batch: [ [32m'1'[39m ]
-{
-  "data": {
-    "user": {
-      "name": "Alice Johnson",
-      "transactions": {
-        "items": [
-          {
-            "amount": 1500,
-            "type": "income"
-          },
-          {
-            "amount": -50,
-            "type": "expense"
-          },
-          {
-            "amount": -20,
-            "type": "expense"
-          }
-        ],
-        "hasMore": true
-      }
-    }
-  }
-}
-[?2004hroot@0dba24f6a0e2:/app# grep -nE "userLoader\.load\(|transactionLoader\.load\(" src/server.js || true
-[?2004l[?2004hroot@0dba24f6a0e2:/app# sed -i "s/ctx\.loaders\.userLoader\.load(userId)/ctx.loaders.userLoader.load(userId).catch(e => e)/g" src/server.js
-[?2004l[?2004hroot@0dba24f6a0e2:/app# sed -i "s/ctx\.loaders\.transactionLoader\.load(txId)/ctx.loaders.transactionLoader.load(txId).catch(e => e)/g" src/server.js
-[?2004l[?2004hroot@0dba24f6a0e2:/app# sed -i "s/ctx\.loaders\.userLoader\.load(uid)/ctx.loaders.userLoader.load(uid).catch(e => e)/g" src/server.js
-[?2004l[?2004hroot@0dba24f6a0e2:/app# sed -i "s/ctx\.loaders\.userLoader\.load(parent\.userId)/ctx.loaders.userLoader.load(parent.userId).catch(e => e)/g" src/server.js
-[?2004l[?2004hroot@0dba24f6a0e2:/app# grep -nE "userLoader\.load\(|transactionLoader\.load\(" src/server.js || true
-[?2004l[?2004hroot@0dba24f6a0e2:/app# pgrep -af node || true
-[?2004lbash: pgrep: command not found
-[?2004hroot@0dba24f6a0e2:/app# pkill -9 -f 'src/mock_app.js' >/dev/null 2>&1 || true; pkill -9 -f 'src/server.js' >/dev/null 2>&1 || true
-[?2004l[?2004hroot@0dba24f6a0e2:/app# sleep 0.5
-[?2004l[?2004hroot@0dba24f6a0e2:/app# pgrep -af node || true
-[?2004lbash: pgrep: command not found
-[?2004hroot@0dba24f6a0e2:/app# node src/mock_app.js &
-[?2004l[5] 4378
-[?2004hroot@0dba24f6a0e2:/app# node:events:502
-      throw er; // Unhandled 'error' event
-      ^
-
-Error: listen EADDRINUSE: address already in use :::3001
-[90m    at Server.setupListenHandle [as _listen2] (node:net:1908:16)[39m
-[90m    at listenInCluster (node:net:1965:12)[39m
-[90m    at Server.listen (node:net:2067:7)[39m
-    at Function.listen [90m(/app/[39mnode_modules/[4mexpress[24m/lib/application.js:635:24[90m)[39m
-    at [90mfile:///app/[39msrc/mock_app.js:81:5
-[90m    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)[39m
-[90m    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)[39m
-[90m    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)[39m
-Emitted 'error' event on Server instance at:
-[90m    at emitErrorNT (node:net:1944:8)[39m
-[90m    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)[39m {
-  code: [32m'EADDRINUSE'[39m,
-  errno: [33m-98[39m,
-  syscall: [32m'listen'[39m,
-  address: [32m'::'[39m,
-  port: [33m3001[39m
-}
-
-Node.js v20.19.6
-NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/server.js &
-[?2004l[6] 4395
-[5]   Exit 1                  node src/mock_app.js
-[?2004hroot@0dba24f6a0e2:/app# node:events:502
-      throw er; // Unhandled 'error' event
-      ^
-
-Error: listen EADDRINUSE: address already in use :::4001
-[90m    at Server.setupListenHandle [as _listen2] (node:net:1908:16)[39m
-[90m    at listenInCluster (node:net:1965:12)[39m
-[90m    at Server.listen (node:net:2067:7)[39m
-    at Function.listen [90m(/app/[39mnode_modules/[4mexpress[24m/lib/application.js:635:24[90m)[39m
-    at start [90m(file:///app/[39msrc/server.js:295:7[90m)[39m
-Emitted 'error' event on Server instance at:
-[90m    at emitErrorNT (node:net:1944:8)[39m
-[90m    at process.processTicksAndRejections (node:internal/process/task_queues:82:21)[39m {
-  code: [32m'EADDRINUSE'[39m,
-  errno: [33m-98[39m,
-  syscall: [32m'listen'[39m,
-  address: [32m'::'[39m,
-  port: [33m4001[39m
-}
-
-Node.js v20.19.6
-node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query { user(id: \"99999\"){ name } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e);process.exit(1);});"
-[?2004l[DataLoader] userLoader batch: [ [32m'99999'[39m ]
-Query.user error: Error: User with id 99999 not found
-    at fetchUser [90m(file:///app/[39msrc/server.js:65:61[90m)[39m
-[90m    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)[39m
-    at async Promise.all (index 0)
-    at async DataLoader.cache [as _batchLoadFn] [90m(file:///app/[39msrc/server.js:98:21[90m)[39m
-{
-  "errors": [
-    {
-      "message": "Failed to resolve user",
-      "locations": [
-        {
-          "line": 1,
-          "column": 9
-        }
-      ],
-      "path": [
-        "user"
-      ],
-      "extensions": {
-        "code": "INTERNAL_SERVER_ERROR",
-        "stacktrace": [
-          "GraphQLError: Failed to resolve user",
-          "    at internal_server_error (file:///app/src/errorhandler.js:11:51)",
-          "    at Object.user (file:///app/src/server.js:141:15)",
-          "    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)"
-        ]
-      }
-    }
-  ],
-  "data": {
-    "user": null
-  }
-}
-[6]+  Exit 1                  NODE_ENV=dev USERS_API=http://localhost:3001/api/users TRANSACTIONS_API=http://localhost:3001/api/transactions PORT=4001 node src/server.js
-[?2004hroot@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query { user(id: \"1\"){ id name email } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e);process.exit(1);});"
-[?2004l[DataLoader] userLoader batch: [ [32m'1'[39m ]
-{
-  "data": {
-    "user": {
-      "id": "1",
-      "name": "Alice Johnson",
-      "email": "alice@example.com"
-    }
-  }
-}
-[?2004hroot@0dba24f6a0e2:/app# node -e "fetch('http://localhost:4001/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'query { user(id: \"1\"){ name transactions(limit:3){ items{ amount type } hasMore } } }'})}).then(r=>r.json()).then(r=>{console.log(JSON.stringify(r,null,2));}).catch(e=>{console.error(e);process.exit(1);});"
-[?2004l[DataLoader] userLoader batch: [ [32m'1'[39m ]
-{
-  "data": {
-    "user": {
-      "name": "Alice Johnson",
-      "transactions": {
-        "items": [
-          {
-            "amount": 1500,
-            "type": "income"
-          },
-          {
-            "amount": -50,
-            "type": "expense"
-          },
-          {
-            "amount": -20,
-            "type": "expense"
-          }
-        ],
-        "hasMore": true
-      }
-    }
-  }
-}
-[?2004hroot@0dba24f6a0e2:/app# 

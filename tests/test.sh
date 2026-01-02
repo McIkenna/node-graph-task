@@ -4,7 +4,7 @@ apt-get install -y curl
 
 # Install uv
 curl -LsSf https://astral.sh/uv/0.9.5/install.sh | sh
-uv pip install pytest requests
+uv pip install pytest requests docker pytest-json-ctrf
 
 GRAPHQL_URL="${GRAPHQL_URL:-http://localhost:4001}"
 echo "Checking GraphQL server at: $GRAPHQL_URL"
@@ -24,6 +24,7 @@ uvx \
   -w pytest==8.4.1 \
   -w pytest-json-ctrf==0.3.5 \
   -w requests==2.32.3 \
+  -w docker==7.1.0 \
   pytest --ctrf /logs/verifier/ctrf.json tests/test_outputs.py -rA
 
 

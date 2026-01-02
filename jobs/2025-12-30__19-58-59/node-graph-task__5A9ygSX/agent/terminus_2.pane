@@ -1,1930 +1,0 @@
-[?2004hroot@f112a9981fea:/app# asciinema rec --stdin /logs/agent/recording.cast
-[?2004l[0;32masciinema: recording asciicast to /logs/agent/recording.cast[0m
-[0;32masciinema: press <ctrl-d> or type "exit" when you're done[0m
-[?2004hroot@f112a9981fea:/app# clear
-[?2004l[H[J[3J[?2004hroot@f112a9981fea:/app# ls -la
-[?2004ltotal 248
-drwxr-xr-x   1 root root   4096 Dec 30 23:34 .
-drwxr-xr-x   1 root root   4096 Dec 31 01:59 ..
-drwxr-xr-x 308 root root  12288 Dec 30 23:34 node_modules
--rw-r--r--   1 root root 224473 Dec 29 07:24 package-lock.json
--rw-r--r--   1 root root    989 Dec 29 07:24 package.json
-drwxr-xr-x   2 root root   4096 Dec 29 07:46 src
-[?2004hroot@f112a9981fea:/app# find . -type f -name '*.js' -o -name '*.json' -o -name '*.sh' -o -name '*.py' | head -30
-[?2004l./src/resolvers.js
-./src/typeDefs.js
-./src/errorhandler.js
-./src/controller.js
-./src/mock_app.js
-./src/server.js
-./node_modules/strip-bom/index.js
-./node_modules/strip-bom/package.json
-./node_modules/imurmurhash/imurmurhash.js
-./node_modules/imurmurhash/package.json
-./node_modules/imurmurhash/imurmurhash.min.js
-./node_modules/delayed-stream/lib/delayed_stream.js
-./node_modules/delayed-stream/package.json
-./node_modules/tr46/index.js
-./node_modules/tr46/lib/mappingTable.json
-./node_modules/tr46/package.json
-./node_modules/inflight/inflight.js
-./node_modules/inflight/package.json
-./node_modules/jest-worker/node_modules/supports-color/browser.js
-./node_modules/jest-worker/node_modules/supports-color/index.js
-./node_modules/jest-worker/node_modules/supports-color/package.json
-./node_modules/jest-worker/package.json
-./node_modules/jest-worker/build/types.js
-./node_modules/jest-worker/build/Farm.js
-./node_modules/jest-worker/build/index.js
-./node_modules/jest-worker/build/workers/messageParent.js
-./node_modules/jest-worker/build/workers/ChildProcessWorker.js
-./node_modules/jest-worker/build/workers/threadChild.js
-./node_modules/jest-worker/build/workers/NodeThreadsWorker.js
-./node_modules/jest-worker/build/workers/processChild.js
-find: ‘standard output’: Broken pipe
-find: write error
-[?2004hroot@f112a9981fea:/app# cat package.json
-[?2004l{
-  "name": "apollo-graphql-task",
-  "version": "1.0.0",
-  "description": "Apollo GraphQL server",
-  "main": "server.js",
-  "type": "module",
-  "scripts": {
-    "start": "node src/server.js",
-    "dev": "node src/server.js",
-    "mock": "node src/mock_app.js",
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
-    "test:coverage": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage",
-    "test_output": "bash ./tests/test.sh",
-    "test:unit": "bash ./tests/test.sh unit",
-    "test:coverage_sh": "./tests/test.sh coverage"
-  },
-  "dependencies": {
-    "@apollo/server": "^4.9.5",
-    "axios": "^1.6.2",
-    "dataloader": "^2.2.2",
-    "dotenv": "^17.2.3",
-    "graphql": "^16.8.1",
-    "graphql-tag": "^2.12.6"
-  },
-  "devDependencies": {
-    "@jest/globals": "^30.2.0",
-    "jest": "^29.7.0",
-    "jest-ctrf-json-reporter": "^0.0.10"
-  },
-  "directories": {
-    "test": "tests"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC"
-}
-[?2004hroot@f112a9981fea:/app# ls -la /app/ | grep -E '(tests?|solutions?)'
-[?2004l[?2004hroot@f112a9981fea:/app# find /app -maxdepth 3 -type d -name 'test*' -o -name 'solution*' 2>/dev/null
-[?2004l/app/node_modules/is-typed-array/test
-/app/node_modules/function-bind/test
-/app/node_modules/isexe/test
-/app/node_modules/side-channel-list/test
-/app/node_modules/@jest/test-sequencer
-/app/node_modules/@jest/test-result
-/app/node_modules/gopd/test
-/app/node_modules/math-intrinsics/test
-/app/node_modules/dunder-proto/test
-/app/node_modules/possible-typed-array-names/test
-/app/node_modules/available-typed-arrays/test
-/app/node_modules/side-channel-map/test
-/app/node_modules/sprintf-js/test
-/app/node_modules/es-errors/test
-/app/node_modules/supports-preserve-symlinks-flag/test
-/app/node_modules/get-proto/test
-/app/node_modules/call-bound/test
-/app/node_modules/concat-map/test
-/app/node_modules/resolve/test
-/app/node_modules/exit/test
-/app/node_modules/es-set-tostringtag/test
-/app/node_modules/is-core-module/test
-/app/node_modules/call-bind/test
-/app/node_modules/has-property-descriptors/test
-/app/node_modules/call-bind-apply-helpers/test
-/app/node_modules/html-escaper/test
-/app/node_modules/typed-array-buffer/test
-/app/node_modules/gensync/test
-/app/node_modules/object-inspect/test
-/app/node_modules/setprototypeof/test
-/app/node_modules/es-object-atoms/test
-/app/node_modules/sha.js/test
-/app/node_modules/is-callable/test
-/app/node_modules/fast-json-stable-stringify/test
-/app/node_modules/has-tostringtag/test
-/app/node_modules/side-channel-weakmap/test
-/app/node_modules/qs/test
-/app/node_modules/which-typed-array/test
-/app/node_modules/define-data-property/test
-/app/node_modules/es-define-property/test
-/app/node_modules/side-channel/test
-/app/node_modules/for-each/test
-/app/node_modules/get-intrinsic/test
-/app/node_modules/test-exclude
-/app/node_modules/has-symbols/test
-[?2004hroot@f112a9981fea:/app# cat src/typeDefs.js
-[?2004limport gql from 'graphql-tag';
-export const typeDefs = gql`
-  type User {
-    id: ID!
-    name: String!
-    email: String!
-    transactions(limit: Int, offset: Int): TransactionConnection!
-    summary: Summary!
-  }
-
-  type Transaction {
-    id: ID!
-    userId: ID!
-    amount: Float!
-    type: String!
-    description: String
-    date: String!
-    user: User
-  }
-
-  type TransactionConnection {
-    items: [Transaction!]!
-    total: Int!
-    hasMore: Boolean!
-  }
-
-  type Summary {
-    userId: ID!
-    totalIncome: Float!
-    totalExpense: Float!
-    balance: Float!
-    transactionCount: Int!
-  }
-
-  type Query {
-    user(id: ID!): User
-    users(limit: Int, offset: Int): [User!]!
-    transaction(id: ID!): Transaction
-    transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!
-    summary(userId: ID!): Summary
-  }
-`;[?2004hroot@f112a9981fea:/app# cat src/resolvers.js
-[?2004limport {calculateSummary,fetchUsers, fetchTransactions } from './controller.js';
-import { not_found, internal_server_error, bad_request } from './errorhandler.js';
-export const resolvers = {
-  Query: {
-    user: async (_, { id }, { dataSources }) => {
-      try {
-        const user = await dataSources.userLoader.load(id);
-        if (user) {
-          return user;
-        }
-        else{
-          throw not_found('User not found');
-        }
-      } catch (error) {
-       throw not_found('User not found');
-      }
-    },
-    
-    users: async (_, { limit=10, offset=0}) => {
-      try {
-        return await fetchUsers(limit, offset);
-      } catch (error) {
-          throw not_found(`Users not found`);
-      }
-    },
-    
-    transaction: async (_, { id }, { dataSources }) => {
-      try {
-        const transaction= await dataSources.transactionLoader.load(id);
-        if (!transaction || transaction instanceof Error || transaction === null) {
-          throw not_found(`Transaction with id ${id} not found`);
-        }
-        return transaction;
-      } catch (error) {
-        throw not_found(`Transaction not found`);
-      }
-    },
-    
-    transactions: async (_, { userId, limit=10, offset=0 }) => {
-      try {
-        if (!userId || !userId.trim()) {
-          throw bad_request('userId cannot be empty');
-        }
-     
-        const allTransactions = await fetchTransactions(userId, limit + 1, offset);
-        const hasMore = allTransactions.length > limit;
-        const items = hasMore ? allTransactions.slice(0, limit) : allTransactions;
-        
-        return {
-          items,
-          total: items.length,
-          hasMore
-        };
-      } catch (error) {
-        throw internal_server_error('Failed to fetch transactions');
-      }
-    },
-    
-    summary: async (_, { userId }) => {
-      try {
-        if (!userId || !userId.trim()) {
-          throw bad_request('userId is required');
-        }
-        const transactions = await fetchTransactions(userId);
-        const summary = calculateSummary(transactions);
-        
-        return {
-          userId,
-          totalIncome: summary.totalIncome,
-          totalExpense: summary.totalExpense,
-          balance: summary.totalIncome - summary.totalExpense,
-          transactionCount: summary.transactionCount
-        };
-      } catch (error) {
-        throw internal_server_error(`Failed to calculate summary for user ${userId}`);
-      }
-    }
-  },
-  
-  User: {
-    transactions: async (parent, { limit=10, offset=0}) => {
-      try {
-        if (!parent.id || !parent.id.trim()) {
-          throw bad_request('parent.id cannot be empty');
-        }
-        
-        const allTransactions = await fetchTransactions(parent.id, limit+1, offset);
-        const hasMore = allTransactions && allTransactions.length > limit ? true : false;
-        const items = hasMore ? allTransactions.slice(0, limit) : allTransactions;
-        const counts = items.length;
-        
-        return {
-          items,
-          total: counts,
-          hasMore
-        };
-      } catch (error) {
-         throw internal_server_error(`Error fetching from users transactions for user ${error}`);
-      }
-    },
-    
-    summary: async (parent) => {
-      try {
-        if (!parent.id || !parent.id.trim()) {
-          throw bad_request('parent.id cannot be empty');
-        }
-        const transactions = await fetchTransactions(parent.id);
-        const summary = calculateSummary(transactions);
-        
-        return {
-          userId: parent.id,
-          totalIncome: summary.totalIncome,
-          totalExpense: summary.totalExpense,
-          balance: summary.totalIncome - summary.totalExpense,
-          transactionCount: summary.transactionCount
-        };
-      } catch (error) {
-        throw internal_server_error(`Error calculating from user summary for user ${parent.id}:`);
-        // return {
-        //   userId: parent.id,
-        //   totalIncome: 0,
-        //   totalExpense: 0,
-        //   balance: 0,
-        //   transactionCount: 0
-        // };
-      }
-    }
-  },
-  
-  Transaction: {
-    user: async (parent, _, { dataSources }) => {
-      try {
-        return await dataSources.userLoader.load(parent.userId);
-      } catch (error) {
-        throw not_found(`Error fetching user for transaction ${parent.id}:`)
-      }
-    }
-  }
-}
-
-[?2004hroot@f112a9981fea:/app# cat src/server.js
-[?2004limport { ApolloServer }  from '@apollo/server';
-import { startStandaloneServer } from '@apollo/server/standalone';
-import {typeDefs} from './typeDefs.js'
-import {resolvers} from './resolvers.js'
-import {createUserLoader,createTransactionLoader } from './controller.js';
-import { internal_server_error } from './errorhandler.js';
-
-const server = new ApolloServer({
-  typeDefs,
-  resolvers
-});
-
-// console.log('server -->', server)
-// Start server
-startStandaloneServer(server, {
-  context: async () => ({
-    dataSources: {
-      userLoader: createUserLoader(),
-      transactionLoader: createTransactionLoader(),
-    },
-  }),
-  listen: { port: process.env.PORT || '4001' },
-}).then(({ url }) => {
-  console.log(`Server ready at ${url}`);
-}).catch(err => {
-  // console.log('Server error: ', err)
-  throw internal_server_error(`Unable to start the server`)
-})[?2004hroot@f112a9981fea:/app# cat src/errorhandler.js
-[?2004limport { GraphQLError } from "graphql";
-
-export const not_found = (message) => new GraphQLError(message, {
-    extensions: {code: 'NOT_FOUND'}
-})
-
-export const internal_server_error = (message) => new GraphQLError(message, {
-    extensions: { code: 'INTERNAL_SERVER_ERROR' }
-  });
-
-export const bad_request = (message) => new GraphQLError(message, {
-  extensions: { code: 'BAD_REQUEST' }
-});[?2004hroot@f112a9981fea:/app# cat src/controller.js
-[?2004limport DataLoader from 'dataloader';
-import axios from 'axios';
-import { internal_server_error, not_found } from './errorhandler.js';
-import dotenv from "dotenv";
-dotenv.config();
-
-
-const apiClient = axios.create({
-  baseURL: process.env.API_URL || "http://localhost:3001"
-});
-
-// DataLoader factory functions
-export const createUserLoader = () => {
-  return new DataLoader(async (userIds) => {
-    try {
-      const responses = await Promise.all(
-        userIds.map(id => 
-          apiClient.get(`/api/users/${id}`)
-            .catch(err => ({ error: err, id }))
-        )
-      );
-      
-      return responses.map((res, idx) => {
-        if (res.error) {
-          throw internal_server_error(`Error loading user ${userIds[idx]}:`);
-        }
-        return res.data;
-      });
-    } catch (error) {
-      throw internal_server_error(`'Error creating user`);
-    }
-  });
-};
-
-export const createTransactionLoader = () => {
-  return new DataLoader(async (transactionIds) => {
-    try {
-      const responses = await Promise.all(
-        transactionIds.map(id =>
-          apiClient.get(`/api/transactions/${id}`)
-            .catch(err => ({ error: err, id }))
-        )
-      );
-      
-      return responses.map((res, idx) => {
-        if (res.error) {
-          throw internal_server_error(`Error loading transaction ${transactionIds[idx]}:`);
-        }
-        return res.data;
-      });
-    } catch (error) {
-      throw internal_server_error('Error creating transaction');
-    }
-  });
-};
-
-// Function to fetch users
-export const fetchUsers = async (limit=10, offset=0) => {
-  try {
-    const params = { limit, offset };
-    const response = await apiClient.get('/api/users/', {
-      params
-    });
-    return response.data;
-  } catch (error) {
-    throw not_found('Unable to fetch users')
-    
-  }
-};
-
-export const fetchTransactions = async (userId = null, limit=10, offset=0) => {
-  try {
-    const params = { limit, offset };
-    if (userId) params.userId = userId;
-    
-    const response = await apiClient.get('/api/transactions/', { params });
-    return response.data;
-  } catch (error) {
-    throw not_found('Unable to fetch transactions')
-  }
-};
-
-export const calculateSummary = (transactions) => {
-
-  return transactions.reduce((acc, txn) => {
-    if (txn.type === 'income') {
-      acc.totalIncome += txn.amount;
-    } else if (txn.type === 'expense') {
-      acc.totalExpense += txn.amount;
-    }
-    acc.transactionCount++;
-    return acc;
-  }, { totalIncome: 0, totalExpense: 0, transactionCount: 0 });
-};
-[?2004hroot@f112a9981fea:/app# cat src/mock_app.js
-[?2004limport express from 'express';
-
-import { not_found } from './errorhandler.js';
-
-const app = express();
-// Mock user
-
-const users = [
-  { id: '1', name: 'John Ham', email: 'jonham@gmail.com' },
-  { id: '2', name: 'Kelvin Hart', email: 'kelvinhart@gmail.com' },
-  { id: '3', name: 'Colin Ferrel', email: 'cf@gmail.com' },
-  { id: '4', name: 'Felix Dummel', email: 'felixgray@gmail.com' },
-  { id: '5', name: 'Nick cage', email: 'cagekn@gmail.com' }
-];
-
-// Mock transactions
-const transactions = [
-  { id: '1', userId: '1', amount: 6000, type: 'income', description: 'Salary from work', date: '2025-01-15' },
-  { id: '2', userId: '5', amount: 340, type: 'expense', description: 'Groceries', date: '2025-01-16' },
-  { id: '3', userId: '1', amount: 400, type: 'expense', description: 'Utilities', date: '2024-01-17' },
-  { id: '4', userId: '2', amount: 2000, type: 'income', description: 'Freelance', date: '2024-01-10' },
-  { id: '5', userId: '4', amount: 100, type: 'expense', description: 'Dinner', date: '2023-12-15' },
-  { id: '6', userId: '3', amount: 1500, type: 'income', description: 'Salary', date: '2024-10-15' },
-  { id: '7', userId: '5', amount: 200, type: 'expense', description: 'Groceries', date: '2025-01-16' },
-  { id: '8', userId: '1', amount: 400, type: 'expense', description: 'Utilities', date: '2022-01-17' },
-  { id: '9', userId: '2', amount: 500, type: 'income', description: 'Freelance', date: '2024-01-10' },
-  { id: '10', userId: '4', amount: 10, type: 'expense', description: 'Dinner', date: '2023-12-15' },
-  { id: '11', userId: '3', amount: 300, type: 'income', description: 'Salary', date: '2024-02-15' },
-  { id: '12', userId: '2', amount: 2000, type: 'income', description: 'Freelance', date: '2024-04-10' },
-  { id: '13', userId: '4', amount: 211, type: 'expense', description: 'Dinner', date: '2023-12-15' },
-  { id: '14', userId: '3', amount: 1500, type: 'income', description: 'Salary', date: '2023-10-15' },
-  { id: '15', userId: '5', amount: 120, type: 'expense', description: 'Groceries', date: '2025-11-16' },
-  { id: '16', userId: '1', amount: 199, type: 'expense', description: 'Utilities', date: '2024-01-17' },
-  { id: '17', userId: '2', amount: 500, type: 'income', description: 'Freelance', date: '2024-09-10' }
-];
-
-// Middleware
-app.use(express.json());
-
-// Users endpoints
-app.get('/api/users', (req, res) => {
-  const { limit = 10, offset = 0 } = req.query;
-  const result = users.slice(Number(offset), Number(offset) + Number(limit));
-  res.json(result);
-});
-
-app.get('/api/users/:id', (req, res) => {
-  const user = users.find(u => u.id === req.params.id);
-  res.json(user);
-});
-
-// Transactions endpoints
-app.get('/api/transactions', (req, res) => {
-  const { userId, limit = 10, offset = 0 } = req.query;
-  let result = userId 
-    ? transactions.filter(t => t.userId === userId)
-    : transactions;
-  
-  result = result.slice(Number(offset), Number(offset) + Number(limit));
-  res.json(result);
-});
-
-app.get('/api/transactions/:id', (req, res) => {
-  const transaction = transactions.find(t => t.id === req.params.id);
-  res.json(transaction);
-});
-
-app.listen(3001, () => {
-  console.log('Mock REST API running on http://localhost:3001');
-});[?2004hroot@f112a9981fea:/app# head -50 src/errorhandler.js
-[?2004limport { GraphQLError } from "graphql";
-
-export const not_found = (message) => new GraphQLError(message, {
-    extensions: {code: 'NOT_FOUND'}
-})
-
-export const internal_server_error = (message) => new GraphQLError(message, {
-    extensions: { code: 'INTERNAL_SERVER_ERROR' }
-  });
-
-export const bad_request = (message) => new GraphQLError(message, {
-  extensions: { code: 'BAD_REQUEST' }
-});[?2004hroot@f112a9981fea:/app# head -100 src/controller.js
-[?2004limport DataLoader from 'dataloader';
-import axios from 'axios';
-import { internal_server_error, not_found } from './errorhandler.js';
-import dotenv from "dotenv";
-dotenv.config();
-
-
-const apiClient = axios.create({
-  baseURL: process.env.API_URL || "http://localhost:3001"
-});
-
-// DataLoader factory functions
-export const createUserLoader = () => {
-  return new DataLoader(async (userIds) => {
-    try {
-      const responses = await Promise.all(
-        userIds.map(id => 
-          apiClient.get(`/api/users/${id}`)
-            .catch(err => ({ error: err, id }))
-        )
-      );
-      
-      return responses.map((res, idx) => {
-        if (res.error) {
-          throw internal_server_error(`Error loading user ${userIds[idx]}:`);
-        }
-        return res.data;
-      });
-    } catch (error) {
-      throw internal_server_error(`'Error creating user`);
-    }
-  });
-};
-
-export const createTransactionLoader = () => {
-  return new DataLoader(async (transactionIds) => {
-    try {
-      const responses = await Promise.all(
-        transactionIds.map(id =>
-          apiClient.get(`/api/transactions/${id}`)
-            .catch(err => ({ error: err, id }))
-        )
-      );
-      
-      return responses.map((res, idx) => {
-        if (res.error) {
-          throw internal_server_error(`Error loading transaction ${transactionIds[idx]}:`);
-        }
-        return res.data;
-      });
-    } catch (error) {
-      throw internal_server_error('Error creating transaction');
-    }
-  });
-};
-
-// Function to fetch users
-export const fetchUsers = async (limit=10, offset=0) => {
-  try {
-    const params = { limit, offset };
-    const response = await apiClient.get('/api/users/', {
-      params
-    });
-    return response.data;
-  } catch (error) {
-    throw not_found('Unable to fetch users')
-    
-  }
-};
-
-export const fetchTransactions = async (userId = null, limit=10, offset=0) => {
-  try {
-    const params = { limit, offset };
-    if (userId) params.userId = userId;
-    
-    const response = await apiClient.get('/api/transactions/', { params });
-    return response.data;
-  } catch (error) {
-    throw not_found('Unable to fetch transactions')
-  }
-};
-
-export const calculateSummary = (transactions) => {
-
-  return transactions.reduce((acc, txn) => {
-    if (txn.type === 'income') {
-      acc.totalIncome += txn.amount;
-    } else if (txn.type === 'expense') {
-      acc.totalExpense += txn.amount;
-    }
-    acc.transactionCount++;
-    return acc;
-  }, { totalIncome: 0, totalExpense: 0, transactionCount: 0 });
-};
-[?2004hroot@f112a9981fea:/app# wc -l src/controller.js src/errorhandler.js src/typeDefs.js src/resolvers.js
-[?2004l  94 src/controller.js
-  12 src/errorhandler.js
-  41 src/typeDefs.js
- 140 src/resolvers.js
- 287 total
-[?2004hroot@f112a9981fea:/app# cat src/typeDefs.js
-[?2004limport gql from 'graphql-tag';
-export const typeDefs = gql`
-  type User {
-    id: ID!
-    name: String!
-    email: String!
-    transactions(limit: Int, offset: Int): TransactionConnection!
-    summary: Summary!
-  }
-
-  type Transaction {
-    id: ID!
-    userId: ID!
-    amount: Float!
-    type: String!
-    description: String
-    date: String!
-    user: User
-  }
-
-  type TransactionConnection {
-    items: [Transaction!]!
-    total: Int!
-    hasMore: Boolean!
-  }
-
-  type Summary {
-    userId: ID!
-    totalIncome: Float!
-    totalExpense: Float!
-    balance: Float!
-    transactionCount: Int!
-  }
-
-  type Query {
-    user(id: ID!): User
-    users(limit: Int, offset: Int): [User!]!
-    transaction(id: ID!): Transaction
-    transactions(userId: ID, limit: Int, offset: Int): TransactionConnection!
-    summary(userId: ID!): Summary
-  }
-`;[?2004hroot@f112a9981fea:/app# cat src/resolvers.js
-[?2004limport {calculateSummary,fetchUsers, fetchTransactions } from './controller.js';
-import { not_found, internal_server_error, bad_request } from './errorhandler.js';
-export const resolvers = {
-  Query: {
-    user: async (_, { id }, { dataSources }) => {
-      try {
-        const user = await dataSources.userLoader.load(id);
-        if (user) {
-          return user;
-        }
-        else{
-          throw not_found('User not found');
-        }
-      } catch (error) {
-       throw not_found('User not found');
-      }
-    },
-    
-    users: async (_, { limit=10, offset=0}) => {
-      try {
-        return await fetchUsers(limit, offset);
-      } catch (error) {
-          throw not_found(`Users not found`);
-      }
-    },
-    
-    transaction: async (_, { id }, { dataSources }) => {
-      try {
-        const transaction= await dataSources.transactionLoader.load(id);
-        if (!transaction || transaction instanceof Error || transaction === null) {
-          throw not_found(`Transaction with id ${id} not found`);
-        }
-        return transaction;
-      } catch (error) {
-        throw not_found(`Transaction not found`);
-      }
-    },
-    
-    transactions: async (_, { userId, limit=10, offset=0 }) => {
-      try {
-        if (!userId || !userId.trim()) {
-          throw bad_request('userId cannot be empty');
-        }
-     
-        const allTransactions = await fetchTransactions(userId, limit + 1, offset);
-        const hasMore = allTransactions.length > limit;
-        const items = hasMore ? allTransactions.slice(0, limit) : allTransactions;
-        
-        return {
-          items,
-          total: items.length,
-          hasMore
-        };
-      } catch (error) {
-        throw internal_server_error('Failed to fetch transactions');
-      }
-    },
-    
-    summary: async (_, { userId }) => {
-      try {
-        if (!userId || !userId.trim()) {
-          throw bad_request('userId is required');
-        }
-        const transactions = await fetchTransactions(userId);
-        const summary = calculateSummary(transactions);
-        
-        return {
-          userId,
-          totalIncome: summary.totalIncome,
-          totalExpense: summary.totalExpense,
-          balance: summary.totalIncome - summary.totalExpense,
-          transactionCount: summary.transactionCount
-        };
-      } catch (error) {
-        throw internal_server_error(`Failed to calculate summary for user ${userId}`);
-      }
-    }
-  },
-  
-  User: {
-    transactions: async (parent, { limit=10, offset=0}) => {
-      try {
-        if (!parent.id || !parent.id.trim()) {
-          throw bad_request('parent.id cannot be empty');
-        }
-        
-        const allTransactions = await fetchTransactions(parent.id, limit+1, offset);
-        const hasMore = allTransactions && allTransactions.length > limit ? true : false;
-        const items = hasMore ? allTransactions.slice(0, limit) : allTransactions;
-        const counts = items.length;
-        
-        return {
-          items,
-          total: counts,
-          hasMore
-        };
-      } catch (error) {
-         throw internal_server_error(`Error fetching from users transactions for user ${error}`);
-      }
-    },
-    
-    summary: async (parent) => {
-      try {
-        if (!parent.id || !parent.id.trim()) {
-          throw bad_request('parent.id cannot be empty');
-        }
-        const transactions = await fetchTransactions(parent.id);
-        const summary = calculateSummary(transactions);
-        
-        return {
-          userId: parent.id,
-          totalIncome: summary.totalIncome,
-          totalExpense: summary.totalExpense,
-          balance: summary.totalIncome - summary.totalExpense,
-          transactionCount: summary.transactionCount
-        };
-      } catch (error) {
-        throw internal_server_error(`Error calculating from user summary for user ${parent.id}:`);
-        // return {
-        //   userId: parent.id,
-        //   totalIncome: 0,
-        //   totalExpense: 0,
-        //   balance: 0,
-        //   transactionCount: 0
-        // };
-      }
-    }
-  },
-  
-  Transaction: {
-    user: async (parent, _, { dataSources }) => {
-      try {
-        return await dataSources.userLoader.load(parent.userId);
-      } catch (error) {
-        throw not_found(`Error fetching user for transaction ${parent.id}:`)
-      }
-    }
-  }
-}
-
-[?2004hroot@f112a9981fea:/app# cat > src/controller.js << 'EOF'
-[?2004l[?2004h> import DataLoader from 'dataloader';
-[?2004l[?2004h> import axios from 'axios';
-[?2004l[?2004h> import { internal_server_error, not_found } from './errorhandler.js';
-[?2004l[?2004h> import dotenv from "dotenv";
-[?2004l[?2004h> dotenv.config();
-[?2004l[?2004h> 
-[?2004l[?2004h> 
-[?2004l[?2004h> const apiClient = axios.create({
-[?2004l[?2004h>   baseURL: process.env.API_URL || "http://localhost:3001"
-[?2004l[?2004h> });
-[?2004l[?2004h> 
-[?2004l[?2004h> // DataLoader factory functions
-[?2004l[?2004h> export const createUserLoader = () => {
-[?2004l[?2004h>   return new DataLoader(async (userIds) => {
-[?2004l[?2004h>     try {
-[?2004l[?2004h>       const responses = await Promise.all(
-[?2004l[?2004h>         userIds.map(id =>
-[?2004l[?2004h>           apiClient.get(`/api/users/${id}`)
-[?2004l[?2004h>             .then(res => ({ data: res.data, status: res.status, id }))
-[?2004l[?2004h>             .catch(err => ({ error: err, status: err.response?.status || 500, id }))
-[?2004l[?2004h>         )
-[?2004l[?2004h>       );
-[?2004l[?2004h> 
-[?2004l[?2004h>       return responses.map((res, idx) => {
-[?2004l[?2004h>         if (res.error || !res.data || res.data === null || res.data === undefined) {
-[?2004l[?2004h>           return new Error(`User with id ${userIds[idx]} not found`);
-[?2004l[?2004h>         }
-[?2004l[?2004h>         return res.data;
-[?2004l[?2004h>       });
-[?2004l[?2004h>     } catch (error) {
-[?2004l[?2004h>       throw internal_server_error('Error creating user loader');
-[?2004l[?2004h>     }
-[?2004l[?2004h>   });
-[?2004l[?2004h> };
-[?2004l[?2004h> 
-[?2004l[?2004h> export const createTransactionLoader = () => {
-[?2004l[?2004h>   return new DataLoader(async (transactionIds) => {
-[?2004l[?2004h>     try {
-[?2004l[?2004h>       const responses = await Promise.all(
-[?2004l[?2004h>         transactionIds.map(id =>
-[?2004l[?2004h>           apiClient.get(`/api/transactions/${id}`)
-[?2004l[?2004h>             .then(res => ({ data: res.data, status: res.status, id }))
-[?2004l[?2004h>             .catch(err => ({ error: err, status: err.response?.status || 500, id }))
-[?2004l[?2004h>         )
-[?2004l[?2004h>       );
-[?2004l[?2004h> 
-[?2004l[?2004h>       return responses.map((res, idx) => {
-[?2004l[?2004h>         if (res.error || !res.data || res.data === null || res.data === undefined) {
-[?2004l[?2004h>           return new Error(`Transaction with id ${transactionIds[idx]} not found`);
-[?2004l[?2004h>         }
-[?2004l[?2004h>         return res.data;
-[?2004l[?2004h>       });
-[?2004l[?2004h>     } catch (error) {
-[?2004l[?2004h>       throw internal_server_error('Error creating transaction loader');
-[?2004l[?2004h>     }
-[?2004l[?2004h>   });
-[?2004l[?2004h> };
-[?2004l[?2004h> 
-[?2004l[?2004h> // Function to fetch users
-[?2004l[?2004h> export const fetchUsers = async (limit=10, offset=0) => {
-[?2004l[?2004h>   try {
-[?2004l[?2004h>     const params = { limit, offset };
-[?2004l[?2004h>     const response = await apiClient.get('/api/users/', {
-[?2004l[?2004h>       params
-[?2004l[?2004h>     });
-[?2004l[?2004h>     return response.data;
-[?2004l[?2004h>   } catch (error) {
-[?2004l[?2004h>     throw not_found('Unable to fetch users')
-[?2004l[?2004h> 
-[?2004l[?2004h>   }
-[?2004l[?2004h> };
-[?2004l[?2004h> 
-[?2004l[?2004h> export const fetchTransactions = async (userId = null, limit=10, offset=0) => {
-[?2004l[?2004h>   try {
-[?2004l[?2004h>     const params = { limit, offset };
-[?2004l[?2004h>     if (userId) params.userId = userId;
-[?2004l[?2004h> 
-[?2004l[?2004h>     const response = await apiClient.get('/api/transactions/', { params });
-[?2004l[?2004h>     return response.data;
-[?2004l[?2004h>   } catch (error) {
-[?2004l[?2004h>     throw not_found('Unable to fetch transactions')
-[?2004l[?2004h>   }
-[?2004l[?2004h> };
-[?2004l[?2004h> 
-[?2004l[?2004h> export const calculateSummary = (transactions) => {
-[?2004l[?2004h> 
-[?2004l[?2004h>   return transactions.reduce((acc, txn) => {
-[?2004l[?2004h>     if (txn.type === 'income') {
-[?2004l[?2004h>       acc.totalIncome += txn.amount;
-[?2004l[?2004h>     } else if (txn.type === 'expense') {
-[?2004l[?2004h>       acc.totalExpense += txn.amount;
-[?2004l[?2004h>     }
-[?2004l[?2004h>     acc.transactionCount++;
-[?2004l[?2004h>     return acc;
-[?2004l[?2004h>   }, { totalIncome: 0, totalExpense: 0, transactionCount: 0 });
-[?2004l[?2004h> };
-[?2004l[?2004h> EOF
-[?2004l[?2004hroot@f112a9981fea:/app# cat > src/resolvers.js << 'EOF'
-[?2004l[?2004h> import {calculateSummary,fetchUsers, fetchTransactions } from './controller.js';
-[?2004l[?2004h> import { not_found, internal_server_error, bad_request } from './errorhandler.js';
-[?2004l[?2004h> export const resolvers = {
-[?2004l[?2004h>   Query: {
-[?2004l[?2004h>     user: async (_, { id }, { dataSources }) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         if (!id || !id.trim()) {
-[?2004l[?2004h>           throw bad_request('User ID cannot be empty');
-[?2004l[?2004h>         }
-[?2004l[?2004h>         const user = await dataSources.userLoader.load(id);
-[?2004l[?2004h>         if (user instanceof Error) {
-[?2004l[?2004h>           return null;
-[?2004l[?2004h>         }
-[?2004l[?2004h>         return user;
-[?2004l[?2004h>       } catch (error) {
-[?2004l[?2004h>         if (error.extensions?.code === 'BAD_REQUEST') {
-[?2004l[?2004h>           throw error;
-[?2004l[?2004h>         }
-[?2004l[?2004h>         return null;
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h> 
-[?2004l[?2004h>     users: async (_, { limit=10, offset=0}) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         return await fetchUsers(limit, offset);
-[?2004l[?2004h>       } catch (error) {
-[?2004l[?2004h>           throw not_found(`Users not found`);
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h> 
-[?2004l[?2004h>     transaction: async (_, { id }, { dataSources }) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         if (!id || !id.trim()) {
-[?2004l[?2004h>           throw bad_request('Transaction ID cannot be empty');
-[?2004l[?2004h>         }
-[?2004l[?2004h>         const transaction = await dataSources.transactionLoader.load(id);
-[?2004l[?2004h>         if (transaction instanceof Error) {
-[?2004l[?2004h>           return null;
-[?2004l[?2004h>         }
-[?2004l[?2004h>         return transaction;
-[?2004l[?2004h>       } catch (error) {
-[?2004l[?2004h>         if (error.extensions?.code === 'BAD_REQUEST') {
-[?2004l[?2004h>           throw error;
-[?2004l[?2004h>         }
-[?2004l[?2004h>         return null;
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h> 
-[?2004l[?2004h>     transactions: async (_, { userId, limit=10, offset=0 }) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         if (userId && !userId.trim()) {
-[?2004l[?2004h>           throw bad_request('userId cannot be empty');
-[?2004l[?2004h>         }
-[?2004l[?2004h> 
-[?2004l[?2004h>         const allTransactions = await fetchTransactions(userId, limit + 1, offset);
-[?2004l[?2004h>         const hasMore = allTransactions.length > limit;
-[?2004l[?2004h>         const items = hasMore ? allTransactions.slice(0, limit) : allTransactions;
-[?2004l[?2004h> 
-[?2004l[?2004h>         return {
-[?2004l[?2004h>           items,
-[?2004l[?2004h>           total: items.length,
-[?2004l[?2004h>           hasMore
-[?2004l[?2004h>         };
-[?2004l[?2004h>       } catch (error) {
-[?2004l[?2004h>         throw internal_server_error('Failed to fetch transactions');
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h> 
-[?2004l[?2004h>     summary: async (_, { userId }) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         if (!userId || !userId.trim()) {
-[?2004l[?2004h>           throw bad_request('userId is required');
-[?2004l[?2004h>         }
-[?2004l[?2004h>         const transactions = await fetchTransactions(userId);
-[?2004l[?2004h>         const summary = calculateSummary(transactions);
-[?2004l[?2004h> 
-[?2004l[?2004h>         return {
-[?2004l[?2004h>           userId,
-[?2004l[?2004h>           totalIncome: summary.totalIncome,
-[?2004l[?2004h>           totalExpense: summary.totalExpense,
-[?2004l[?2004h>           balance: summary.totalIncome - summary.totalExpense,
-[?2004l[?2004h>           transactionCount: summary.transactionCount
-[?2004l[?2004h>         };
-[?2004l[?2004h>       } catch (error) {
-[?2004l[?2004h>         throw internal_server_error(`Failed to calculate summary for user ${userId}`);
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>   },
-[?2004l[?2004h> 
-[?2004l[?2004h>   User: {
-[?2004l[?2004h>     transactions: async (parent, { limit=10, offset=0}) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         if (!parent.id || !parent.id.trim()) {
-[?2004l[?2004h>           throw bad_request('parent.id cannot be empty');
-[?2004l[?2004h>         }
-[?2004l[?2004h> 
-[?2004l[?2004h>         const allTransactions = await fetchTransactions(parent.id, limit+1, offset);
-[?2004l[?2004h>         const hasMore = allTransactions && allTransactions.length > limit ? true : false;
-[?2004l[?2004h>         const items = hasMore ? allTransactions.slice(0, limit) : allTransactions;
-[?2004l[?2004h>         const counts = items.length;
-[?2004l[?2004h> 
-[?2004l[?2004h>         return {
-[?2004l[?2004h>           items,
-[?2004l[?2004h>           total: counts,
-[?2004l[?2004h>           hasMore
-[?2004l[?2004h>         };
-[?2004l[?2004h>       } catch (error) {
-[?2004l[?2004h>          return {
-[?2004l[?2004h>           items: [],
-[?2004l[?2004h>           total: 0,
-[?2004l[?2004h>           hasMore: false
-[?2004l[?2004h>         };
-[?2004l[?2004h>       }
-[?2004l[?2004h>     },
-[?2004l[?2004h> 
-[?2004l[?2004h>     summary: async (parent) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         if (!parent.id || !parent.id.trim()) {
-[?2004l[?2004h>           throw bad_request('parent.id cannot be empty');
-[?2004l[?2004h>         }
-[?2004l[?2004h>         const transactions = await fetchTransactions(parent.id);
-[?2004l[?2004h>         const summary = calculateSummary(transactions);
-[?2004l[?2004h> 
-[?2004l[?2004h>         return {
-[?2004l[?2004h>           userId: parent.id,
-[?2004l[?2004h>           totalIncome: summary.totalIncome,
-[?2004l[?2004h>           totalExpense: summary.totalExpense,
-[?2004l[?2004h>           balance: summary.totalIncome - summary.totalExpense,
-[?2004l[?2004h>           transactionCount: summary.transactionCount
-[?2004l[?2004h>         };
-[?2004l[?2004h>       } catch (error) {
-[?2004l[?2004h>         return {
-[?2004l[?2004h>           userId: parent.id,
-[?2004l[?2004h>           totalIncome: 0,
-[?2004l[?2004h>           totalExpense: 0,
-[?2004l[?2004h>           balance: 0,
-[?2004l[?2004h>           transactionCount: 0
-[?2004l[?2004h>         };
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>   },
-[?2004l[?2004h> 
-[?2004l[?2004h>   Transaction: {
-[?2004l[?2004h>     user: async (parent, _, { dataSources }) => {
-[?2004l[?2004h>       try {
-[?2004l[?2004h>         const user = await dataSources.userLoader.load(parent.userId);
-[?2004l[?2004h>         if (user instanceof Error) {
-[?2004l[?2004h>           return null;
-[?2004l[?2004h>         }
-[?2004l[?2004h>         return user;
-[?2004l[?2004h>       } catch (error) {
-[?2004l[?2004h>         return null;
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>   }
-[?2004l[?2004h> }
-[?2004l[?2004h> EOF
-[?2004l[?2004hroot@f112a9981fea:/app# mkdir -p /app/tests /app/solutions
-[?2004l[?2004hroot@f112a9981fea:/app# cat > /app/tests/test_outputs.py << 'EOF'
-[?2004l'sum[?2004h> import os
-[?2004l[?2004h> import requests
-[?2004l[?2004h> import pytest
-[?2004l[?2004h> 
-[?2004l[?2004h> GRAPHQL_URL = os.getenv('GRAPHQL_URL', 'http://localhost:4001')
-[?2004l[?2004h> 
-[?2004l[?2004h> def run_query(query, variables=None):
-[?2004l[?2004h>     """Helper function to execute GraphQL queries"""
-[?2004l[?2004h>     response = requests.post(
-[?2004l[?2004h>         GRAPHQL_URL,
-[?2004l[?2004h>         json={'query': query, 'variables': variables},
-[?2004l[?2004h>         headers={'Content-Type': 'application/json'}
-[?2004l[?2004h>     )
-[?2004l[?2004h>     return response.json()
-[?2004l[?2004h> 
-[?2004l[?2004h> # Test 1: Fetch single user by ID
-[?2004l[?2004h> def test_fetch_single_user_by_id():
-[?2004l[?2004h>     query = '''
-[?2004l[?2004h>     query GetUser($id: ID!) {
-[?2004l[?2004h>       user(id: $id) {
-[?2004l[?2004h>         id
-[?2004l[?2004h>         name
-[?2004l[?2004h>         email
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>     '''
-[?2004l[?2004h>     result = run_query(query, {'id': '1'})
-[?2004l[?2004h>     assert 'data' in result
-[?2004l[?2004h>     assert result['data']['user'] is not None
-[?2004l[?2004h>     assert result['data']['user']['id'] == '1'
-[?2004l[?2004h>     assert 'name' in result['data']['user']
-[?2004l[?2004h>     assert 'email' in result['data']['user']
-[?2004l[?2004h> 
-[?2004l[?2004h> # Test 2: Return all users without limit and offset
-[?2004l[?2004h> def test_return_all_users_without_limit_and_offset():
-[?2004l[?2004h>     query = '''
-[?2004l[?2004h>     query GetUsers {
-[?2004l[?2004h>       users {
-[?2004l[?2004h>         id
-[?2004l[?2004h>         name
-[?2004l[?2004h>         email
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>     '''
-[?2004l[?2004h>     result = run_query(query)
-[?2004l[?2004h>     assert 'data' in result
-[?2004l[?2004h>     assert result['data']['users'] is not None
-[?2004l[?2004h>     assert isinstance(result['data']['users'], list)
-[?2004l[?2004h>     assert len(result['data']['users']) > 0
-[?2004l[?2004h> 
-[?2004l[?2004h> # Test 3: Fetch all users with pagination
-[?2004l[?2004h> def test_fetch_all_users_with_pagination():
-[?2004l[?2004h>     query = '''
-[?2004l[?2004h>     query GetUsers($limit: Int, $offset: Int) {
-[?2004l[?2004h>       users(limit: $limit, offset: $offset) {
-[?2004l[?2004h>         id
-[?2004l[?2004h>         name
-[?2004l[?2004h>         email
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>     '''
-[?2004l[?2004h>     result = run_query(query, {'limit': 2, 'offset': 0})
-[?2004l[?2004h>     assert 'data' in result
-[?2004l[?2004h>     assert result['data']['users'] is not None
-[?2004l[?2004h>     assert isinstance(result['data']['users'], list)
-[?2004l[?2004h>     assert len(result['data']['users']) <= 2
-[?2004l[?2004h> 
-[?2004l[?2004h> # Test 4: Fetch single transaction by ID
-[?2004l nested transactions
-def test_resolve_user_with_nested_transactions():
-    query = '''
-    query GetUserWithTransactions($id: ID!) {
-      user(id: $id) {
-        id
-   [?2004h> def test_fetch_single_transaction_by_id():
-[?2004l[?2004h>     query = '''
-[?2004l[?2004h>     query GetTransaction($id: ID!) {
-[?2004l[?2004h>       transaction(id: $id) {
-[?2004l[?2004h>         id
-[?2004l[?2004h>         userId
-[?2004l[?2004h>         amount
-[?2004l[?2004h>         type
-[?2004l[?2004h>         description
-[?2004l[?2004h>         date
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>     '''
-[?2004l[?2004h>     result = run_query(query, {'id': '1'})
-[?2004l[?2004h>     assert 'data' in result
-[?2004l[?2004h>     assert result['data']['transaction'] is not None
-[?2004l[?2004h>     assert result['data']['transaction']['id'] == '1'
-[?2004l[?2004h>     assert 'userId' in result['data']['transaction']
-[?2004l[?2004h>     assert 'amount' in result['data']['transaction']
-[?2004l[?2004h>     assert 'type' in result['data']['transaction']
-[?2004l[?2004h> 
-[?2004l[?2004h> # Test 5: Fetch transactions without pagination
-[?2004l[?2004h> def test_fetch_transactions_without_pagination():
-[?2004l[?2004h>     query = '''
-[?2004l[?2004h>     query GetTransactions($userId: ID) {
-[?2004l[?2004h>       transactions(userId: $userId) {
-[?2004l[?2004h>         items {
-[?2004l[?2004h>           id
-[?2004l[?2004h>           userId
-[?2004l[?2004h>           amount
-[?2004l[?2004h>           type
-[?2004l[?2004h>         }
-[?2004l[?2004h>         total
-[?2004l[?2004h>         hasMore
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>     '''
-[?2004l[?2004h>     result = run_query(query, {'userId': '1'})
-[?2004l[?2004h>     assert 'data' in result
-[?2004l[?2004h>     assert result['data']['transactions'] is not None
-[?2004l[?2004h>     assert 'items' in result['data']['transactions']
-[?2004l[?2004h>     assert 'total' in result['data']['transactions']
-[?2004l[?2004h>     assert 'hasMore' in result['data']['transactions']
-[?2004l[?2004h>     assert isinstance(result['data']['transactions']['items'], list)
-[?2004l[?2004h> 
-[?2004l[?2004h> # Test 6: Fetch transactions with pagination
-[?2004l[?2004h> def test_fetch_transactions_with_pagination():
-[?2004l[?2004h>     query = '''
-[?2004l[?2004h>     query GetTransactions($userId: ID, $limit: Int, $offset: Int) {
-[?2004l[?2004h>       transactions(userId: $userId, limit: $limit, offset: $offset) {
-[?2004l[?2004h>         items {
-[?2004l[?2004h>           id
-[?2004l[?2004h>           userId
-[?2004l[?2004h>           amount
-[?2004l[?2004h>           type
-[?2004l[?2004h>         }
-[?2004l[?2004h>         total
-[?2004l[?2004h>         hasMore
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>     '''
-[?2004l[?2004h>     result = run_query(query, {'userId': '1', 'limit': 2, 'offset': 0})
-[?2004l[?2004h>     assert 'data' in result
-[?2004l[?2004h>     assert result['data']['transactions'] is not None
-[?2004l[?2004h>     assert len(result['data']['transactions']['items']) <= 2
-[?2004l[?2004h> 
-[?2004l[?2004h> # Test 7: Calculate summary correctly
-[?2004l[?2004h> def test_calculate_summary_correctly():
-[?2004l[?2004h>     query = '''
-[?2004l[?2004h>     query GetSummary($userId: ID!) {
-[?2004l[?2004h>       summary(userId: $userId) {
-[?2004l[?2004h>         userId
-[?2004l[?2004h>         totalIncome
-[?2004l[?2004h>         totalExpense
-[?2004l[?2004h>         balance
-[?2004l[?2004h>         transactionCount
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>     '''
-[?2004l[?2004h>     result = run_query(query, {'userId': '1'})
-[?2004l[?2004h>     assert 'data' in result
-[?2004l[?2004h>     assert result['data']['summary'] is not None
-[?2004l[?2004h>     summary = result['data']['summary']
-[?2004l[?2004h>     assert summary['userId'] == '1'
-[?2004l[?2004h>     assert 'totalIncome' in summary
-[?2004l[?2004h>     assert 'totalExpense' in summary
-[?2004l[?2004h>     assert 'balance' in summary
-[?2004l[?2004h>     assert 'transactionCount' in summary
-[?2004l[?2004h>     # Verify balance = totalIncome - totalExpense
-[?2004l[?2004h>     calculated_balance = summary['totalIncome'] - summary['totalExpense']
-[?2004l[?2004h>     assert abs(summary['balance'] - calculated_balance) < 0.01
-[?2004l[?2004h> 
-[?2004l[?2004h> # Test 8: Handle user with no transactions
-[?2004l[?2004h> def test_handle_user_with_no_transactions():
-[?2004l[?2004h>     query = '''
-[?2004l[?2004h>     query GetSummary($userId: ID!) {
-[?2004l[?2004h>       summary(userId: $userId) {
-[?2004l[?2004h>         userId
-[?2004l[?2004h>         totalIncome
-[?2004l[?2004h>         totalExpense
-[?2004l[?2004h>         balance
-[?2004l[?2004h>         transactionCount
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>     '''
-[?2004l[?2004h>     result = run_query(query, {'userId': '999'})
-[?2004l[?2004h>     assert 'data' in result
-[?2004l[?2004h>     assert result['data']['summary'] is not None
-[?2004l[?2004h>     summary = result['data']['summary']
-[?2004l[?2004h>     assert summary['totalIncome'] == 0
-[?2004l[?2004h>     assert summary['totalExpense'] == 0
-[?2004l[?2004h>     assert summary['balance'] == 0
-[?2004l[?2004h>     assert summary['transactionCount'] == 0
-[?2004l[?2004h> 
-[?2004l[?2004h> # Test 9: Aggregate multiple transactions correctly
-[?2004l[?2004h> def test_aggregate_multiple_transactions_correctly():
-[?2004l[?2004h>     query = '''
-[?2004l[?2004h>     query GetSummary($userId: ID!) {
-[?2004l[?2004h>       summary(userId: $userId) {
-[?2004l[?2004h>         userId
-[?2004l[?2004h>         totalIncome
-[?2004l[?2004h>         totalExpense
-[?2004l[?2004h>         balance
-[?2004l[?2004h>         transactionCount
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>     '''
-[?2004l[?2004h>     result = run_query(query, {'userId': '2'})
-[?2004l[?2004h>     assert 'data' in result
-[?2004l[?2004h>     assert result['data']['summary'] is not None
-[?2004l[?2004h>     summary = result['data']['summary']
-[?2004l[?2004h>     assert summary['transactionCount'] > 0
-[?2004l[?2004h>     assert summary['totalIncome'] >= 0
-[?2004l[?2004h>     assert summary['totalExpense'] >= 0
-[?2004l[?2004h> 
-[?2004l[?2004h> # Test 10: Resolve user with nested transactions
-[?2004l[?2004h> def test_resolve_user_with_nested_transactions():
-[?2004l[?2004h>     query = '''
-[?2004l[?2004h>     query GetUserWithTransactions($id: ID!) {
-[?2004l[?2004h>       user(id: $id) {
-[?2004l[?2004h>         id
-[?2004l[?2004h>         name
-[?2004l[?2004h>         email
-[?2004l[?2004h>         transactions(limit: 5) {
-[?2004l[?2004h>           items {
-[?2004l[?2004h>             id
-[?2004l[?2004h>             amount
-[?2004l[?2004h>             type
-[?2004l[?2004h>           }
-[?2004l[?2004h>           total
-[?2004l[?2004h>           hasMore
-[?2004l[?2004h>         }
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>     '''
-[?2004l[?2004h>     result = run_query(query, {'id': '1'})
-[?2004l[?2004h>     assert 'data' in result
-[?2004l[?2004h>     assert result['data']['user'] is not None
-[?2004l[?2004h>     assert 'transactions' in result['data']['user']
-[?2004l[?2004h>     assert 'items' in result['data']['user']['transactions']
-[?2004l[?2004h>     assert isinstance(result['data']['user']['transactions']['items'], list)
-[?2004l[?2004h> 
-[?2004l[?2004h> # Test 11: Handle invalid user ID
-[?2004l[?2004h> def test_handle_invalid_user_id():
-[?2004l[?2004h>     query = '''
-[?2004l[?2004h>     query GetUser($id: ID!) {
-[?2004l[?2004h>       user(id: $id) {
-[?2004l[?2004h>         id
-[?2004l[?2004h>         name
-[?2004l[?2004h>         email
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>     '''
-[?2004l[?2004h>     result = run_query(query, {'id': '99999'})
-[?2004l[?2004h>     assert 'data' in result
-[?2004l[?2004h>     # Should return null for non-existent user
-[?2004l[?2004h>     assert result['data']['user'] is None
-[?2004l[?2004h> 
-[?2004l[?2004h> # Test 12: Handle invalid transaction ID
-[?2004l[?2004h> def test_handle_invalid_transaction_id():
-[?2004l[?2004h>     query = '''
-[?2004l[?2004h>     query GetTransaction($id: ID!) {
-[?2004l[?2004h>       transaction(id: $id) {
-[?2004l[?2004h>         id
-[?2004l[?2004h>         userId
-[?2004l[?2004h>         amount
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>     '''
-[?2004l[?2004h>     result = run_query(query, {'id': '99999'})
-[?2004l[?2004h>     assert 'data' in result
-[?2004l[?2004h>     # Should return null for non-existent transaction
-[?2004l[?2004h>     assert result['data']['transaction'] is None
-[?2004l[?2004h> 
-[?2004l[?2004h> # Test 13: Verify DataLoader batching (implicit test through nested queries)
-[?2004l[?2004h> def test_dataloader_batching_with_nested_user():
-[?2004l[?2004h>     query = '''
-[?2004l[?2004h>     query GetTransactionsWithUsers {
-[?2004l[?2004h>       transactions(userId: "1", limit: 3) {
-[?2004l[?2004h>         items {
-[?2004l[?2004h>           id
-[?2004l[?2004h>           amount
-[?2004l[?2004h>           user {
-[?2004l[?2004h>             id
-[?2004l[?2004h>             name
-[?2004l[?2004h>             email
-[?2004l[?2004h>           }
-[?2004l[?2004h>         }
-[?2004l[?2004h>       }
-[?2004l[?2004h>     }
-[?2004l[?2004h>     '''
-[?2004l[?2004h>     result = run_query(query)
-[?2004l[?2004h>     assert 'data' in result
-[?2004l[?2004h>     assert result['data']['transactions'] is not None
-[?2004l[?2004h>     items = result['data']['transactions']['items']
-[?2004l[?2004h>     # Verify that user data is loaded for transactions
-[?2004l[?2004h>     for item in items:
-[?2004l[?2004h>         if item.get('user') is not None:
-[?2004l[?2004h>             assert 'id' in item['user']
-[?2004l[?2004h>             assert 'name' in item['user']
-[?2004l[?2004h>             assert 'email' in item['user']
-[?2004l[?2004h> EOF
-[?2004l[?2004hroot@f112a9981fea:/app# cat > /app/tests/test.sh << 'EOF'
-[?2004l[?2004h> #!/bin/bash
-[?2004l[?2004h> 
-[?2004l[?2004h> # Test runner for GraphQL server validation
-[?2004l[?2004h> set -e
-[?2004l[?2004h> 
-[?2004l[?2004h> # Check if GRAPHQL_URL is set
-[?2004l[?2004h> if [ -z "$GRAPHQL_URL" ]; then
-[?2004l[?2004h>     export GRAPHQL_URL="http://localhost:4001"
-[?2004l[?2004h> fi
-[?2004l[?2004h> 
-[?2004l[?2004h> echo "Running tests against GraphQL endpoint: $GRAPHQL_URL"
-[?2004l[?2004h> 
-[?2004l[?2004h> # Check if pytest is available
-[?2004l[?2004h> if ! command -v pytest &> /dev/null; then
-[?2004l[?2004h>     echo "Error: pytest is not installed"
-[?2004l[?2004h>     echo "Install with: pip install pytest requests"
-[?2004l[?2004h>     exit 1
-[?2004l[?2004h> fi
-[?2004l[?2004h> 
-[?2004l[?2004h> # Run pytest with verbose output
-[?2004l[?2004h> cd /app
-[?2004l[?2004h> pytest tests/test_outputs.py -v --tb=short
-[?2004l[?2004h> 
-[?2004l[?2004h> exit_code=$?
-[?2004l[?2004h> 
-[?2004l[?2004h> if [ $exit_code -eq 0 ]; then
-[?2004l[?2004h>     echo "All tests passed!"
-[?2004l[?2004h> else
-[?2004l[?2004h>     echo "Tests failed with exit code: $exit_code"
-[?2004l[?2004h> fi
-[?2004l[?2004h> 
-[?2004l[?2004h> exit $exit_code
-[?2004l[?2004h> EOF
-[?2004l[?2004hroot@f112a9981fea:/app# chmod +x /app/tests/test.sh
-[?2004l[?2004hroot@f112a9981fea:/app# cat > /app/solutions/solve.sh << 'EOF'
-[?2004l[?2004h> #!/bin/bash
-[?2004l[?2004h> 
-[?2004l[?2004h> # Solution script for demonstrating GraphQL API functionality
-[?2004l[?2004h> set -e
-[?2004l[?2004h> 
-[?2004l[?2004h> # Configuration
-[?2004l[?2004h> GRAPHQL_URL="${GRAPHQL_URL:-http://localhost:4001}"
-[?2004l[?2004h> DEBUG="${DEBUG:-false}"
-[?2004l[?2004h> 
-[?2004l[?2004h> # Helper function to execute GraphQL queries
-[?2004l[?2004h> query_graphql() {
-[?2004l[?2004h>     local query="$1"
-[?2004l[?2004h>     local variables="$2"
-[?2004l[?2004h>     
-[?2004l[?2004h>     if [ "$DEBUG" = "true" ]; then
-[?2004l[?2004h>         echo "Query: $query"
-[?2004l[?2004h>         echo "Variables: $variables"
-[?2004l[?2004h>     fi
-[?2004l[?2004h>     
-[?2004l[?2004h>     if [ -z "$variables" ]; then
-[?2004l[?2004h>         curl -s -X POST "$GRAPHQL_URL" \
-[?2004l[?2004h>             -H "Content-Type: application/json" \
-[?2004l[?2004h>             -d "{\"query\":\"$query\"}"
-[?2004l[?2004h>     else
-[?2004l[?2004h>         curl -s -X POST "$GRAPHQL_URL" \
-[?2004l[?2004h>             -H "Content-Type: application/json" \
-[?2004l[?2004h>             -d "{\"query\":\"$query\",\"variables\":$variables}"
-[?2004l[?2004h>     fi
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> # Function 1: Load single user by ID
-[?2004l[?2004h> load_user() {
-[?2004l[?2004h>     local user_id="$1"
-[?2004l[?2004h>     local query="query GetUser(\\$id: ID!) { user(id: \\$id) { id name email } }"
-[?2004l[?2004h>     local variables="{\"id\":\"$user_id\"}"
-[?2004l[?2004h>     query_graphql "$query" "$variables"
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> # Function 2: Load all users (without pagination)
-[?2004l[?2004h> load_users() {
-[?2004l[?2004h>     local query="query GetUsers { users { id name email } }"
-[?2004l[?2004h>     query_graphql "$query"
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> # Function 3: Load users with pagination
-[?2004l[?2004h> load_users_pag() {
-[?2004l[?2004h>     local limit="$1"
-[?2004l[?2004h>     local offset="$2"
-[?2004l[?2004h>     local query="query GetUsers(\\$limit: Int, \\$offset: Int) { users(limit: \\$limit, offset: \\$offset) { id name email } }"
-[?2004l[?2004h>     local variables="{\"limit\":$limit,\"offset\":$offset}"
-[?2004l[?2004h>     query_graphql "$query" "$variables"
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> # Function 4: Load single transaction by ID
-[?2004l[?2004h> load_transaction() {
-[?2004l[?2004h>     local transaction_id="$1"
-[?2004l[?2004h>     local query="query GetTransaction(\\$id: ID!) { transaction(id: \\$id) { id userId amount type description date } }"
-[?2004l[?2004h>     local variables="{\"id\":\"$transaction_id\"}"
-[?2004l[?2004h>     query_graphql "$query" "$variables"
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> # Function 5: Load transactions without pagination
-[?2004l[?2004h> load_transactions() {
-[?2004l[?2004h>     local user_id="$1"
-[?2004l[?2004h>     local query="query GetTransactions(\\$userId: ID) { transactions(userId: \\$userId) { items { id userId amount type description date } total hasMore } }"
-[?2004l[?2004h>     local variables="{\"userId\":\"$user_id\"}"
-[?2004l[?2004h>     query_graphql "$query" "$variables"
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> # Function 6: Load transactions with pagination
-[?2004l[?2004h> load_transactions_pag() {
-[?2004l[?2004h>     local user_id="$1"
-[?2004l[?2004h>     local limit="$2"
-[?2004l[?2004h>     local offset="$3"
-[?2004l[?2004h>     local query="query GetTransactions(\\$userId: ID, \\$limit: Int, \\$offset: Int) { transactions(userId: \\$userId, limit: \\$limit, offset: \\$offset) { items { id userId amount type } total hasMore } }"
-[?2004l[?2004h>     local variables="{\"userId\":\"$user_id\",\"limit\":$limit,\"offset\":$offset}"
-[?2004l[?2004h>     query_graphql "$query" "$variables"
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> # Function 7: Load user summary
-[?2004l[?2004h> load_summary() {
-[?2004l[?2004h>     local user_id="$1"
-[?2004l[?2004h>     local query="query GetSummary(\\$userId: ID!) { summary(userId: \\$userId) { userId totalIncome totalExpense balance transactionCount } }"
-[?2004l[?2004h>     local variables="{\"userId\":\"$user_id\"}"
-[?2004l[?2004h>     query_graphql "$query" "$variables"
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> # Function 8: Load user with nested transactions
-[?2004l[?2004h> load_user_with_transactions() {
-[?2004l[?2004h>     local user_id="$1"
-[?2004l[?2004h>     local limit="${2:-5}"
-[?2004l[?2004h>     local query="query GetUserWithTransactions(\\$id: ID!, \\$limit: Int) { user(id: \\$id) { id name email transactions(limit: \\$limit) { items { id amount type description date } total hasMore } summary { totalIncome totalExpense balance transactionCount } } }"
-[?2004l[?2004h>     local variables="{\"id\":\"$user_id\",\"limit\":$limit}"
-[?2004l[?2004h>     query_graphql "$query" "$variables"
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> # Main command dispatcher
-[?2004l[?2004h> case "${1:-}" in
-[?2004l[?2004h>     load-user)
-[?2004l[?2004h>         load_user "${2:-1}"
-[?2004l[?2004h>         ;;
-[?2004l[?2004h>     load-users)
-[?2004l[?2004h>         load_users
-[?2004l[?2004h>         ;;
-[?2004l[?2004h>     load-users-pag)
-[?2004l[?2004h>         load_users_pag "${2:-10}" "${3:-0}"
-[?2004l[?2004h>         ;;
-[?2004l[?2004h>     load-transaction)
-[?2004l[?2004h>         load_transaction "${2:-1}"
-[?2004l[?2004h>         ;;
-[?2004l[?2004h>     load-transactions)
-[?2004l[?2004h>         load_transactions "${2:-1}"
-[?2004l[?2004h>         ;;
-[?2004l[?2004h>     load-transactions-pag)
-[?2004l[?2004h>         load_transactions_pag "${2:-1}" "${3:-10}" "${4:-0}"
-[?2004l[?2004h>         ;;
-[?2004l[?2004h>     load-summary)
-[?2004l[?2004h>         load_summary "${2:-1}"
-[?2004l[?2004h>         ;;
-[?2004l[?2004h>     load-user-with-transactions)
-[?2004l[?2004h>         load_user_with_transactions "${2:-1}" "${3:-5}"
-[?2004l[?2004h>         ;;
-[?2004l[?2004h>     *)
-[?2004l[?2004h>         echo "Usage: $0 {command} [args]"
-[?2004l[?2004h>         echo ""
-[?2004l[?2004h>         echo "Commands:"
-[?2004l[?2004h>         echo "  load-user <id>                              - Fetch user by ID"
-[?2004l[?2004h>         echo "  load-users                                  - Fetch all users"
-[?2004l[?2004h>         echo "  load-users-pag <limit> <offset>            - Fetch users with pagination"
-[?2004l[?2004h>         echo "  load-transaction <id>                       - Fetch transaction by ID"
-[?2004l[?2004h>         echo "  load-transactions <userId>                  - Fetch transactions for user"
-[?2004l[?2004h>         echo "  load-transactions-pag <userId> <limit> <offset> - Fetch transactions with pagination"
-[?2004l[?2004h>         echo "  load-summary <userId>                       - Fetch user summary"
-[?2004l[?2004h>         echo "  load-user-with-transactions <id> [limit]   - Fetch user with nested transactions"
-[?2004l[?2004h>         echo ""
-[?2004l[?2004h>         echo "Environment variables:"
-[?2004l[?2004h>         echo "  GRAPHQL_URL - GraphQL endpoint (default: http://localhost:4001)"
-[?2004l[?2004h>         echo "  DEBUG       - Set to 'true' for verbose output"
-[?2004l[?2004h>         exit 1
-[?2004l[?2004h>         ;;
-[?2004l[?2004h> esac
-[?2004l[?2004h> EOF
-[?2004l[?2004hroot@f112a9981fea:/app# chmod +x /app/solutions/solve.sh
-[?2004l[?2004hroot@f112a9981fea:/app# python3 --version
-[?2004lPython 3.11.2
-[?2004hroot@f112a9981fea:/app# pip3 list | grep -E '(pytest|requests)'
-[?2004lbash: pip3: command not found
-[?2004hroot@f112a9981fea:/app# pip3 install pytest requests 2>&1 | tail -5
-[?2004lbash: pip3: command not found
-[?2004hroot@f112a9981fea:/app# which pip
-[?2004l[?2004hroot@f112a9981fea:/app# python3 -m pip --version
-[?2004l/usr/bin/python3: No module named pip
-[?2004hroot@f112a9981fea:/app# python3 -m pip install pytest requests 2>&1 | tail -10
-[?2004l/usr/bin/python3: No module named pip
-[?2004hroot@f112a9981fea:/app# apt-get update -qq && apt-get install -y python3-pip 2>&1 | tail -10
-[?2004lSetting up libpython3.11-dev:arm64 (3.11.2-6+deb12u6) ...
-Setting up g++ (4:12.2.0-3) ...
-update-alternatives: using /usr/bin/g++ to provide /usr/bin/c++ (c++) in auto mode
-Setting up build-essential (12.9) ...
-Setting up libalgorithm-diff-xs-perl:arm64 (0.04-8+b1) ...
-Setting up libalgorithm-merge-perl (0.08-5) ...
-Setting up libpython3-dev:arm64 (3.11.2-1+b1) ...
-Setting up python3.11-dev (3.11.2-6+deb12u6) ...
-Setting up python3-dev (3.11.2-1+b1) ...
-Processing triggers for libc-bin (2.36-9+deb12u13) ...
-[?2004hroot@f112a9981fea:/app# python3 -m pip --version
-[?2004lpip 23.0.1 from /usr/lib/python3/dist-packages/pip (python 3.11)
-[?2004hroot@f112a9981fea:/app# python3 -m pip install pytest requests
-[?2004l[1;31merror[0m: [1mexternally-managed-environment[0m
-
-[31m×[0m This environment is externally managed
-[31m╰─>[0m To install Python packages system-wide, try apt install
-[31m   [0m python3-xyz, where xyz is the package you are trying to
-[31m   [0m install.
-[31m   [0m 
-[31m   [0m If you wish to install a non-Debian-packaged Python package,
-[31m   [0m create a virtual environment using python3 -m venv path/to/venv.
-[31m   [0m Then use path/to/venv/bin/python and path/to/venv/bin/pip. Make
-[31m   [0m sure you have python3-full installed.
-[31m   [0m 
-[31m   [0m If you wish to install a non-Debian packaged Python application,
-[31m   [0m it may be easiest to use pipx install xyz, which will manage a
-[31m   [0m virtual environment for you. Make sure you have pipx installed.
-[31m   [0m 
-[31m   [0m See /usr/share/doc/python3.11/README.venv for more information.
-
-[1;35mnote[0m: If you believe this is a mistake, please contact your Python installation or OS distribution provider. You can override this, at the risk of breaking your Python installation or OS, by passing --break-system-packages.
-[1;36mhint[0m: See PEP 668 for the detailed specification.
-[?2004hroot@f112a9981fea:/app# python3 -m pip install --break-system-packages pytest requests
-[?2004lCollecting pytest
-  Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
-[?25l     [38;5;237m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m0.0/374.8 kB[0m [31m?[0m eta [36m-:--:--[0m[2K     [38;5;204m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m[38;5;237m╺[0m [32m368.6/374.8 kB[0m [31m11.0 MB/s[0m eta [36m0:00:01[0m[2K     [38;5;107m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m374.8/374.8 kB[0m [31m9.3 MB/s[0m eta [36m0:00:00[0m
-[?25hCollecting requests
-  Downloading requests-2.32.5-py3-none-any.whl (64 kB)
-[?25l     [38;5;237m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m0.0/64.7 kB[0m [31m?[0m eta [36m-:--:--[0m[2K     [38;5;107m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m64.7/64.7 kB[0m [31m19.6 MB/s[0m eta [36m0:00:00[0m
-[?25hCollecting iniconfig>=1.0.1
-  Downloading iniconfig-2.3.0-py3-none-any.whl (7.5 kB)
-Collecting packaging>=22
-  Downloading packaging-25.0-py3-none-any.whl (66 kB)
-[?25l     [38;5;237m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m0.0/66.5 kB[0m [31m?[0m eta [36m-:--:--[0m[2K     [38;5;107m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m66.5/66.5 kB[0m [31m15.8 MB/s[0m eta [36m0:00:00[0m
-[?25hCollecting pluggy<2,>=1.5
-  Downloading pluggy-1.6.0-py3-none-any.whl (20 kB)
-Collecting pygments>=2.7.2
-  Downloading pygments-2.19.2-py3-none-any.whl (1.2 MB)
-[?25l     [38;5;237m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m0.0/1.2 MB[0m [31m?[0m eta [36m-:--:--[0m[2K     [38;5;204m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m[38;5;204m╸[0m [32m1.2/1.2 MB[0m [31m38.4 MB/s[0m eta [36m0:00:01[0m[2K     [38;5;107m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m1.2/1.2 MB[0m [31m27.9 MB/s[0m eta [36m0:00:00[0m
-[?25hCollecting charset_normalizer<4,>=2
-  Downloading charset_normalizer-3.4.4-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (147 kB)
-[?25l     [38;5;237m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m0.0/147.3 kB[0m [31m?[0m eta [36m-:--:--[0m[2K     [38;5;107m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m147.3/147.3 kB[0m [31m20.1 MB/s[0m eta [36m0:00:00[0m
-[?25hCollecting idna<4,>=2.5
-  Downloading idna-3.11-py3-none-any.whl (71 kB)
-[?25l     [38;5;237m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m0.0/71.0 kB[0m [31m?[0m eta [36m-:--:--[0m[2K     [38;5;107m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m71.0/71.0 kB[0m [31m16.9 MB/s[0m eta [36m0:00:00[0m
-[?25hCollecting urllib3<3,>=1.21.1
-  Downloading urllib3-2.6.2-py3-none-any.whl (131 kB)
-[?25l     [38;5;237m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m0.0/131.2 kB[0m [31m?[0m eta [36m-:--:--[0m[2K     [38;5;107m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m131.2/131.2 kB[0m [31m38.4 MB/s[0m eta [36m0:00:00[0m
-[?25hCollecting certifi>=2017.4.17
-  Downloading certifi-2025.11.12-py3-none-any.whl (159 kB)
-[?25l     [38;5;237m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m0.0/159.4 kB[0m [31m?[0m eta [36m-:--:--[0m[2K     [38;5;107m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m159.4/159.4 kB[0m [31m42.1 MB/s[0m eta [36m0:00:00[0m
-[?25hInstalling collected packages: urllib3, pygments, pluggy, packaging, iniconfig, idna, charset_normalizer, certifi, requests, pytest
-Successfully installed certifi-2025.11.12 charset_normalizer-3.4.4 idna-3.11 iniconfig-2.3.0 packaging-25.0 pluggy-1.6.0 pygments-2.19.2 pytest-9.0.2 requests-2.32.5 urllib3-2.6.2
-[33mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv[0m[33m
-[0m[?2004hroot@f112a9981fea:/app# python3 -m pytest --version
-[?2004lpytest 9.0.2
-[?2004hroot@f112a9981fea:/app# echo 'Starting Mock API server...'
-[?2004lStarting Mock API server...
-[?2004hroot@f112a9981fea:/app# nohup node src/mock_app.js > /tmp/mock_api.log 2>&1 &
-[?2004l[1] 5424
-[?2004hroot@f112a9981fea:/app# sleep 2 && curl -s http://localhost:3001/api/users/1 | head -c 100
-[?2004lbash: curl: command not found
-[?2004hroot@f112a9981fea:/app# apt-get install -y curl 2>&1 | tail -5
-[?2004lSetting up libssh2-1:arm64 (1.10.0-3+b1) ...
-Setting up publicsuffix (20230209.2326-1) ...
-Setting up libcurl4:arm64 (7.88.1-10+deb12u14) ...
-Setting up curl (7.88.1-10+deb12u14) ...
-Processing triggers for libc-bin (2.36-9+deb12u13) ...
-[?2004hroot@f112a9981fea:/app# curl -s http://localhost:3001/api/users/1
-[?2004l{"id":"1","name":"John Ham","email":"jonham@gmail.com"}[?2004hroot@f112a9981fea:/app# echo 'Starting GraphQL server...'
-[?2004lStarting GraphQL server...
-[?2004hroot@f112a9981fea:/app# nohup node src/server.js > /tmp/graphql.log 2>&1 &
-[?2004l[2] 5575
-[?2004hroot@f112a9981fea:/app# sleep 3
-[?2004l[?2004hroot@f112a9981fea:/app# cat /tmp/graphql.log
-[?2004lnohup: ignoring input
-[dotenv@17.2.3] injecting env (0) from .env -- tip: 🔐 encrypt with Dotenvx: https://dotenvx.com
-Server ready at http://localhost:4001/
-[?2004hroot@f112a9981fea:/app# curl -s -X POST http://localhost:4001 -H 'Content-Type: application/json' -d '{"query":"{ users { id name } }"}' | head -c 200
-[?2004l{"data":{"users":[{"id":"1","name":"John Ham"},{"id":"2","name":"Kelvin Hart"},{"id":"3","name":"Colin Ferrel"},{"id":"4","name":"Felix Dummel"},{"id":"5","name":"Nick cage"}]}}
-[?2004hroot@f112a9981fea:/app# bash /app/solutions/solve.sh load-user 1
-[?2004l<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Error</title>
-</head>
-<body>
-<pre>SyntaxError: Bad escaped character in JSON at position 25<br> &nbsp; &nbsp;at JSON.parse (&lt;anonymous&gt;)<br> &nbsp; &nbsp;at parse (/app/node_modules/body-parser/lib/types/json.js:92:19)<br> &nbsp; &nbsp;at /app/node_modules/body-parser/lib/read.js:128:18<br> &nbsp; &nbsp;at AsyncResource.runInAsyncScope (node:async_hooks:206:9)<br> &nbsp; &nbsp;at invokeCallback (/app/node_modules/raw-body/index.js:238:16)<br> &nbsp; &nbsp;at done (/app/node_modules/raw-body/index.js:227:7)<br> &nbsp; &nbsp;at IncomingMessage.onEnd (/app/node_modules/raw-body/index.js:287:7)<br> &nbsp; &nbsp;at IncomingMessage.emit (node:events:524:28)<br> &nbsp; &nbsp;at endReadableNT (node:internal/streams/readable:1698:12)<br> &nbsp; &nbsp;at process.processTicksAndRejections (node:internal/process/task_queues:82:21)</pre>
-</body>
-</html>
-[?2004hroot@f112a9981fea:/app# echo '---'
-[?2004l---
-[?2004hroot@f112a9981fea:/app# bash /app/solutions/solve.sh load-summary 1
-[?2004l<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Error</title>
-</head>
-<body>
-<pre>SyntaxError: Bad escaped character in JSON at position 28<br> &nbsp; &nbsp;at JSON.parse (&lt;anonymous&gt;)<br> &nbsp; &nbsp;at parse (/app/node_modules/body-parser/lib/types/json.js:92:19)<br> &nbsp; &nbsp;at /app/node_modules/body-parser/lib/read.js:128:18<br> &nbsp; &nbsp;at AsyncResource.runInAsyncScope (node:async_hooks:206:9)<br> &nbsp; &nbsp;at invokeCallback (/app/node_modules/raw-body/index.js:238:16)<br> &nbsp; &nbsp;at done (/app/node_modules/raw-body/index.js:227:7)<br> &nbsp; &nbsp;at IncomingMessage.onEnd (/app/node_modules/raw-body/index.js:287:7)<br> &nbsp; &nbsp;at IncomingMessage.emit (node:events:524:28)<br> &nbsp; &nbsp;at endReadableNT (node:internal/streams/readable:1698:12)<br> &nbsp; &nbsp;at process.processTicksAndRejections (node:internal/process/task_queues:82:21)</pre>
-</body>
-</html>
-[?2004hroot@f112a9981fea:/app# echo '\n--- Running test suite ---'
-[?2004l\n--- Running test suite ---
-[?2004hroot@f112a9981fea:/app# bash /app/tests/test.sh
-[?2004lRunning tests against GraphQL endpoint: http://localhost:4001
-[1m===================================================================== test session starts ======================================================================[0m
-platform linux -- Python 3.11.2, pytest-9.0.2, pluggy-1.6.0 -- /usr/bin/python3
-cachedir: .pytest_cache
-rootdir: /app
-[1mcollecting ... [0m[1mcollected 13 items                                                                                                                                             [0m
-
-tests/test_outputs.py::test_fetch_single_user_by_id [32mPASSED[0m[32m                                                                                               [  7%][0m
-tests/test_outputs.py::test_return_all_users_without_limit_and_offset [32mPASSED[0m[32m                                                                             [ 15%][0m
-tests/test_outputs.py::test_fetch_all_users_with_pagination [32mPASSED[0m[32m                                                                                       [ 23%][0m
-tests/test_outputs.py::test_fetch_single_transaction_by_id [32mPASSED[0m[32m                                                                                        [ 30%][0m
-tests/test_outputs.py::test_fetch_transactions_without_pagination [32mPASSED[0m[32m                                                                                 [ 38%][0m
-tests/test_outputs.py::test_fetch_transactions_with_pagination [32mPASSED[0m[32m                                                                                    [ 46%][0m
-tests/test_outputs.py::test_calculate_summary_correctly [32mPASSED[0m[32m                                                                                           [ 53%][0m
-tests/test_outputs.py::test_handle_user_with_no_transactions [32mPASSED[0m[32m                                                                                      [ 61%][0m
-tests/test_outputs.py::test_aggregate_multiple_transactions_correctly [32mPASSED[0m[32m                                                                             [ 69%][0m
-tests/test_outputs.py::test_resolve_user_with_nested_transactions [32mPASSED[0m[32m                                                                                 [ 76%][0m
-tests/test_outputs.py::test_handle_invalid_user_id [32mPASSED[0m[32m                                                                                                [ 84%][0m
-tests/test_outputs.py::test_handle_invalid_transaction_id [32mPASSED[0m[32m                                                                                         [ 92%][0m
-tests/test_outputs.py::test_dataloader_batching_with_nested_user [32mPASSED[0m[32m                                                                                  [100%][0m
-
-[32m====================================================================== [32m[1m13 passed[0m[32m in 0.16s[0m[32m ======================================================================[0m
-All tests passed!
-[?2004hroot@f112a9981fea:/app# cat > /app/solutions/solve.sh << 'SCRIPT'
-[?2004l[?2004h> #!/bin/bash
-[?2004l"
-        ec[?2004h> 
-[?2004l[?2004h> # Solution script for demonstrating GraphQL API functionality
-[?2004l[?2004h> set -e
-[?2004l[?2004h> 
-[?2004l[?2004h> # Configuration
-[?2004l[?2004h> GRAPHQL_URL="${GRAPHQL_URL:-http://localhost:4001}"
-[?2004l[?2004h> DEBUG="${DEBUG:-false}"
-[?2004l[?2004h> 
-[?2004l[?2004h> # Helper function to execute GraphQL queries
-[?2004l[?2004h> query_graphql() {
-[?2004l[?2004h>     local query="$1"
-[?2004l[?2004h>     local variables="$2"
-[?2004l[?2004h>     
-[?2004l[?2004h>     if [ "$DEBUG" = "true" ]; then
-[?2004l[?2004h>         echo "Query: $query" >&2
-[?2004l[?2004h>         echo "Variables: $variables" >&2
-[?2004l[?2004h>     fi
-[?2004l[?2004h>     
-[?2004l[?2004h>     if [ -z "$variables" ]; then
-[?2004l[?2004h>         curl -s -X POST "$GRAPHQL_URL" \
-[?2004l[?2004h>             -H "Content-Type: application/json" \
-[?2004l[?2004h>             -d "$(jq -n --arg q "$query" '{query: $q}')"
-[?2004l[?2004h>     else
-[?2004l[?2004h>         curl -s -X POST "$GRAPHQL_URL" \
-[?2004l[?2004h>             -H "Content-Type: application/json" \
-[?2004l[?2004h>             -d "$(jq -n --arg q "$query" --argjson v "$variables" '{query: $q, variables: $v}')"
-[?2004l[?2004h>     fi
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> # Function 1: Load single user by ID
-[?2004l[?2004h> load_user() {
-[?2004l[?2004h>     local user_id="$1"
-[?2004l[?2004h>     local query='query GetUser($id: ID!) { user(id: $id) { id name email } }'
-[?2004l[?2004h>     local variables='{"id":"'"$user_id"'"}'
-[?2004l[?2004h>     query_graphql "$query" "$variables"
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> # Function 2: Load all users (without pagination)
-[?2004l[?2004h> load_users() {
-[?2004l[?2004h>     local query='query GetUsers { users { id name email } }'
-[?2004l[?2004h>     query_graphql "$query"
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> # Function 3: Load users with pagination
-[?2004l[?2004h> load_users_pag() {
-[?2004l[?2004h>     local limit="$1"
-[?2004l[?2004h>     local offset="$2"
-[?2004l[?2004h>     local query='query GetUsers($limit: Int, $offset: Int) { users(limit: $limit, offset: $offset) { id name email } }'
-[?2004l[?2004h>     local variables='{"limit":'"$limit"',"offset":'"$offset"'}'
-[?2004l[?2004h>     query_graphql "$query" "$variables"
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> # Function 4: Load single transaction by ID
-[?2004l[?2004h> load_transaction() {
-[?2004l[?2004h>     local transaction_id="$1"
-[?2004l[?2004h>     local query='query GetTransaction($id: ID!) { transaction(id: $id) { id userId amount type description date } }'
-[?2004l[?2004h>     local variables='{"id":"'"$transaction_id"'"}'
-[?2004l[?2004h>     query_graphql "$query" "$variables"
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> # Function 5: Load transactions without pagination
-[?2004l[?2004h> load_transactions() {
-[?2004l[?2004h>     local user_id="$1"
-[?2004l[?2004h>     local query='query GetTransactions($userId: ID) { transactions(userId: $userId) { items { id userId amount type description date } total hasMore } }'
-[?2004l[?2004h>     local variables='{"userId":"'"$user_id"'"}'
-[?2004l[?2004h>     query_graphql "$query" "$variables"
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> # Function 6: Load transactions with pagination
-[?2004l[?2004h> load_transactions_pag() {
-[?2004l[?2004h>     local user_id="$1"
-[?2004l[?2004h>     local limit="$2"
-[?2004l[?2004h>     local offset="$3"
-[?2004l[?2004h>     local query='query GetTransactions($userId: ID, $limit: Int, $offset: Int) { transactions(userId: $userId, limit: $limit, offset: $offset) { items { id userId amount type } total hasMore } }'
-[?2004l[?2004h>     local variables='{"userId":"'"$user_id"'","limit":'"$limit"',"offset":'"$offset"'}'
-[?2004l[?2004h>     query_graphql "$query" "$variables"
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> # Function 7: Load user summary
-[?2004l[?2004h> load_summary() {
-[?2004l[?2004h>     local user_id="$1"
-[?2004l[?2004h>     local query='query GetSummary($userId: ID!) { summary(userId: $userId) { userId totalIncome totalExpense balance transactionCount } }'
-[?2004l[?2004h>     local variables='{"userId":"'"$user_id"'"}'
-[?2004l[?2004h>     query_graphql "$query" "$variables"
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> # Function 8: Load user with nested transactions
-[?2004l[?2004h> load_user_with_transactions() {
-[?2004l[?2004h>     local user_id="$1"
-[?2004l[?2004h>     local limit="${2:-5}"
-[?2004l[?2004h>     local query='query GetUserWithTransactions($id: ID!, $limit: Int) { user(id: $id) { id name email transactions(limit: $limit) { items { id amount type description date } total hasMore } summary { totalIncome totalExpense balance transactionCount } } }'
-[?2004l[?2004h>     local variables='{"id":"'"$user_id"'","limit":'"$limit"'}'
-[?2004l[?2004h>     query_graphql "$query" "$variables"
-[?2004l[?2004h> }
-[?2004l[?2004h> 
-[?2004l[?2004h> # Main command dispatcher
-[?2004l[?2004h> case "${1:-}" in
-[?2004l[?2004h>     load-user)
-[?2004l[?2004h>         load_user "${2:-1}"
-[?2004l[?2004h>         ;;
-[?2004l[?2004h>     load-users)
-[?2004l[?2004h>         load_users
-[?2004l[?2004h>         ;;
-[?2004l[?2004h>     load-users-pag)
-[?2004l[?2004h>         load_users_pag "${2:-10}" "${3:-0}"
-[?2004l[?2004h>         ;;
-[?2004l[?2004h>     load-transaction)
-[?2004l[?2004h>         load_transaction "${2:-1}"
-[?2004l[?2004h>         ;;
-[?2004l[?2004h>     load-transactions)
-[?2004l[?2004h>         load_transactions "${2:-1}"
-[?2004l[?2004h>         ;;
-[?2004l[?2004h>     load-transactions-pag)
-[?2004l[?2004h>         load_transactions_pag "${2:-1}" "${3:-10}" "${4:-0}"
-[?2004l[?2004h>         ;;
-[?2004l[?2004h>     load-summary)
-[?2004l[?2004h>         load_summary "${2:-1}"
-[?2004l[?2004h>         ;;
-[?2004l[?2004h>     load-user-with-transactions)
-[?2004l[?2004h>         load_user_with_transactions "${2:-1}" "${3:-5}"
-[?2004l[?2004h>         ;;
-[?2004l[?2004h>     *)
-[?2004l[?2004h>         echo "Usage: $0 {command} [args]"
-[?2004l[?2004h>         echo ""
-[?2004l[?2004h>         echo "Commands:"
-[?2004l[?2004h>         echo "  load-user <id>                              - Fetch user by ID"
-[?2004l[?2004h>         echo "  load-users                                  - Fetch all users"
-[?2004l[?2004h>         echo "  load-users-pag <limit> <offset>            - Fetch users with pagination"
-[?2004l[?2004h>         echo "  load-transaction <id>                       - Fetch transaction by ID"
-[?2004l[?2004h>         echo "  load-transactions <userId>                  - Fetch transactions for user"
-[?2004l[?2004h>         echo "  load-transactions-pag <userId> <limit> <offset> - Fetch transactions with pagination"
-[?2004l[?2004h>         echo "  load-summary <userId>                       - Fetch user summary"
-[?2004l[?2004h>         echo "  load-user-with-transactions <id> [limit]   - Fetch user with nested transactions"
-[?2004l[?2004h>         echo ""
-[?2004l[?2004h>         echo "Environment variables:"
-[?2004l[?2004h>         echo "  GRAPHQL_URL - GraphQL endpoint (default: http://localhost:4001)"
-[?2004l[?2004h>         echo "  DEBUG       - Set to 'true' for verbose output"
-[?2004l[?2004h>         exit 1
-[?2004l[?2004h>         ;;
-[?2004l[?2004h> esac
-[?2004l[?2004h> SCRIPT
-[?2004l[?2004hroot@f112a9981fea:/app# chmod +x /app/solutions/solve.sh
-[?2004l[?2004hroot@f112a9981fea:/app# which jq
-[?2004l[?2004hroot@f112a9981fea:/app# apt-get install -y jq 2>&1 | tail -3
-[?2004lSetting up libjq1:arm64 (1.6-2.1+deb12u1) ...
-Setting up jq (1.6-2.1+deb12u1) ...
-Processing triggers for libc-bin (2.36-9+deb12u13) ...
-[?2004hroot@f112a9981fea:/app# bash /app/solutions/solve.sh load-user 1
-[?2004l{"data":{"user":{"id":"1","name":"John Ham","email":"jonham@gmail.com"}}}
-[?2004hroot@f112a9981fea:/app# echo ''
-[?2004l
-[?2004hroot@f112a9981fea:/app# bash /app/solutions/solve.sh load-summary 2
-[?2004l{"data":{"summary":{"userId":"2","totalIncome":5000,"totalExpense":0,"balance":5000,"transactionCount":4}}}
-[?2004hroot@f112a9981fea:/app# bash /app/solutions/solve.sh load-transactions-pag 1 2 0
-[?2004l{"data":{"transactions":{"items":[{"id":"1","userId":"1","amount":6000,"type":"income"},{"id":"3","userId":"1","amount":400,"type":"expense"}],"total":2,"hasMore":true}}}
-[?2004hroot@f112a9981fea:/app# echo ''
-[?2004l
-[?2004hroot@f112a9981fea:/app# bash /app/solutions/solve.sh load-user-with-transactions 1 3
-[?2004l{"data":{"user":{"id":"1","name":"John Ham","email":"jonham@gmail.com","transactions":{"items":[{"id":"1","amount":6000,"type":"income","description":"Salary from work","date":"2025-01-15"},{"id":"3","amount":400,"type":"expense","description":"Utilities","date":"2024-01-17"},{"id":"8","amount":400,"type":"expense","description":"Utilities","date":"2022-01-17"}],"total":3,"hasMore":true},"summary":{"totalIncome":6000,"totalExpense":999,"balance":5001,"transactionCount":4}}}}
-[?2004hroot@f112a9981fea:/app# echo '\n--- Final Test Run ---'
-[?2004l\n--- Final Test Run ---
-[?2004hroot@f112a9981fea:/app# bash /app/tests/test.sh 2>&1 | tail -20
-[?2004lcachedir: .pytest_cache
-rootdir: /app
-collecting ... collected 13 items
-
-tests/test_outputs.py::test_fetch_single_user_by_id PASSED               [  7%]
-tests/test_outputs.py::test_return_all_users_without_limit_and_offset PASSED [ 15%]
-tests/test_outputs.py::test_fetch_all_users_with_pagination PASSED       [ 23%]
-tests/test_outputs.py::test_fetch_single_transaction_by_id PASSED        [ 30%]
-tests/test_outputs.py::test_fetch_transactions_without_pagination PASSED [ 38%]
-tests/test_outputs.py::test_fetch_transactions_with_pagination PASSED    [ 46%]
-tests/test_outputs.py::test_calculate_summary_correctly PASSED           [ 53%]
-tests/test_outputs.py::test_handle_user_with_no_transactions PASSED      [ 61%]
-tests/test_outputs.py::test_aggregate_multiple_transactions_correctly PASSED [ 69%]
-tests/test_outputs.py::test_resolve_user_with_nested_transactions PASSED [ 76%]
-tests/test_outputs.py::test_handle_invalid_user_id PASSED                [ 84%]
-tests/test_outputs.py::test_handle_invalid_transaction_id PASSED         [ 92%]
-tests/test_outputs.py::test_dataloader_batching_with_nested_user PASSED  [100%]
-
-============================== 13 passed in 0.08s ==============================
-All tests passed!
-[?2004hroot@f112a9981fea:/app# echo '=== Project Structure ==='
-[?2004l=== Project Structure ===
-[?2004hroot@f112a9981fea:/app# ls -la /app/src/ /app/tests/ /app/solutions/ 2>/dev/null | grep -E '(^total|^-|^d|tests|solutions|src)'
-[?2004l/app/solutions/:
-total 20
-drwxr-xr-x 2 root root 4096 Dec 31 02:01 .
-drwxr-xr-x 1 root root 4096 Dec 31 02:04 ..
--rwxr-xr-x 1 root root 5077 Dec 31 02:04 solve.sh
-/app/src/:
-total 44
-drwxr-xr-x 1 root root 4096 Dec 29 07:46 .
-drwxr-xr-x 1 root root 4096 Dec 31 02:04 ..
--rw-r--r-- 1 root root 2842 Dec 31 02:00 controller.js
--rw-r--r-- 1 root root  391 Dec 24 04:58 errorhandler.js
--rw-r--r-- 1 root root 3193 Dec 29 07:01 mock_app.js
--rw-r--r-- 1 root root 4404 Dec 31 02:00 resolvers.js
--rw-r--r-- 1 root root  858 Dec 29 06:33 server.js
--rw-r--r-- 1 root root  839 Dec 25 04:01 typeDefs.js
-/app/tests/:
-total 28
-drwxr-xr-x 3 root root 4096 Dec 31 02:04 .
-drwxr-xr-x 1 root root 4096 Dec 31 02:04 ..
-drwxr-xr-x 2 root root 4096 Dec 31 02:04 __pycache__
--rwxr-xr-x 1 root root  655 Dec 31 02:01 test.sh
--rw-r--r-- 1 root root 7954 Dec 31 02:01 test_outputs.py
-[?2004hroot@f112a9981fea:/app# echo '\n=== Verification Complete ==='
-[?2004l\n=== Verification Complete ===
-[?2004hroot@f112a9981fea:/app# echo 'Apollo GraphQL Server with REST Integration: COMPLETE'
-[?2004lApollo GraphQL Server with REST Integration: COMPLETE
-[?2004hroot@f112a9981fea:/app# echo '- GraphQL Schema: ✓'
-[?2004l- GraphQL Schema: ✓
-[?2004hroot@f112a9981fea:/app# echo '- DataLoader (batching & caching): ✓'
-[?2004l- DataLoader (batching & caching): ✓
-[?2004hroot@f112a9981fea:/app# echo '- Error Handling (NOT_FOUND, BAD_REQUEST, INTERNAL_SERVER_ERROR): ✓'
-[?2004l- Error Handling (NOT_FOUND, BAD_REQUEST, INTERNAL_SERVER_ERROR): ✓
-[?2004hroot@f112a9981fea:/app# echo '- Pagination (limit/offset with hasMore): ✓'
-[?2004l- Pagination (limit/offset with hasMore): ✓
-[?2004hroot@f112a9981fea:/app# echo '- REST API Integration: ✓'
-[?2004l- REST API Integration: ✓
-[?2004hroot@f112a9981fea:/app# echo '- Test Suite (13/13 tests passing): ✓'
-[?2004l- Test Suite (13/13 tests passing): ✓
-[?2004hroot@f112a9981fea:/app# echo '- Solution Script (solve.sh): ✓'
-[?2004l- Solution Script (solve.sh): ✓
-[?2004hroot@f112a9981fea:/app# 

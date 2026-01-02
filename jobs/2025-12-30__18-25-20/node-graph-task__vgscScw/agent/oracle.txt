@@ -1,3 +1,0 @@
-Harbor script started
-Running Node.js solution
-/solution/solve.sh: line 309: $1: unbound variable

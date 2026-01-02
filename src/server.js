@@ -10,7 +10,6 @@ const server = new ApolloServer({
   resolvers
 });
 
-// console.log('server -->', server)
 // Start server
 startStandaloneServer(server, {
   context: async () => ({
@@ -23,6 +22,5 @@ startStandaloneServer(server, {
 }).then(({ url }) => {
   console.log(`Server ready at ${url}`);
 }).catch(err => {
-  // console.log('Server error: ', err)
   throw internal_server_error(`Unable to start the server`)
 })
